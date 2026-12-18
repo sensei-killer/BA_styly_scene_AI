@@ -194,6 +194,16 @@ SURFACE = obj(
         "min_detail": POSITIVE,
     }
 )
+AO_PROBE = obj(
+    {
+        "id": ID,
+        "object": TEXT,
+        "point": {**XYZ, "description": "Interior point on a face in mesh-local coordinates."},
+        "normal": {**XYZ, "description": "Unit geometric normal in the same space."},
+        "image": TEXT,
+        "range": array({"type": "number", "minimum": 0, "maximum": 1}, 2, 2),
+    }
+)
 CONFIG_FIELDS = {
     "root": TEXT,
     "exclude_collections": array(TEXT, 0),
@@ -202,6 +212,7 @@ CONFIG_FIELDS = {
     "require_uv0": FLAG,
     "required_cameras": array(TEXT, 0),
     "ao_meshes": array(TEXT, 0),
+    "ao_probes": array(AO_PROBE, 0),
     "contacts": array(CONTACT, 0),
     "tiles": array(TILE, 0),
     "surfaces": array(SURFACE, 0),
@@ -230,14 +241,16 @@ SETTINGS = obj(
     {
         "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
         "shops": array(SHOP, 4, 4),
+        "ao_strength": {"type": "number", "minimum": 0, "maximum": 1},
         "cameras": obj(
             {
                 k: tuple_schema(XYZ, XYZ, POSITIVE)
-                for k in ("Street", "Shop", "Pier", "Sill", "Seam", "Plan", "Paint")
+                for k in ("Street", "Shop", "Pier", "Sill", "Seam", "Plan", "Paint", "Bay")
             },
-            ("Paint",),
+            ("Paint", "Bay"),
         ),
-    }
+    },
+    ("ao_strength",),
 )
 
 TOOLS = {
@@ -284,7 +297,7 @@ TOOLS = {
         obj({"scene": BLEND, "out": OUT, "face_objects": array(TEXT, 1, 32)}, ("face_objects",)),
     ),
     "audit": (
-        "Measure configured contacts, tiles and painted quads. Add a brief to check a block and camera views.",
+        "Measure configured contacts, AO probes, tiles and painted quads. Add a brief to check a block and camera views.",
         AUDIT,
     ),
     "verify": (
@@ -362,6 +375,13 @@ def check_config(config):
     for key in ("exclude_collections", "required_cameras", "ao_meshes"):
         unique(config.get(key, []), key)
     unique((t["image"] for t in config.get("tiles", [])), "tile image")
+    probes = config.get("ao_probes", [])
+    unique((r["id"] for r in probes), "AO probe ID")
+    for rule in probes:
+        if abs(math.hypot(*rule["normal"]) - 1) > 1e-4:
+            raise ValueError("Expected a unit normal for " + rule["id"])
+        if rule["range"][0] > rule["range"][1]:
+            raise ValueError("Reversed AO visibility range for " + rule["id"])
     surfaces = config.get("surfaces", [])
     unique((r["id"] for r in surfaces), "surface ID")
     for rule in surfaces:

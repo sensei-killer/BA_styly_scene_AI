@@ -132,6 +132,29 @@ class Requests(unittest.TestCase):
         del old["cameras"]["Paint"]
         check_settings(old)
 
+    def test_ambient_controls(self):
+        old = example("scene")
+        old.pop("ao_strength")
+        old["cameras"].pop("Bay")
+        check_settings(old)
+        for value in (0, 1, 0.78):
+            check_settings(dict(old, ao_strength=value))
+        for value in (-0.001, 1.01, False, "1", None):
+            with self.assertRaises(ValueError):
+                check_settings(dict(old, ao_strength=value))
+        contract = example("checks")["ao_probes"]
+        check_config(dict(ao_probes=contract))
+        for patch in (
+            dict(range=[0.7, 0.2]),
+            dict(range=[0, 1.1]),
+            dict(normal=[0, 0, 0.3]),
+            dict(point=[0, 1]),
+        ):
+            with self.assertRaises(ValueError):
+                check_config(dict(ao_probes=[dict(contract[0], **patch)]))
+        with self.assertRaises(ValueError):
+            check_config(dict(ao_probes=contract + contract[:1]))
+
     def test_custom_settings(self):
         for col, value in [(0, "Mint"), (1, "abc"), (2, "ffffff\n"), (3, 0), (3, 13), (3, True)]:
             r = example("scene")

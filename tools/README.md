@@ -85,6 +85,30 @@ Copy [checks.json](../example/checks.json) to `local/checks.json`. Remove rules 
 - `require_uv0` expects `UVMap` to be the first UV layer and active for rendering. For meshes in `ao_meshes`, the second layer must be named `AO`. The audit checks its coordinate range and flags a whole layer collapsed along either axis. It doesn't test island overlap or trace an entire shading network.
 - `require_custom_normals` checks for custom split normals. Compare the actual directions at important corners after editing or importing the mesh.
 
+### Probe ambient occlusion
+
+A targeted audit can use just `ao_probes`. Here is a complete checks file for the demo. [The bake walkthrough](../docs/ambient-occlusion.md) shows how to choose points and run a separate movement test.
+
+```json
+{
+  "ao_probes": [
+    {
+      "id": "BayCenter",
+      "object": "Market_Road_01",
+      "point": [3.08, -3.71, 0],
+      "normal": [0, 0, 1],
+      "image": "AO_Fronts.png",
+      "range": [0.97, 1]
+    }
+  ]
+}
+```
+
+- Use a point inside one original polygon. Supply a unit geometric normal in mesh-local space. Keep clear of UV seams. The test finds a triangle within 0.00001 local units of the point and interpolates UV1 with barycentric weights. It rejects ambiguous faces.
+- The assigned material must use a connected, flat Non-Color image with an explicit `AO` UV input. The tool samples equal RGB channels bilinearly at level zero. Limits apply to the linear texture before the preview factor or display transform. A value of one means open sky at the sampled range.
+- Read `ao_probes` in the report for the face index, UV, visibility and pass flag. `AO_SOURCE` identifies a bad point, material, UV input or data format. `AO_VISIBILITY` reports a measured value outside the requested range.
+- This check covers declared points and direct image nodes. It cannot infer whether every node reaches the final shader, trace a packed channel inside a group or evaluate a displaced mesh. Use separate evidence for those cases. The sample builder also checks its own material paths and padded UV1 rectangles.
+
 ### Contact points
 
 Set `left`, `right`, `center`, and `radius` in the subject's **local coordinates**. For a raised sill, sample the bottom of the slab. For a flush entrance, sample the top. Offset the line slightly toward the sidewalk. See the [cross sections](../docs/entry-datum.md) or try the [offline calculator](entry.html). Recheck the anchors after changing a mesh. A targeted test trusts those points. A block audit also compares the declared frame corners to evaluated vertices and checks probe coverage. Neither test can identify the type of surface from its appearance.

@@ -12,7 +12,22 @@
     "Cam_Seam"
   ],
   "ao_meshes": [
-    "SM_SodaMachine"
+    "SM_Shop_Soda", "SM_Shop_Post", "SM_Shop_Cafe", "SM_Shop_Mint", "SM_Road",
+    "SM_Sidewalk", "SM_Curb", "SM_Crossing", "SM_Pier", "SM_Beacon",
+    "SM_SodaMachine", "SM_BusStop", "SM_Streetlight", "SM_Bench",
+    "SM_MenuBoard", "SM_Planter", "SM_Sailboat", "SM_DeliveryVan"
+  ],
+  "ao_probes": [
+    {"id": "BayCenter", "object": "Market_Road_01", "point": [3.08,-3.71,0], "normal": [0,0,1], "image": "AO_Fronts.png", "range": [0.97,1]},
+    {"id": "BayLeft", "object": "Market_Road_01", "point": [2.26,-4.16,0], "normal": [0,0,1], "image": "AO_Fronts.png", "range": [0.97,1]},
+    {"id": "BayRight", "object": "Market_Road_01", "point": [3.9,-3.26,0], "normal": [0,0,1], "image": "AO_Fronts.png", "range": [0.97,1]},
+    {"id": "RoadAtCurb", "object": "Market_Road_01", "point": [1.78,-2.542,0], "normal": [0,0,1], "image": "AO_Fronts.png", "range": [0.16,0.81]},
+    {"id": "WalkOpen", "object": "Market_Walk_01", "point": [-1.12,-1.52,0.12], "normal": [0,0,1], "image": "AO_Street.png", "range": [0.83,1]},
+    {"id": "MachineFoot", "object": "Market_Walk_01", "point": [-3.91,-0.761,0.12], "normal": [0,0,1], "image": "AO_Street.png", "range": [0.09,0.65]},
+    {"id": "CafeBase", "object": "Market_Walk_01", "point": [-2.12,-0.135,0.12], "normal": [0,0,1], "image": "AO_Street.png", "range": [0.11,0.78]},
+    {"id": "TreeRoot", "object": "Market_Walk_01", "point": [-5.829,-1.04,0.12], "normal": [0,0,1], "image": "AO_Street.png", "range": [0.1,0.83]},
+    {"id": "VanDoor", "object": "Market_DeliveryVan_01", "point": [0,-0.595,0.431], "normal": [0,-1,0], "image": "AO_Van.png", "range": [0.52,1]},
+    {"id": "PricePanel", "object": "Market_B04_Soda_01", "point": [0.289,-0.323,0.5895], "normal": [0,-1,0], "image": "AO_Fixtures.png", "range": [0.54,1]}
   ],
   "contacts": [
     {

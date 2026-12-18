@@ -54,6 +54,8 @@ For unit normals, compute the angle with `atan2(length(cross(a, b)), dot(a, b))`
 
 ### Bake AO
 
+Use [the worked AO example](ambient-occlusion.md) to choose contributors, compare open pavement with contact points and prove that moving a van leaves no shadow in the road. Keep a [bake sheet](../templates/occlusion.csv) for each page.
+
 - Bake objects that move together as one prototype. Give the terrain a separate world-space map. Exclude neighboring vehicles, temporary props, and directional sunlight from a building's self-occlusion.
 - Reserve space between UV1 islands. Look for collapsed triangles, overlaps, border leaks, and inconsistent texel density. Include new steps and door frames before unwrapping. After a local rebake, check that other atlas regions didn't change.
 - Offset the ray origin slightly along the surface normal and sample the outward hemisphere. Choose a radius that resolves the recesses under the eaves or around the door frame. Debug with a small map and few samples. The city lighthouse repair used a 512 x 512 tile with 128 rays per covered pixel, written back into a 4096 x 4096 AO atlas.

@@ -30,8 +30,8 @@ If Blender isn't on your PATH, replace the value after `--blender` with the path
 |---|---|
 | `--settings` | Supply your own compatible copy of [scene.json](scene.json). Keep four shops and the review cameras |
 | `--out` | Creates a new folder. The default is `build/session-01`. The launcher refuses to overwrite an existing directory |
-| `--self-test` | Builds a second scene with three intentional faults. Checks the error codes, sill height, support fraction, and seam axis. Skips FBX export for this version |
-| `--render` | Saves six site views plus a daylight and base color pair for the clean build, and three site views for the faulty build. Omit it to run the checks without rendering |
+| `--self-test` | Builds a second scene with three intentional faults. Checks the error codes, sill height, support fraction and seam axis. Moves the van and rebakes in a temporary scene. Skips FBX export for the faulty copy |
+| `--render` | Saves six site views, two paint views and four AO review views for the clean build, plus three site views for the faulty build. Omit it to run the checks without rendering |
 | `--width 960` | Changes the width of the renders in pixels. Accepts 320 through 4096. Defaults to 1600 |
 | `--no-fbx` | Skips the Blender FBX round trip |
 
@@ -40,8 +40,9 @@ If Blender isn't on your PATH, replace the value after `--blender` with the path
 ```text
 build/session-01/
   clean/
-    SunnyQuay.blend       Editable scene with three packed images
-    Textures/             BC_Quay.png, BC_Asphalt.png, AO_Soda.png
+    SunnyQuay.blend       Editable scene with six packed images
+    Textures/             BC_Quay.png, BC_Asphalt.png and four AO pages
+    ao.json               Per-page receivers, contributors, density and preview settings
     atlas.json            Top-left pixel bounds for each named chart, excluding padding
     objects.csv           Objects, meshes, collections, origins, triangles, materials
     report.json           Scope, contact samples, texture metrics, errors
@@ -50,9 +51,15 @@ build/session-01/
     Street.png            One of six optional site views
     Paint.png             Vending machine in daylight
     BaseColor.png         Same camera with the original UV0 art and no lighting or AO
+    Occlusion.png         Shop with just the UV1 masks
+    Bay.png               Delivery van in daylight
+    VanAO.png             The parking camera with just the UV1 masks
+    EmptyBay.png          Same parking camera with the van hidden
   faults/
     SunnyQuay.blend       Created with --self-test
     report.json           Expected to report "pass": false
+    movement.json         Per-page texel deltas and three intentionally dark readings
+    Contaminated.png      Failure control at the empty bay when --render is enabled
   *.log                   One log per Blender process
 ```
 
@@ -80,6 +87,8 @@ An exception in `faults_review.log` and exit code 12 from that Blender process a
 
 Open `Paint.png` and `BaseColor.png`. Count the rows of drinks, look for the price buttons, then follow the worn lip around the pickup opening. The [paint workflow](../docs/paint-workflow.md) walks through a material and the [surface check](../tools/README.md#inspect-a-painted-face) explains how to protect that detail. The example tests 24 authored faces in addition to the contacts and asphalt.
 
+Compare `VanAO.png` and `EmptyBay.png`. The dark patches around the mirrors should leave with the van. The curb should stay in place. With `--self-test --render`, also check `faults/Contaminated.png` for the dark rectangle that would remain after baking with traffic present.
+
 ## Make it your own
 
 | File | What to change |
@@ -91,7 +100,8 @@ Open `Paint.png` and `BaseColor.png`. Count the rows of drinks, look for the pri
 | [finishes.py](finishes.py) and [details.py](details.py) | Grout, wood grain, chipped coatings, localized scuffs, fans, meters, drains and shutters |
 | [kit.py](kit.py) | Low-poly faces, boxes, tapered forms, shared mesh data, and corner normals |
 | [props.py](props.py) and [harbor.py](harbor.py) | Leaf clusters, vehicle glass, vending machines, pier, and lighthouse |
-| [occlusion.py](occlusion.py) | A 512 x 512 AO bake for the vending machine. Each quad gets a grid cell with 16 x 16 sampling points and 32 hemisphere rays per point. The baker assumes a small all-quad mesh |
+| [occlusion.py](occlusion.py) | A temporary Cycles scene per page, short and long AO distances, separate local vehicle pass and EEVEE preview |
+| [ao_layout.py](ao_layout.py) | Projects hard faces, packs UV1 and checks the padding across every receiving mesh |
 | [build.py](build.py) | Lighting, cameras, image packing, saving the scene, and rendering |
 | [roundtrip.py](roundtrip.py) | Export and reimport of single-slot static meshes. Compares instance sharing, slots, transforms, corners, UVs, normals, and base color images |
 
@@ -99,7 +109,7 @@ For a first exercise, change the color of one shop. Next, change the thickness o
 
 ## What the FBX carries
 
-The scripts draw the base color maps directly into PNGs. Only the vending machine gets its own AO bake, blended at strength 0.46 in the EEVEE preview. The FBX uses the original base color and retains UV1 for a separate AO file. The export contains the selected meshes in a flat list. The Blender file retains the collections and cameras.
+The scripts draw the base color maps directly into PNGs. The [occlusion workflow](../docs/ambient-occlusion.md) adds four linear masks to 18 meshes. Set `ao_strength` between 0 and 1 in [scene.json](scene.json) to change EEVEE preview strength. The default is 0.94. The FBX uses the original base color and retains UV1. See `separate_ao` in `roundtrip.json` for the material assignments. The export contains the selected meshes in a flat list. The Blender file retains the collections and cameras.
 
 The Blender 5.3 exporter logged `Cannot register a valid material index` for 46 additional instances of shared single-slot meshes. We kept the warnings and checked each imported slot and base color reference. All matched in this example. Expand the checks if you add modifiers or multiple material slots.
 

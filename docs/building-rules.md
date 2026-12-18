@@ -107,6 +107,8 @@ Give each prototype a stable mesh ID. Keep flat walls, rounded columns, caps, gl
 
 Use sRGB base color on UV0. Use separate, padded UV1 islands and linear AO where the prototype needs it. Keep sun shadows, fog, reflected sky and view-dependent highlights out of base color. Verify a shadow moves when the sun rotates. Check atlas padding at smaller mip levels and tile roads in both directions. See [surfaces](03-surfaces.md) and [delivery](04-review.md).
 
+Classify every object that could move. Bake permanent ground without vehicles, temporary signs or loose merchandise. Test an empty parking space and the same space after moving the vehicle and rebaking. Keep the vehicle's own mask in local coordinates. Check both sides of every mirrored pillar for outward normals. See the [AO example](ambient-occlusion.md).
+
 ## 7. Retest the affected work
 
 | Change | Rerun and inspect |

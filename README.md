@@ -58,6 +58,14 @@ This unofficial field guide grew out of a single-island city project. **Sunny Qu
 
 The revised machine has 48 quads. The shelf stock, warning labels, control panel graphics and edge wear live in the PNG. The whole block uses 708 fewer triangles across instances than the earlier version. See [how to design the artwork](docs/paint-workflow.md) and [check the pixels a face actually uses](tools/README.md#inspect-a-painted-face).
 
+## What stays on the road when the van leaves?
+
+| The same shop with deeper contact shading | Isolated ambient occlusion |
+|---|---|
+| ![Daylight preserves the printed prices and worn metal beside the bakery.](docs/images/ao-shop.jpg) | ![Dark contact at the machine base, tree root, window returns and sidewalk.](docs/images/ao-shop-mask.jpg) |
+
+[The AO walkthrough](docs/ambient-occlusion.md) separates permanent surfaces from moving traffic. It includes UV1 layout, a Cycles bake, ten measured points and a test that deliberately burns a vehicle footprint into a temporary road map. Run the [probe check](tools/README.md#probe-ambient-occlusion) on your own block.
+
 ## Run the standalone Blender demo
 
 From the repo root, run the following command with Python 3.9+ and Blender 5.3. If Blender isn't on your PATH, replace the second `blender` with the quoted path to the executable. Pick a new output folder for each run.

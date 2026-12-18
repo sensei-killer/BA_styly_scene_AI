@@ -72,3 +72,14 @@ The demo estimates coverage with a grid and checks the rim separately. It can ca
 | Rotate the sun | The shadow moves | Position and thickness of the object casting it. Preserve any intentional ramp |
 
 A joined mesh can contain overlapping faces inside a single object. An object-pair test will miss them. A shared edge is expected. A shared patch of visible surface needs a closer look.
+
+## 4. Remove traffic before baking the street
+
+| Symptom | Test | Repair |
+|---|---|---|
+| Dark rectangle on an empty road | Isolate AO and compare after relocating a vehicle and rebaking | Remove movable contributors from the site pass. Keep a local mask on the assembled vehicle |
+| One bay stays dark | Inspect the overhead view without cars, then the wall section | Separate walls that cross the stall, clear the driveway and rebake the affected ground |
+| White pillar turns gray on one side | Inspect normals on the mirrored window returns | Reverse the inward faces and rebake the vehicle |
+| Detail disappears when the contact shadow deepens | Compare the original paint with an unlit render and a linear mask | Remove duplicate multiplication. Adjust near and far reach before changing strength |
+
+See [the van control](ambient-occlusion.md#4-prove-that-a-move-leaves-no-stain) for a reproducible failure and the clean result.

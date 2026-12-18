@@ -11,7 +11,7 @@ The interface is a local command. A caller needs to launch a process, read JSON,
 | Learn from a reference library | `survey`, then inspect a representative set | Record proportions, shading and source limitations |
 | Build a new street | `plan`, `blockout`, author a corner, `audit`, `verify` | Check the site before detailing. Check the pilot before repeating it |
 | Fix a floating entrance | `inventory`, `entry`, edit a copy, `audit` | Stop for a section if evidence is missing |
-| Check an existing asset | `inventory`, `audit` without a brief | Report exactly which subjects, supports, tiles and painted faces ran |
+| Check an existing asset | `inventory`, `audit` without a brief | Report the tested subjects, supports, tiles, painted faces and AO points |
 | Rehearse the full review | `plan`, `blockout`, `build`, `audit`, inspect views, `verify` | See the failure controls below |
 
 Run from the repository root. All paths in requests resolve against the caller's **working directory**, even when the request file lives elsewhere. Use local files you trust. Keep private data under `local/` or outside the repo. Give each run a new output directory under `build/`. The tools leave earlier results intact. Choose the Blender binary in the calling environment with `BLENDER_BIN` or pass `--blender "path/to/blender"`. The flag wins over the environment.
@@ -35,6 +35,9 @@ The last command should return `REVIEW_PENDING` and exit 5 the first time. Check
 | `build/massing/Blockout.blend` and `layout.json` | The planned footprint, height interval midpoint, and positions of any entry guides |
 | `build/pilot/scene/clean/SunnyQuay.blend` | The actual editable scene, with original meshes and materials |
 | `build/pilot/scene/clean/atlas.json` | PNG path, padding and artwork rectangles in top-left pixel coordinates |
+| `build/pilot/scene/clean/ao.json` | Returned as `data.ao`. UV1 pages, receivers, contributors, padding, distances and preview settings |
+| `build/pilot/scene/faults/movement.json` | Returned as `data.movement` when `self_test` is enabled. Per-page differences after moving the van and a deliberate contamination control |
+| `build/pilot/scene/clean/Occlusion.png` | Isolated mask on the shop. Compare `VanAO.png` with `EmptyBay.png` at the parking camera when rendering is enabled |
 | `build/pilot/scene/faults/report.json` | Expected failures at the third shop, the beacon, and the asphalt wrap |
 | `build/pilot/scene/clean/roundtrip.json` | Import comparison when FBX is enabled |
 | `build/review/report.json` and `objects.csv` | Measurements, counts, exceptions, object and material IDs |
@@ -166,6 +169,8 @@ To discover which parts of an object use each image, pass the exact IDs in `face
   "out": "build/faces"
 }
 ```
+
+To check a static bake, pick local surface points from the mesh. Add `ao_probes` to the checks. Include open and sheltered points, an expected image and a linear range for each. Inspect `report.json` for `AO_SOURCE` or `AO_VISIBILITY`. The [AO procedure](ambient-occlusion.md) covers a second bake with the van moved. These extra controls remain separate from the five visual decisions.
 
 Open `data.faces`. Match the local center and normal against the model. Select a visible panel, a working part and a large material field. Copy their anchors into `surfaces`, set a meaningful ID and choose limits from good and bad samples. Run a targeted audit first. [The full method](../tools/README.md#inspect-a-painted-face) explains the two measurements and the supported material graph.
 

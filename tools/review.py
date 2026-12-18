@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+import ao_checks
 import paint_checks
 from scene_metrics import contact, seam_levels
 from contract import check_config, read
@@ -127,6 +128,7 @@ def audit(config, brief=None):
                 and not Path(bpy.path.abspath(im.filepath, library=im.library)).is_file()
             ):
                 fail("IMAGE", im.name, "Missing external file")
+    probes = ao_checks.measure(config.get("ao_probes", []), objects, fail)
     tiles = []
     for rule in config.get("tiles", []):
         if rule["image"] not in images:
@@ -214,6 +216,7 @@ def audit(config, brief=None):
         "custom_normal_meshes": sum(me.has_custom_normals for me in meshes.values()),
         "named_contacts": len(checks),
         "named_tiles": len(tiles),
+        "named_ao_probes": len(probes),
         "named_surfaces": len(paint_rows),
     }
     report = {
@@ -224,6 +227,7 @@ def audit(config, brief=None):
         "counts": counts,
         "contacts": checks,
         "tiles": tiles,
+        "ao_probes": probes,
         "surfaces": paint_rows,
         "paint_camera": paint_camera,
         "errors": errors,

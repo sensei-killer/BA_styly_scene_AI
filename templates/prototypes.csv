@@ -1,4 +1,6 @@
 Prototype,ExampleObject,Front,Datum,LocalPoints,Support,BaseColor,UV0,AO,UV1,View,Notes
-SM_Shop_Cafe,Market_B04_Shop_03,-Y,FlushDoor,"0.36 -0.073 0 | 1.55 -0.073 0",Market_Walk_01,BC_Quay.png,UVMap,,,Cam_Sill,Measure the door against the walk
-SM_Beacon,Port_Beacon_01,-Y,BaseDisk,"0 0 0 | r=0.82",Port_Pier_01,BC_Quay.png,UVMap,,,Cam_Pier,Check the two treads separately
-SM_SodaMachine,Market_B04_Soda_01,-Y,Base,"0 0 0",Market_Walk_01,BC_Quay.png,UVMap,AO_Soda.png,AO,Cam_Shop,Shared self-occlusion
+SM_Shop_Cafe,Market_B04_Shop_03,-Y,FlushDoor,"0.36 -0.073 0 | 1.55 -0.073 0",Market_Walk_01,BC_Quay.png,UVMap,AO_Fronts.png,AO,Cam_Sill,Measure the door against the walk
+SM_Beacon,Port_Beacon_01,-Y,BaseDisk,"0 0 0 | r=0.82",Port_Pier_01,BC_Quay.png,UVMap,AO_Street.png,AO,Cam_Pier,Check the two treads separately
+SM_SodaMachine,Market_B04_Soda_01,-Y,Base,"0 0 0",Market_Walk_01,BC_Quay.png,UVMap,AO_Fixtures.png,AO,Cam_Shop,Shared self-occlusion with a support plane
+SM_DeliveryVan,Market_DeliveryVan_01,-X,WheelContact,"0 0 0",Market_Road_01,BC_Quay.png,UVMap,AO_Van.png,AO,Cam_Bay,Local only with no floor
+SM_Road,Market_Road_01,+Z,Pavement,"3.08 -3.71 0",,BC_Asphalt.png,UVMap,AO_Fronts.png,AO,Cam_Bay,Check the empty space under traffic

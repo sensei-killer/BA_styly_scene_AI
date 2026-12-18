@@ -34,6 +34,10 @@ FIXES = {
     "LOW_DENSITY": "Revisit frontage length and visible, distinct activity groups.",
     "SILL_GAP": "Measure the unpatched section and run entry before choosing a repair.",
     "PARTIAL_SUPPORT": "Check the entire base, rim and steps against the intended deck.",
+    "AO_SOURCE": "Check the local point, normal, material slot and direct Non-Color texture on UV1.",
+    "AO_VISIBILITY": "Inspect contact and open patches with movable objects removed. Check the caster list and rebake.",
+    "AO_UV": "Keep UVMap active for base color and add the AO layer in the second slot.",
+    "AO_RANGE": "Pack AO inside the image and check for collapsed or overlapping islands.",
     "PAINT_TARGET": "Find a unique quad at the local center and normal. Check the named object and scope.",
     "PAINT_SOURCE": "Trace the active export surface to an sRGB base color image on UV0.",
     "PAINT_SPAN": "Unfold the UVs and assign a full chart to the visible face.",
@@ -191,6 +195,7 @@ def build(r, exe, out):
         "out": str(out),
         "scene": str(clean / "SunnyQuay.blend"),
         "atlas": str(clean / "atlas.json"),
+        "ao": str(clean / "ao.json"),
         "counts": report["counts"],
         "rendered": r.get("render", False),
         "self_test": r.get("self_test", True),
@@ -198,6 +203,7 @@ def build(r, exe, out):
     }
     if data["self_test"]:
         faults = read(out / "scene/faults/report.json")
+        data["movement"] = str(out / "scene/faults/movement.json")
         data["expected_failures"] = sorted(e["code"] for e in faults["errors"])
     if data["fbx_checked"]:
         data["fbx_warnings"] = (
@@ -234,9 +240,9 @@ def survey(r, exe, out):
 
 def preflight(r):
     checks = check_config(read(check_file(r["checks"], ".json")))
-    if not any(checks.get(k) for k in ("contacts", "tiles", "surfaces")):
+    if not any(checks.get(k) for k in ("contacts", "tiles", "surfaces", "ao_probes")):
         raise ValueError(
-            "An audit needs a named contact, repeating tile or painted quad. Use inventory for counts only."
+            "An audit needs a named contact, AO probe, repeating tile or painted quad. Use inventory for counts only."
         )
     if r.get("capture") and "brief" not in r:
         raise ValueError("Capture requires a block brief with named cameras")
@@ -326,7 +332,7 @@ def scan(r, exe, out, inventory):
         return result(
             "INVENTORY_ONLY",
             data,
-            next_step="Mark doors, supports, tiles and painted faces. No named tests ran.",
+            next_step="Mark doors, supports, tiles, AO probes and painted faces. No named tests ran.",
         )
     if "block" not in report:
         return result(

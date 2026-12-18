@@ -185,19 +185,73 @@ def run(root, blender):
     check(layout["regions"]["CaseSide"][2:] == [180, 428] and layout["padding_px"] == 8, layout)
     clean = Path(data["scene"])
     check((clean.parent / layout["image"]).is_file(), "Missing atlas image")
+    manifest = read(data["ao"])
+    pages = manifest["pages"]
+    check(manifest["preview_strength"] == 0.94, manifest)
+    check(sum(len(v["receivers"]) for v in pages.values()) == 18, manifest)
+    check(len(pages) == 4 and data["counts"]["named_ao_probes"] == 10, data)
+    check(set(read(clean.parent / "roundtrip.json")["separate_ao"].values()) == set(pages), pages)
+    for key in ("Occlusion", "VanAO", "EmptyBay", "Bay"):
+        check((clean.parent / (key + ".png")).stat().st_size > 1024, key)
+    check(
+        (clean.parent / "VanAO.png").read_bytes() != (clean.parent / "EmptyBay.png").read_bytes(),
+        "Van visible in both controls",
+    )
     original = hashlib.sha256(clean.read_bytes()).digest()
+    control = Path(data["movement"])
+    bad_bay = control.with_name("Contaminated.png")
+    check(
+        bad_bay.stat().st_size > 1024
+        and bad_bay.read_bytes() != (clean.parent / "EmptyBay.png").read_bytes(),
+        "Missing control bake",
+    )
+    movement = read(control)
+    check(set(movement["pages"]) == set(pages), movement)
+    check(max(movement["contaminated"].values()) < 0.5, movement)
+    # A named probe works by itself. A wrong atlas or a false limit must fail.
+    path = root / "probes.json"
+
+    def probe_run(key, rules, code, rc):
+        path.write_text(json.dumps({"ao_probes": rules}), encoding="utf-8")
+        return call("audit", dict(scene=str(clean), checks=str(path), out=key), code, rc)
+
+    probe_run("probe-only", checks["ao_probes"], "TARGETS_CHECKED", 0)
+    probes = checks["ao_probes"]
+    failures = probe_run(
+        "probe-wrong",
+        [
+            dict(probes[0], image="AO_Van.png"),
+            dict(probes[1], range=[0, 0.5]),
+            dict(probes[2], point=[3.9, -3.26, 0.3]),
+        ],
+        "AUDIT_FAILED",
+        3,
+    )
+    check(
+        {e["item"]: e["code"] for e in failures["errors"]}
+        == {"BayCenter": "AO_SOURCE", "BayLeft": "AO_VISIBILITY", "BayRight": "AO_SOURCE"},
+        failures,
+    )
     call("build", {"out": "build/pilot"}, "INVALID_REQUEST", 2)
+    settings = read(root / "example/scene.json")
+    settings["ao_strength"] = 0.0
+    (root / "separate.json").write_text(json.dumps(settings), encoding="utf-8")
     independent = call(
         "build",
         {
             "out": "build/alternate",
-            "settings": "example/scene.json",
+            "settings": "separate.json",
             "fbx": False,
             "self_test": False,
         },
         "DEMO_BUILT",
     )
     check(not independent["fbx_checked"] and "expected_failures" not in independent, independent)
+    check(read(independent["ao"])["preview_strength"] == 0, independent)
+    for name in [*pages, "BC_Quay.png", "BC_Asphalt.png"]:
+        first = clean.parent / "Textures" / name
+        second = Path(independent["scene"]).parent / "Textures" / name
+        check(first.read_bytes() == second.read_bytes(), "Preview strength changed " + name)
     survey = call("survey", dict(source=str(clean), out="survey"), "SURVEY_COMPLETE")
     check(survey["files"] == 1 and survey["totals"]["objects"] == 72, survey)
     inv = call("inventory", dict(scene=str(clean), out="index"), "INVENTORY_ONLY")

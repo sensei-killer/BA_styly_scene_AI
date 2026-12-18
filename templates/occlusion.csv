@@ -1,0 +1,5 @@
+Page,Space,Receiver,Include,Exclude,NearMeters,FarMeters,PaddingPixels,Probe,View,RetestAfter
+AO_Fronts.png,Site,SM_Road,Fixed structures and trunk sides,Traffic and street paint,0.36,1.45,8,BayCenter,Cam_Bay,Static street changes
+AO_Street.png,Site,SM_Sidewalk,Buildings and fixed furnishings,Vehicles and loose menu boards,0.32,1.35,8,MachineFoot,Cam_Shop,Moving a fixed fixture
+AO_Fixtures.png,Prototype,SM_SodaMachine,Machine plus a generic support,Adjacent instances,0.095,0.46,4,PricePanel,Cam_Paint,Changes to panels or feet
+AO_Van.png,Prototype,SM_DeliveryVan,Vehicle parts only,Ground and all neighbors,0.14,0.62,4,VanDoor,Cam_Bay,Wheel or body changes

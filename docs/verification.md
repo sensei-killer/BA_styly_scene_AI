@@ -32,16 +32,22 @@ python tools/run.py --blender blender --out build/repro-01 --self-test --render
 
 | Check | Result |
 |---|---|
-| Clean scene | 72 mesh objects, 26 unique meshes, 17,108 triangles counted once per mesh, 35,966 across instances, and 3 materials |
+| Clean scene | 72 mesh objects, 26 unique meshes, 17,108 triangles counted once per mesh, 35,966 across instances, and 6 materials |
 | Doors | Five samples per shop across four shops. All pass in the clean scene. Only shop 03 moves up 0.110 m in the faulty scene |
 | Lighthouse | 1,313 samples inside the disk and 164 around the rim. All pass in the clean scene. About 51.56% of the interior samples pass in the faulty scene |
 | Asphalt | Both axes at five resolutions from 512 x 512 down to 32 x 32. All pass in the clean scene. Only U fails in the faulty scene |
 | Painted charts | 24 named quads passed. The cooler side measured 179 px and 30.19 detail units. The kick plate measured 65 px and 9.81 units. See [the method](../tools/README.md#inspect-a-painted-face) |
 | Earlier version | The previous block used 18,184 unique triangles and 36,674 across instances. The revision moves repetitive curb, sign and paving geometry into the atlas |
-| UV1 | Two vending machines share one mesh. The second UV layer is named `AO`. A separate 512 x 512 RGB image stores the same grayscale value in each channel |
+| UV1 | 18 receiving meshes, 4,807 padded charts on two 2048 and two 1024 pixel square pages. Each 8-bit PNG stores equal RGB channels |
+| Ambient occlusion | All ten [declared probes](../example/checks.json) passed. Moving and rotating the van changed zero of 10,485,760 mask texels in this run |
+| Failure controls | Including the van in the site bake failed all three bay probes. An incorrect mask, a point above the road and a false limit failed in an independent audit |
 | FBX | 72 mesh objects and 26 unique meshes after reimport. Maximum differences in local position and UVs were both zero. Largest corner normal difference was about 0.0148 degrees |
 
 Blender's FBX exporter issued 46 material index warnings for the shared meshes. We kept the log and compared slot names on every instance, mesh sharing, and base color references after import. They matched in this static, single-slot demo. If you change the prototypes, update the prototype sheet, views, and expected results, then rerun the checks. Rendered pixels can vary by machine.
+
+### AO regression controls
+
+The [movement test](../tests/ao_rebake.py) uses the saved example and changes it only in memory. It fails on changes above one code value or changes affecting more than 0.01 percent of any page. The observed clean run was identical. The test also requires each bay probe to reject a contaminated bake. An independent build switches preview strength to zero and compares all six external PNG files with the originals. See [the readings](ambient-occlusion.md).
 
 ### Paint regression controls
 

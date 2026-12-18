@@ -8,6 +8,11 @@ import json
 import hashlib
 import numpy as np
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import occlusion
 
 
 def require(condition, message):
@@ -55,6 +60,8 @@ def run():
     require(not target.exists() and not report_path.exists(), "Use a fresh build folder")
     group = bpy.data.collections["SunnyQuay"]
     before, meshes = snapshot(group.all_objects)
+    manifest = json.loads((root / "ao.json").read_text("utf-8"))
+    separate = occlusion.check_pages(group, manifest)
     images = {}
     for im in bpy.data.images:
         if im.type != "IMAGE":
@@ -148,7 +155,7 @@ def run():
     desired = {
         "M_Asphalt": {"BC_Asphalt.png"},
         "M_Quay": {"BC_Quay.png"},
-        "M_Quay_SodaAO": {"BC_Quay.png"},
+        **{"M_Quay_" + page: {"BC_Quay.png"} for page in occlusion.PAGES},
     }
     require(tex == desired, "Check imported base color mapping: " + str(tex))
     stats = {
@@ -160,7 +167,7 @@ def run():
         "max_normal_degrees": max_angle,
         "images_sha256": images,
         "base_color": {k: sorted(v) for k, v in tex.items()},
-        "separate_ao": {"M_Quay_SodaAO": "AO_Soda.png"},
+        "separate_ao": separate,
     }
     report_path.write_text(json.dumps(stats, indent=2), "utf-8")
     print("ROUNDTRIP OK", len(before), "instances", max_angle, "degrees")

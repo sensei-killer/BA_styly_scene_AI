@@ -81,4 +81,4 @@ Review the images side by side at the target size. In the paint observation, ide
 
 Reject a surface that relies on cast light to show its construction, repeats an identical scratch along the whole curb, mirrors text, floats a bolt off its mounting point or uses one noise texture for steel, wood and glass. A numeric pass can still have all of those defects. Correct the source art or UVs, save a new revision and repeat the same views.
 
-Sunlight, view-dependent highlights, scene reflections and fog stay adjustable. Draw graphic tints and broad marks on opaque stylized glass. Keep the optional AO bake on a separate UV layer. Recheck the unlit image after export, then compare the shaded result with a different sun direction.
+Sunlight, view-dependent highlights, scene reflections and fog stay adjustable. Draw graphic tints and broad marks on opaque stylized glass. Keep [ambient occlusion](ambient-occlusion.md) in a separate linear map on UV1. Inspect the lettering, vent slats and metal edge wear under the darker contact shading. Recheck the unlit image after export, then compare the shaded result with a different sun direction.

@@ -13,7 +13,8 @@ Run `python tools/agent.py describe` from the repo root to get the operations, J
 | Plan a detailed block | `plan` with a copy of [brief.json](example/brief.json) | Approved boundary, lot envelopes, frontage and camera assignments |
 | Inspect planned massing | `blockout` with [blockout.json](example/blockout.json) | Editable building envelopes, numbered plan, entrance guides and unresolved transforms |
 | Troubleshoot an entrance | `entry` using the unpatched section | Datum choice, offset in meters or a request for a section |
-| Practice the workflow | `build`, then `audit` with the supplied requests | Sunny Quay, controls, four site views and a daylight/base color pair |
+| Practice the workflow | `build`, then `audit` with the supplied requests | Sunny Quay, four site views, a daylight/base color pair and the separate AO proofs |
+| Bake or revise occlusion | [Classify receivers and contributors](docs/ambient-occlusion.md), then `audit` with `ao_probes` | Mask locations, contact and open readings, empty bay, move and rebake comparison |
 | Finish a painted prototype | `inventory` with `face_objects`, then `audit` with `surfaces` and `paint_camera` | [Surface worksheet](templates/surfaces.csv), short UV spans, filtered detail, matched close-ups and visual findings |
 | Inspect an existing scene | `inventory`, mark the supports, then `audit` | Exact scope, measurements, failures and excluded work |
 | Check a reviewed block | `verify` with the audit directory | Stale evidence, outstanding visual decisions or a reviewed block |
@@ -38,6 +39,12 @@ Follow the [paint workflow](docs/paint-workflow.md) on one corner first. Inspect
 - Compare the assigned UV corners with the intended art before duplicating anything with a front and back. An intact grille mapped onto a tailgate can score well on a detail test. Inspect the four vehicle views and scan repeated windows, paving and street markings from above for identical damage.
 - Give each wear mark a cause. Show exposed metal at a struck return, shoe scuffs near the ground and grain along a board. Leave quiet areas. Reject uniform grime, noisy flat swatches and a fully shaded prop that loses all its features in base color.
 - Use `inventory` to find the actual quads and `audit` for the [named measurements](tools/README.md#inspect-a-painted-face). Provide matching daylight and unlit close-ups where the graph supports them. For a custom shader, capture equivalent base color evidence separately and state what the tool missed. Retain a human assessment of the reference match. A passing number cannot establish visual quality.
+
+## Before signing off on ambient occlusion
+
+- Fill in the [bake sheet](templates/occlusion.csv). Keep moving traffic, temporary props and their shadows out of the site bake. Use an isolated local pass for the vehicle itself. Preserve the saved visibility of every object.
+- Check the raw linear mask and a daylight pair with identical framing. Measure an open patch, a sheltered contact and several points under a removable object. Move that object and rebake. Compare the actual maps before accepting the result.
+- If a dark shape remains, inspect the real geometry and normals at the failed probe. Correct the obstruction or UVs and repeat the test. Keep base color and real-time sun shadows independent. Follow [the worked example](docs/ambient-occlusion.md).
 
 ## Interpret results conservatively
 

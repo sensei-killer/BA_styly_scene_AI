@@ -1,5 +1,6 @@
 """Run with Blender in a fresh background process. Never writes to a source .blend."""
 import argparse
+from contextlib import contextmanager
 import json
 import math
 from pathlib import Path
@@ -107,14 +108,15 @@ def create(settings, out, broken):
         "regions": paint.CELLS,
     }
     (out / "atlas.json").write_text(json.dumps(layout, indent=2) + "\n", encoding="utf-8")
-    district.make(settings, broken)
-    occlusion.bake(bpy.data.meshes["SM_SodaMachine"], folder)
+    district_group = district.make(settings, broken)
+    occlusion.bake(district_group, folder, settings.get("ao_strength", 0.94))
     review = layer("Review")
     lighting(review, scene)
     cameras = dict(settings["cameras"])
     cameras.setdefault(
         "Paint", json.loads((HERE / "scene.json").read_text("utf-8"))["cameras"]["Paint"]
     )
+    cameras.setdefault("Bay", ((1.12, -6.85, 3.19), (3.12, -3.71, 0.46), 30))
     for name, (pos, target, lens) in cameras.items():
         cam = bpy.data.cameras.new("Lens_" + name)
         obj = instance(review, "Cam_" + name, cam, pos)
@@ -142,6 +144,52 @@ def create(settings, out, broken):
     return scene
 
 
+AO_VIEWS = {"Occlusion": "Shop", "VanAO": "Bay", "EmptyBay": "Bay"}
+
+
+@contextmanager
+def inspect_view(scene, name):
+    """Preview raw masks on unlit geometry. Keep non-receivers white."""
+    if name not in AO_VIEWS:
+        yield
+        return
+    van = scene.objects["Market_DeliveryVan_01"]
+    hidden = van.hide_render
+    exposure = scene.view_settings.exposure
+    world = scene.world
+    neutral = bpy.data.worlds.new("MaskBackdrop")
+    neutral.node_tree.nodes["Background"].inputs[0].default_value = (0.32, 0.37, 0.42, 1)
+    emitters, previous = [], []
+    try:
+        scene.world = neutral
+        scene.view_settings.exposure = 0
+        van.hide_render = name == "EmptyBay"
+        for mat in bpy.data.materials:
+            graph = mat.node_tree
+            emit = graph.nodes.new("ShaderNodeEmission")
+            emitters.append((graph, emit))
+            tex = graph.nodes.get("AO linear")
+            if tex:
+                graph.links.new(tex.outputs["Color"], emit.inputs["Color"])
+            else:
+                emit.inputs[0].default_value = (1, 1, 1, 1)
+            for node in graph.nodes:
+                if node.type == "OUTPUT_MATERIAL":
+                    socket = node.inputs["Surface"]
+                    previous.append((graph, socket.links[0].from_socket, socket))
+                    graph.links.new(emit.outputs[0], socket)
+        yield
+    finally:
+        for graph, emit in emitters:
+            graph.nodes.remove(emit)
+        for graph, source, dest in previous:
+            graph.links.new(source, dest)
+        van.hide_render = hidden
+        scene.view_settings.exposure = exposure
+        scene.world = world
+        bpy.data.worlds.remove(neutral)
+
+
 def render(scene, views, width, folder):
     scene.render.resolution_x = width
     scene.render.resolution_y = round(width * 9 / 16)
@@ -152,9 +200,11 @@ def render(scene, views, width, folder):
             from paint_checks import unlit
 
             unlit(scene)
-        scene.camera = bpy.data.objects["Cam_" + ("Paint" if name == "BaseColor" else name)]
+        camera = "Paint" if name == "BaseColor" else AO_VIEWS.get(name, name)
+        scene.camera = bpy.data.objects["Cam_" + camera]
         scene.render.filepath = str(folder / (name + ".png"))
-        bpy.ops.render.render(write_still=True)
+        with inspect_view(scene, name):
+            bpy.ops.render.render(write_still=True)
 
 
 def main():
@@ -169,7 +219,7 @@ def main():
         raise RuntimeError("Use a new background Blender session without an input file")
     settings = json.loads(args.settings.read_text(encoding="utf-8-sig"))
     views = [v for v in args.views.split(",") if v]
-    if not set(views) <= (set(settings["cameras"]) | {"Paint", "BaseColor"}):
+    if not set(views) <= (set(settings["cameras"]) | set(AO_VIEWS) | {"Paint", "BaseColor", "Bay"}):
         p.error("Unknown view")
     if "BaseColor" in views and (views[-1] != "BaseColor" or views.count("BaseColor") > 1):
         p.error("Render BaseColor once, at the end")

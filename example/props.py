@@ -203,7 +203,9 @@ def van():
             m.face([rim[j], rim[k], inner[k], inner[j]], INK)
         m.face(inner, "Windshield" if s < 0 else "RearGlass")
         for u in (-1, 1):
-            m.face([plane(u, 0.0), plane(u, 1), (x, u * 0.557, 0.67)], IVORY)
+            # Mirroring both end pillars with the same winding bakes the inside of two panels.
+            pillar = [plane(u, 0.0), plane(u, 1), (x, u * 0.557, 0.67)]
+            m.face(pillar[::-1] if s == u else pillar, IVORY)
         for x0, w in [(-0.585, 0.65), (0.083, 0.52), (0.735, 0.606)]:
             m.box(x0, s * 0.591, 0.768, w, 0.022, 0.479, INK)
             window = "Cab" if x0 < 0 else "Glass"

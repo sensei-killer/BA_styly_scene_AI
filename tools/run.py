@@ -33,7 +33,7 @@ def main():
     p.add_argument(
         "--self-test",
         action="store_true",
-        help="also build three deliberate faults in a separate copy",
+        help="also build three scene faults and test a temporary contaminated bake",
     )
     p.add_argument("--no-fbx", action="store_true", help="skip example FBX verification")
     args = p.parse_args()
@@ -76,7 +76,11 @@ def main():
 
     def build(case, broken):
         folder = out / case
-        views = "Sill,Pier,Seam" if broken else "Street,Shop,Plan,Sill,Pier,Seam,Paint,BaseColor"
+        views = (
+            "Sill,Pier,Seam"
+            if broken
+            else "Street,Shop,Plan,Sill,Pier,Seam,Paint,Bay,Occlusion,VanAO,EmptyBay,BaseColor"
+        )
         options = ["--faults"] if broken else []
         if args.settings:
             options += ["--settings", args.settings.resolve()]
@@ -109,6 +113,10 @@ def main():
         len(clean["surfaces"]) == len(read(ROOT / "example/checks.json")["surfaces"]) > 0,
         "Missing painted faces",
     )
+    check(
+        len(clean["ao_probes"]) == len(read(ROOT / "example/checks.json")["ao_probes"]) > 0,
+        "Missing AO probe results",
+    )
     print("  Clean:", clean["counts"], flush=True)
     if not args.no_fbx:
         stage("fbx", "example/roundtrip.py", source=out / "clean/SunnyQuay.blend")
@@ -134,6 +142,19 @@ def main():
         axes = {x["axis"] for t in bad["tiles"] for x in t["measurements"] if not x["pass"]}
         check(axes == {"U"}, "Incorrect seam axis")
         print("  Fault control OK:", ", ".join(codes))
+        move = out / "faults/movement.json"
+        stage(
+            "move_van",
+            "tests/ao_rebake.py",
+            move,
+            args.width if args.render else 0,
+            source=out / "clean/SunnyQuay.blend",
+        )
+        movement = load(move)
+        check(len(movement["contaminated"]) == 3, "Expected all three bay controls")
+        print(
+            "  Van move OK. Changed texels:", sum(r["changed"] for r in movement["pages"].values())
+        )
     print("DONE", out)
 
 
