@@ -31,7 +31,7 @@ If Blender isn't on your PATH, replace the value after `--blender` with the path
 | `--settings` | Supply your own compatible copy of [scene.json](scene.json). Keep four shops and the review cameras |
 | `--out` | Creates a new folder. The default is `build/session-01`. The launcher refuses to overwrite an existing directory |
 | `--self-test` | Builds a second scene with three intentional faults. Checks the error codes, sill height, support fraction, and seam axis. Skips FBX export for this version |
-| `--render` | Saves six EEVEE views of the clean build and three matching views of the faulty build. Omit it to run the checks without rendering |
+| `--render` | Saves six site views plus a daylight and base color pair for the clean build, and three site views for the faulty build. Omit it to run the checks without rendering |
 | `--width 960` | Changes the width of the renders in pixels. Accepts 320 through 4096. Defaults to 1600 |
 | `--no-fbx` | Skips the Blender FBX round trip |
 
@@ -42,11 +42,14 @@ build/session-01/
   clean/
     SunnyQuay.blend       Editable scene with three packed images
     Textures/             BC_Quay.png, BC_Asphalt.png, AO_Soda.png
+    atlas.json            Top-left pixel bounds for each named chart, excluding padding
     objects.csv           Objects, meshes, collections, origins, triangles, materials
     report.json           Scope, contact samples, texture metrics, errors
     SunnyQuay.fbx         Optional export
     roundtrip.json        Comparison after reimport into an empty scene
-    Street.png            One of six optional camera views
+    Street.png            One of six optional site views
+    Paint.png             Vending machine in daylight
+    BaseColor.png         Same camera with the original UV0 art and no lighting or AO
   faults/
     SunnyQuay.blend       Created with --self-test
     report.json           Expected to report "pass": false
@@ -69,13 +72,23 @@ Open `clean/SunnyQuay.blend`. Press Numpad 0 to toggle the camera view and switc
 
 An exception in `faults_review.log` and exit code 12 from that Blender process are expected. The launcher checks the error codes and measurements before it prints `DONE`. An unrelated crash won't count as a successful test.
 
+## Compare an early pass with the finished artwork
+
+| Early daylight view | Revised daylight view |
+|---|---|
+| ![Flat cabinet, repeated displays and plain doors.](../docs/images/shop-before.jpg) | ![Distinct shop windows, stitched fabric, a payment panel and metal kick plates.](../docs/images/shop.jpg) |
+
+Open `Paint.png` and `BaseColor.png`. Count the rows of drinks, look for the price buttons, then follow the worn lip around the pickup opening. The [paint workflow](../docs/paint-workflow.md) walks through a material and the [surface check](../tools/README.md#inspect-a-painted-face) explains how to protect that detail. The example tests 20 authored faces in addition to the contacts and asphalt.
+
 ## Make it your own
 
 | File | What to change |
 |---|---|
 | [scene.json](scene.json) | Seed, shop colors, floor counts, and cameras. Each shop entry lists its sign key, accent, wall color, and number of upper floors. Start with the existing palette and sign keys |
 | [district.py](district.py) | Lots, sidewalks, road, storefronts, and prop locations. The four shops run left to right. Each shop's origin is at ground level along the front wall |
-| [paint.py](paint.py) | Pixel lettering and merchandise. The last cell of the 1024 x 1024 atlas holds an 8 x 8 palette. The repeating 512 x 512 asphalt map is separate |
+| [paint.py](paint.py) | A 2048 x 2048 atlas with 110 padded regions, including a small palette. The repeating 512 x 512 asphalt map is separate |
+| [brush.py](brush.py) and [graphics.py](graphics.py) | Drawing primitives, lettering, four original shop emblems, displays, machine controls and vehicle graphics |
+| [finishes.py](finishes.py) and [details.py](details.py) | Grout, wood grain, chipped coatings, localized scuffs, fans, meters, drains and shutters |
 | [kit.py](kit.py) | Low-poly faces, boxes, tapered forms, shared mesh data, and corner normals |
 | [props.py](props.py) and [harbor.py](harbor.py) | Leaf clusters, vehicle glass, vending machines, pier, and lighthouse |
 | [occlusion.py](occlusion.py) | A 512 x 512 AO bake for the vending machine. Each quad gets a grid cell with 16 x 16 sampling points and 32 hemisphere rays per point. The baker assumes a small all-quad mesh |

@@ -14,6 +14,8 @@ Glass,Vehicle prototype,"Front, rear, side and three-quarter views",Windshield a
 Seams,BC_Asphalt.png,Both axes at several mip levels,Source and tiled scene both pass,Cam_Seam,NOT_RUN,,,Texture regeneration
 Normals,Original and imported corners,Measure angle and compare renders,Within project tolerance,Raking light,NOT_RUN,,,Welding or export
 Color and AO,Editable and export copies,Isolate base color and AO,No doubled shadows or missing maps,Cam_Shop,NOT_RUN,,,Shader changes
-Review record,Current measured block,Verify inputs and four view decisions,No stale files or pending or rejected views,Four fixed views,NOT_RUN,,,Inputs or images change
+Painted faces,Named visible quads,Check UV0 and base color binding,Declared short span and filtered detail meet individual limits,Cam_Paint,NOT_RUN,,,UV or image changes
+Paint review,Daylight and base color pair,Check function and wear at eye level,Hardware aligns with contact marks and quiet areas stay clear,Cam_Paint,NOT_RUN,,,Art or camera changes
+Review record,Current measured block,Verify inputs and all required decisions,No stale files or pending or rejected views,Four site views and any paint pair,NOT_RUN,,,Inputs or images change
 Transfer,FBX and atlases,Reimport into an empty scene,"Instances, slots, UVs and relative paths match",Reimported scene,NOT_RUN,,,Repackaging
 Engine,Target device,Record version and frame times,Meets the project brief,On device,NOT_RUN,,,Import settings change

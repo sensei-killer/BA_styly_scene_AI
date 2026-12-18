@@ -248,7 +248,7 @@ def measure_block(brief, checks, objects, root, excluded, deps, scale, fail):
     }
 
 
-def capture(cameras, directory, width):
+def capture(cameras, directory, width, paint_camera=None):
     """Render fixed views in memory in this process. Never save the input .blend."""
     scene = bpy.context.scene
     directory = Path(directory)
@@ -271,7 +271,14 @@ def capture(cameras, directory, width):
             and not prop.is_readonly
         ):
             setattr(scene.render, prop.identifier, False)
-    for role, record in cameras.items():
+    views = dict(cameras)
+    if paint_camera:
+        views["paint"] = views["base_color"] = {"name": paint_camera}
+    for role, record in views.items():
+        if role == "base_color":
+            from paint_checks import unlit
+
+            unlit(scene)
         scene.camera = scene.objects[record["name"]]
         output = directory / (role + ".png")
         scene.render.filepath = str(output)

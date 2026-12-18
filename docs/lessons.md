@@ -23,6 +23,14 @@ Every time a fix creates another problem, save the view that caught it. Add a te
 | Export reduced object names to numbers | A cleanup script stripped the descriptive parts of the names | Assign English IDs by district, block, prototype, variant, and instance. Keep a rename map and reconcile builds by stable ID |
 | The editable scene and the export drifted apart | Scene files, maps, indexes, and archives could each go stale independently | Build both versions from one source in a fresh folder. Verify the import, then package the matching index and previews |
 
+## A full atlas can hide an empty machine
+
+The first Sunny Quay prototype passed its geometry and UV checks. In the [original view](images/shop-before.jpg), a red side panel and rectangular merchandise relied on size and color alone. UV0 existed, but large faces sampled tiny palette squares. The same display served several businesses. A lit render made the lack of information easy to overlook.
+
+We reserved separate charts for the cabinet, payment unit, hatch and display. We removed small boxes that duplicated painted features and put that budget into supports and silhouette changes. The [revised view](images/shop.jpg) shows where to put a coin, how the customer collects a drink and what the next shop sells.
+
+The new check measures the bound image on a named quad. Its [negative controls](verification.md) include a collapsed UV and an unmarked full-sized chart. Always [inspect the art without sun or AO](paint-workflow.md) as well. A colorful but unrelated decal can pass a contrast test.
+
 ## 1. Pick the right reference point for the door
 
 See [Should the building sit lower, or does it need steps?](entry-datum.md) for four measured thresholds and the distinction between a thin slab and a full flight of stairs.

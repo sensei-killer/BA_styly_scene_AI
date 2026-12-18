@@ -180,6 +180,20 @@ TILE = obj(
     },
     ("levels", "ratio_limit", "min_excess"),
 )
+SURFACE = obj(
+    {
+        "id": ID,
+        "object": TEXT,
+        "center": {
+            **XYZ,
+            "description": "Center of one authored quad in object-local coordinates.",
+        },
+        "normal": {**XYZ, "description": "Outward face normal in the same local frame."},
+        "image": TEXT,
+        "min_span_px": POSITIVE,
+        "min_detail": POSITIVE,
+    }
+)
 CONFIG_FIELDS = {
     "root": TEXT,
     "exclude_collections": array(TEXT, 0),
@@ -190,6 +204,8 @@ CONFIG_FIELDS = {
     "ao_meshes": array(TEXT, 0),
     "contacts": array(CONTACT, 0),
     "tiles": array(TILE, 0),
+    "surfaces": array(SURFACE, 0),
+    "paint_camera": TEXT,
 }
 CHECKS = obj(CONFIG_FIELDS, tuple(CONFIG_FIELDS))
 COLOR = {"type": "string", "pattern": "^[0-9a-fA-F]{6}$", "maxLength": 6}
@@ -217,8 +233,9 @@ SETTINGS = obj(
         "cameras": obj(
             {
                 k: tuple_schema(XYZ, XYZ, POSITIVE)
-                for k in ("Street", "Shop", "Pier", "Sill", "Seam", "Plan")
-            }
+                for k in ("Street", "Shop", "Pier", "Sill", "Seam", "Plan", "Paint")
+            },
+            ("Paint",),
         ),
     }
 )
@@ -263,11 +280,11 @@ TOOLS = {
         ),
     ),
     "inventory": (
-        "List mesh objects in the active scene. Does not certify contacts or layout.",
-        obj({"scene": BLEND, "out": OUT}),
+        "List mesh objects. Use face_objects for authored quad centers, normals, images and UV spans.",
+        obj({"scene": BLEND, "out": OUT, "face_objects": array(TEXT, 1, 32)}, ("face_objects",)),
     ),
     "audit": (
-        "Measure configured contacts and tiles. Add a brief to check a block and camera views.",
+        "Measure configured contacts, tiles and painted quads. Add a brief to check a block and camera views.",
         AUDIT,
     ),
     "verify": (
@@ -345,6 +362,13 @@ def check_config(config):
     for key in ("exclude_collections", "required_cameras", "ao_meshes"):
         unique(config.get(key, []), key)
     unique((t["image"] for t in config.get("tiles", [])), "tile image")
+    surfaces = config.get("surfaces", [])
+    unique((r["id"] for r in surfaces), "surface ID")
+    for rule in surfaces:
+        if abs(math.hypot(*rule["normal"]) - 1) > 1e-4:
+            raise ValueError("Expected a unit normal for " + rule["id"])
+    if config.get("paint_camera") and not surfaces:
+        raise ValueError("Name the surfaces for the paint camera")
     rows = config.get("contacts", [])
     unique((r.get("id", r["object"]) for r in rows), "contact ID")
     for r in rows:

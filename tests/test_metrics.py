@@ -12,6 +12,8 @@ from scene_metrics import anchors, contact, seam_levels
 try:
     import numpy as np
     import paint
+    import paint_checks as detail
+    from brush import LETTERS
 except ModuleNotFoundError as ex:
     if ex.name != "numpy":
         raise
@@ -77,9 +79,64 @@ class Textures(unittest.TestCase):
 
     def test_sheet_reproducible(self):
         a = paint.sheet(1207)
-        self.assertEqual(a.shape, (1024, 1024, 3))
+        self.assertEqual(a.shape, (2048, 2048, 3))
         self.assertTrue(np.array_equal(a, paint.sheet(1207)))
         self.assertEqual(len(set(paint.COLORS)), 64)
+        occupied = np.zeros(a.shape[:2], np.uint8)
+        pad = paint.PAD
+        for key, (x, y, w, h) in paint.CELLS.items():
+            with self.subTest(key=key):
+                self.assertGreaterEqual(min(x, y), pad)
+                self.assertLessEqual(max(x + w, y + h) + pad, paint.SIZE)
+                occupied[y - pad : y + h + pad, x - pad : x + w + pad] += 1
+                cell = a[y : y + h, x : x + w]
+                self.assertTrue(
+                    np.array_equal(
+                        a[y - pad : y + h + pad, x - pad : x + w + pad],
+                        np.pad(cell, ((pad, pad), (pad, pad), (0, 0)), mode="edge"),
+                    )
+                )
+                self.assertGreater(float(np.std(cell.astype(float), axis=(0, 1)).max()), 1)
+                self.assertTrue(
+                    np.allclose(
+                        np.array(paint.uv(key, 0, 1)) * paint.SIZE, [x + 0.5, paint.SIZE - y - 0.5]
+                    )
+                )
+        self.assertEqual(occupied.max(), 1)
+        for glyph in LETTERS.values():
+            self.assertTrue(all(len(path) % 2 == 0 for path in glyph.split()))
+
+    def test_short_span_rotation_mirroring_and_fold(self):
+        uv = np.array([[0.2, 0.1], [0.8, 0.1], [0.8, 0.8], [0.2, 0.8]])
+        self.assertAlmostEqual(detail.footprint(uv, 200, 100), 70)
+        self.assertAlmostEqual(detail.footprint(uv[::-1], 200, 100), 70)
+        self.assertAlmostEqual(detail.footprint(uv[:, ::-1], 100, 200), 70)
+        self.assertEqual(detail.footprint(uv[[0, 2, 1, 3]], 200, 100), 0)
+        self.assertEqual(detail.footprint(uv * 0, 200, 100), 0)
+        thin = [[0.01, 0.01], [0.5, 0.5], [0.99, 0.991], [0.5, 0.501]]
+        self.assertLess(detail.footprint(thin, 256, 256), 1)
+        for bad in (uv * 2, uv[:3], uv * np.nan):
+            with self.assertRaises(ValueError):
+                detail.footprint(bad, 100, 100)
+
+    def test_empty_gradient_and_noise_do_not_replace_art(self):
+        v, u = np.mgrid[:256, :256]
+        uv = [[0, 0], [1, 0], [1, 1], [0, 1]]
+        rng = np.random.default_rng(23)
+        for val in (
+            u * 0 + 45,
+            u * 0.37 + v * 0.56,
+            64 + u * v * 0.002,
+            rng.normal(144, 13, u.shape),
+            np.where((u > 8) & (v > 8) & (u < 248) & (v < 248), 200, 50),
+        ):
+            img = np.repeat(val[:, :, None], 3, axis=2)
+            self.assertEqual(detail.measure(img, uv, 128, 3)["code"], "PAINT_FLAT")
+        img = np.repeat(
+            np.where((u - 128) ** 2 + (v - 128) ** 2 < 58**2, 180, 54)[:, :, None], 3, axis=2
+        )
+        self.assertTrue(detail.measure(img, uv, 128, 3)["pass"])
+        self.assertEqual(detail.measure(img, np.array(uv) / 32, 128, 3)["code"], "PAINT_SPAN")
 
 
 if __name__ == "__main__":

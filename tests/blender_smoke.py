@@ -42,6 +42,47 @@ bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=True)
 """
 
 
+# Corrupt a second copy. Keep the original image on the machine but collapse the bank UVs.
+BAD_PAINT = """
+import bpy
+import sys
+import json
+from pathlib import Path
+from mathutils import Vector
+scene=bpy.context.scene
+root=Path(sys.argv[-1]).parent
+config=json.loads((root/'example/checks.json').read_text(encoding='utf-8'))
+def subject(key):
+    rule=next(r for r in config['surfaces'] if r['id']==key)
+    me=scene.objects[rule['object']].data
+    face,=[poly for poly in me.polygons if (poly.center-Vector(rule['center'])).length<.0001]
+    return me,face
+me,face=subject('BottleBank')
+for i in face.loop_indices:
+    me.uv_layers[0].uv[i].vector=(0.2,0.2)
+
+# Assign the hatch an independent, completely flat 8-bit file with a full-sized chart.
+me,face=subject('Hatch')
+mat=me.materials[0].copy()
+me.materials.append(mat)
+face.material_index=len(me.materials)-1
+tex=mat.node_tree.nodes["Base Color"]
+flat=bpy.data.images.new("ControlOnly",width=256,height=256)
+flat.generated_color=(.3,.42,.52,1.)
+flat.filepath_raw=str(root/'Blank.png')
+flat.file_format='PNG'
+flat.save()
+tex.image=bpy.data.images.load(flat.filepath_raw)
+tex.image.pack()
+for i,uv in zip(face.loop_indices,((0,0),(1,0),(1,1),(0,1))):
+    me.uv_layers[0].uv[i].vector=uv
+target=Path(sys.argv[-1])
+if target.exists():
+    raise FileExistsError(target)
+bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=True)
+"""
+
+
 def check(condition, detail):
     if not condition:
         raise AssertionError(detail)
@@ -96,7 +137,10 @@ def run(root, blender):
     data = call("build", dict(read(root / "example/build.json"), width=640), "DEMO_BUILT")
     check(data["expected_failures"] == ["PARTIAL_SUPPORT", "SILL_GAP", "TILE_SEAM"], data)
     check(data["fbx_checked"] and data["normal_delta_deg"] < 0.1, data)
+    layout = read(data["atlas"])
+    check(layout["regions"]["CaseSide"][2:] == [180, 428] and layout["padding_px"] == 8, layout)
     clean = Path(data["scene"])
+    check((clean.parent / layout["image"]).is_file(), "Missing atlas image")
     original = hashlib.sha256(clean.read_bytes()).digest()
     call("build", {"out": "build/pilot"}, "INVALID_REQUEST", 2)
     independent = call(
@@ -115,6 +159,20 @@ def run(root, blender):
     inv = call("inventory", dict(scene=str(clean), out="index"), "INVENTORY_ONLY")
     check(inv["counts"]["named_contacts"] == 0 and inv["counts"]["objects"] == 72, inv)
     check(len(Path(inv["index"]).read_text("utf-8-sig").splitlines()) == 73, "Index size")
+    machine = "Market_B04_Soda_01"
+    chart = call(
+        "inventory", dict(scene=str(clean), out="quads", face_objects=[machine]), "INVENTORY_ONLY"
+    )
+    info = read(chart["faces"])[machine]
+    check(info["non_quads"] == 0 and chart["quad_counts"][machine] == len(info["quads"]), info)
+    panel = next(r for r in info["quads"] if r["normal"] == [1, 0, 0])
+    check(panel["image"] == "BC_Quay.png" and panel["span_px"] == 179, panel)
+    call(
+        "inventory",
+        dict(scene=str(clean), out="unknown", face_objects=["NotHere"]),
+        "INVALID_REQUEST",
+        2,
+    )
     target = dict(scene=str(clean), checks="example/checks.json", out="targets")
     call("audit", target, "TARGETS_CHECKED")
     call(
@@ -146,14 +204,69 @@ def run(root, blender):
     check(
         len(report["contacts"]) == 5 and report["contacts"][-1]["samples"] == 1313, report["counts"]
     )
-    for role in brief["cameras"]:
+    check(
+        len(report["surfaces"]) == 20 and all(r["pass"] for r in report["surfaces"]),
+        report["counts"],
+    )
+    check(report["paint_camera"] == "Cam_Paint", report["paint_camera"])
+    for role in [*brief["cameras"], "paint", "base_color"]:
         path = Path(measured["out"]) / "views" / (role + ".png")
         check(path.stat().st_size > 1024 and path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", role)
     verify = read(root / "example/verify.json")
     pending = call("verify", verify, "REVIEW_PENDING", 5)
-    check(set(pending["pending"]) == set(brief["cameras"]), pending)
+    check(set(pending["pending"]) == set(brief["cameras"]) | {"paint"}, pending)
     call("audit", dict(target, brief="example/brief.json", out="no-views"), "BLOCK_MEASURED")
     call("verify", {"run": "no-views"}, "VIEWS_REQUIRED", 5)
+    pair = Path(measured["out"]) / "views"
+    check(
+        (pair / "paint.png").read_bytes() != (pair / "base_color.png").read_bytes(),
+        "Duplicate proofs",
+    )
+    paint_copy = root / "paint.blend"
+    paint_script = root / "spoil.py"
+    paint_script.write_text(BAD_PAINT, encoding="utf-8")
+    subprocess.run(
+        [
+            blender,
+            "-b",
+            "--factory-startup",
+            "--disable-autoexec",
+            "--python-exit-code",
+            "12",
+            str(clean),
+            "-P",
+            str(paint_script),
+            "--",
+            str(paint_copy),
+        ],
+        check=True,
+        cwd=root,
+    )
+    wanted = ("Hatch", "BottleBank", "ServicePanel", "CardReader")
+    subset = {rule["id"]: dict(rule) for rule in checks["surfaces"] if rule["id"] in wanted}
+    subset["Hatch"]["image"] = "Blank.png"
+    subset["ServicePanel"]["image"] = "Unrelated.png"
+    subset["CardReader"]["center"] = [0, 0, 99]
+    (root / "paint.json").write_text(
+        json.dumps({"surfaces": list(subset.values())}), encoding="utf-8"
+    )
+    paint_failure = call(
+        "audit",
+        dict(target, scene=str(paint_copy), checks="paint.json", out="repaint"),
+        "AUDIT_FAILED",
+        3,
+    )
+    check(
+        {e["item"]: e["code"] for e in paint_failure["errors"]}
+        == {
+            "BottleBank": "PAINT_SPAN",
+            "Hatch": "PAINT_FLAT",
+            "ServicePanel": "PAINT_SOURCE",
+            "CardReader": "PAINT_TARGET",
+        },
+        paint_failure,
+    )
+    check(not (root / "repaint/review.json").exists(), "Failed paint check offered review")
     copy = root / "obstructions.blend"
     inject = root / "obstructions.py"
     inject.write_text(OBSTRUCTIONS, encoding="utf-8")

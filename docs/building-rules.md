@@ -88,7 +88,20 @@ The density test counts unique, declared groups with at least two named objects 
 
 Instance a small family of asymmetric trees with forked trunks and gaps in the canopy. Check the root perimeter on slopes. Inspect vehicles from the front, rear, side and front three-quarter view. Give the windshield its own opening, seal and UV region. Check wheels against the ground and keep the boarding edge open.
 
-## 6. Separate the surface data
+## 6. Require painted detail on visible surfaces
+
+Inspect the material in daylight, in base color, and from the nearest permitted camera. Use [the paint workflow](paint-workflow.md) and [worksheet](../templates/surfaces.csv) before repeating a kit. A colored wall, a product silhouette and a legible shop name alone do not finish a facade.
+
+| Area | Required evidence | Return for correction when |
+|---|---|---|
+| Front and corner return | Material rhythm, base course, recess, storefront information and one clear rest area | A joint stretches, a wall uses a tiny swatch or every bay contains the same poster |
+| Operated object | Identify the controls, where the item comes out and how the object is serviced | An empty black rectangle replaces a hatch or every edge gets the same scratch |
+| Street and curb | Paving scale in meters, a draining edge and a coherent road marking | The near curb smears across a block or the same crack repeats on every stripe |
+| Vehicle and street furniture | Readable glazing, seals, plate and fasteners over supports | The back repeats the front art or wood grain crosses the slat |
+
+Inspect one known-good and one deliberately degraded face before adopting a numeric threshold. A low contrast score on a clean painted field may be intentional. Choose meaningful inspection faces in advance and explain any exceptions. Use a separate visual review to decide whether the marks suit the reference.
+
+### Separate the surface data
 
 Give each prototype a stable mesh ID. Keep flat walls, rounded columns, caps, glass, leaves and cutouts distinct where their normals or materials differ. After mirroring, welding or triangulating, compare corresponding face corners. A custom-normal flag only establishes that data exists.
 
@@ -101,7 +114,7 @@ Use sRGB base color on UV0. Use separate, padded UV1 islands and linear AO where
 | Lot, road, orientation, body guide | Plan, building envelopes, door ratios, clearances and fixed views |
 | Shared door, foundation or stairs | Every affected instance, tread ends, face overlaps, walking path and AO |
 | Sign, bench or planting | Approach volume, sight lines, roots and sidewalk path |
-| Atlas or corner normals | UVs, mip levels, comparison renders and import check |
+| Atlas or corner normals | Named face spans, filtered base color, UVs, mip levels, matched close-ups and import check |
 | Repacked file, changed config or revised camera | Fresh audit, views and review record |
 
 In the original demo, five samples on each door all met the sidewalk. The new volume check still found three planters and a vending machine in the four approaches. The trim extended 0.022 m past each lot. Moving the props and centering the fascia fixed both issues without changing the limits. Keep a [negative control](../tests/blender_smoke.py) so this stays testable.

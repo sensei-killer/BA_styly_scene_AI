@@ -76,7 +76,7 @@ def main():
 
     def build(case, broken):
         folder = out / case
-        views = "Sill,Pier,Seam" if broken else "Street,Shop,Plan,Sill,Pier,Seam"
+        views = "Sill,Pier,Seam" if broken else "Street,Shop,Plan,Sill,Pier,Seam,Paint,BaseColor"
         options = ["--faults"] if broken else []
         if args.settings:
             options += ["--settings", args.settings.resolve()]
@@ -105,6 +105,10 @@ def main():
     check(clean["pass"] and not clean["errors"], "The clean fixture failed")
     check(all(c["support_fraction"] == 1 for c in clean["contacts"]), "Incomplete contact")
     check(len(clean["contacts"]) == 5 and len(clean["tiles"]) == 1, "Review coverage changed")
+    check(
+        len(clean["surfaces"]) == len(read(ROOT / "example/checks.json")["surfaces"]) > 0,
+        "Missing painted faces",
+    )
     print("  Clean:", clean["counts"], flush=True)
     if not args.no_fbx:
         stage("fbx", "example/roundtrip.py", source=out / "clean/SunnyQuay.blend")

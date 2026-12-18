@@ -11,7 +11,7 @@ The interface is a local command. A caller needs to launch a process, read JSON,
 | Learn from a reference library | `survey`, then inspect a representative set | Record proportions, shading and source limitations |
 | Build a new street | `plan`, `blockout`, author a corner, `audit`, `verify` | Check the site before detailing. Check the pilot before repeating it |
 | Fix a floating entrance | `inventory`, `entry`, edit a copy, `audit` | Stop for a section if evidence is missing |
-| Check an existing asset | `inventory`, `audit` without a brief | Report exactly which subjects, supports and tiles ran |
+| Check an existing asset | `inventory`, `audit` without a brief | Report exactly which subjects, supports, tiles and painted faces ran |
 | Rehearse the full review | `plan`, `blockout`, `build`, `audit`, inspect views, `verify` | See the failure controls below |
 
 Run from the repository root. All paths in requests resolve against the caller's **working directory**, even when the request file lives elsewhere. Use local files you trust. Keep private data under `local/` or outside the repo. Give each run a new output directory under `build/`. The tools leave earlier results intact. Choose the Blender binary in the calling environment with `BLENDER_BIN` or pass `--blender "path/to/blender"`. The flag wins over the environment.
@@ -34,10 +34,11 @@ The last command should return `REVIEW_PENDING` and exit 5 the first time. Check
 |---|---|
 | `build/massing/Blockout.blend` and `layout.json` | The planned footprint, height interval midpoint, and positions of any entry guides |
 | `build/pilot/scene/clean/SunnyQuay.blend` | The actual editable scene, with original meshes and materials |
+| `build/pilot/scene/clean/atlas.json` | PNG path, padding and artwork rectangles in top-left pixel coordinates |
 | `build/pilot/scene/faults/report.json` | Expected failures at the third shop, the beacon, and the asphalt wrap |
 | `build/pilot/scene/clean/roundtrip.json` | Import comparison when FBX is enabled |
 | `build/review/report.json` and `objects.csv` | Measurements, counts, exceptions, object and material IDs |
-| `build/review/views/` | The four captured views. Inspect every view and get close-ups for anything hidden |
+| `build/review/views/` | Four site views and two matching close-ups. Inspect all six images and cover any hidden areas |
 | `build/review/manifest.json` and `review.json` | Input and output fingerprints, then the editable visual record |
 
 ![An orthographic view of four stores, a crosswalk and the end of the pier](images/plan.jpg)
@@ -123,7 +124,7 @@ Use `objects.csv` to identify the correct collection, meshes and supports. The i
 }
 ```
 
-The [configuration](../example/checks.json) names the actual subjects and supports. Include at least one contact or repeating texture. Use `id` for multiple contacts on one object. The [measurement guide](../tools/README.md) covers units, sampling, ray direction, coordinate systems, UV and normal checks, and limits. `TARGETS_CHECKED` cannot substitute for a block review.
+The [configuration](../example/checks.json) names the actual subjects and supports. Include at least one contact, repeating texture or painted quad. Use `id` for multiple contacts on one object. The [measurement guide](../tools/README.md) covers units, sampling, ray direction, coordinate systems, UV and normal checks, and limits. `TARGETS_CHECKED` cannot substitute for a block review.
 
 ### 2. Lay out the site, then measure a pilot block
 
@@ -146,13 +147,36 @@ Expect `MASSING_CHECKED` with `data.not_checked`, then `BLOCKOUT_BUILT`. Inspect
 
 ### 3. Author and measure one real corner
 
-Build in a separate production scene. Use the study for alignment. Finish one entrance, a side wall and a change of grade before duplicating a prototype. `build` is a reproducible four-shop exercise. It takes an optional `settings` path to a compatible copy of [scene.json](../example/scene.json). Keep one of each shop sign, six camera roles and one to twelve upper floors. Update your project brief to match any intended changes. A custom brief alone never generates finished architecture.
+Build in a separate production scene. Use the study for alignment. Finish one entrance, a side wall and a change of grade before duplicating a prototype. `build` is a reproducible four-shop exercise. It takes an optional `settings` path to a compatible copy of [scene.json](../example/scene.json). Keep one of each shop sign, six site camera roles and one to twelve upper floors. An optional `Paint` camera defaults to the demonstration close-up. Update your project brief to match any intended changes. A custom brief alone never generates finished architecture.
 
 Use `entry` with [a measured section](../example/entry.json) for level, upright entrances. A negative offset means lower the original assembly. Pick one datum. For an unknown section or original stair flight, send `{"datum":"unknown"}` or `{"datum":"stairs"}`. Never insert invented dimensions. See [the four worked cases](entry-datum.md).
 
 Run `audit` with [a block request](../example/audit.json). Set all three `require_` flags to true in the checks. Match every declared entry to a sill rule on the correct object and supply at least five probes. Assign the obstacle collections, distinct group members and four cameras. Use `capture: true` and optionally `width` from 320 to 4096 for 16:9 EEVEE views.
 
 A failed audit includes the first 20 errors in the response. Read the complete `report.json`. Keep the scope and time of the failure. See `data.repairs` for where to restart. Use a new output folder after the fix. An error detected before Blender starts may leave no files.
+
+### Inspect surfaces before you expand the block
+
+To discover which parts of an object use each image, pass the exact IDs in `face_objects` to `inventory`. This example reads the scene produced by `build`.
+
+```json
+{
+  "scene": "build/pilot/scene/clean/SunnyQuay.blend",
+  "face_objects": ["Market_B04_Soda_01", "Market_B04_Shop_03"],
+  "out": "build/faces"
+}
+```
+
+Open `data.faces`. Match the local center and normal against the model. Select a visible panel, a working part and a large material field. Copy their anchors into `surfaces`, set a meaningful ID and choose limits from good and bad samples. Run a targeted audit first. [The full method](../tools/README.md#inspect-a-painted-face) explains the two measurements and the supported material graph.
+
+For a block review, set `paint_camera` in the checks to a fixed close-up and turn on `capture` in the audit request. The standard four site views stay intact. The additional `paint.png` and `base_color.png` share a camera. They require one extra decision, `paint`. Both files participate in verification. Configurations without a paint camera keep the original four decisions. When no paint rules were supplied, report that omission explicitly.
+
+| Code | Repair |
+|---|---|
+| `PAINT_TARGET` | Look up the local quad again. The specified center and normal must match exactly one face in scope. |
+| `PAINT_SOURCE` | Reconnect the export shader, image and UV0. For an unsupported graph, provide a direct export copy or record a separate manual inspection. |
+| `PAINT_SPAN` | Check for a palette lookup, folded UVs or a chart too small for the selected part. |
+| `PAINT_FLAT` | Examine the unlit image. Restore the intended material, mechanical or product detail. Avoid adding noise to raise the score. |
 
 ### 4. Record the visual review
 

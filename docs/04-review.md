@@ -22,7 +22,8 @@ Use the [review checklist](../templates/review.csv). Keep `NOT_RUN`, `PASS`, `FA
 2. Record the sill's **local** coordinates in Blender. If a mat, landing, or slope sits outside, list the surfaces allowed to support that entrance. Use the full world transform, including parents. [Choose the top or bottom of the threshold](entry-datum.md) before measuring.
 3. Add perimeter checks at the ends of piers. Measure the center and edge. If you need extra clearance, test a larger radius as a separate rule. Where surfaces overlap, the tool uses the highest qualifying hit in range across the specified objects. Move the test object deliberately past the edge once and confirm it fails.
 4. Add only complete repeating textures to `tiles`. Skip trim sheets and skies. A continuous source image can't fix a discontinuity in the mesh UVs.
-5. Review what the script doesn't cover. Test mesh intersections separately. Walk the approach, swing the door, and look for blocked signs. Check transparent sorting, leaf backs, and readability from the approved views.
+5. Use `surfaces` for painted faces on an atlas. Compare a normal render and base color with the camera locked. The [paint procedure](paint-workflow.md) explains where the material should be clean, worn or marked. Review the latches, fasteners and printed information at the intended scale.
+6. Review what the script doesn't cover. Test mesh intersections separately. Walk the approach, swing the door, and look for blocked signs. Check transparent sorting, leaf backs, and readability from the approved views.
 
 ### Tell a joint from a collision
 

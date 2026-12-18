@@ -2,7 +2,7 @@
 
 Give a modeling agent a block brief, measurable building constraints, and a repeatable way to check its own work. The local tools accept JSON, measure real Blender scenes, and keep visual review separate from geometry tests.
 
-**[Agent instructions](AGENTS.md)** / [Tool calls and responses](docs/agent-workflow.md) / [Building rules](docs/building-rules.md) / [Block brief](example/brief.json)
+**[Agent instructions](AGENTS.md)** / [Tool calls and responses](docs/agent-workflow.md) / [Building rules](docs/building-rules.md) / [Painted surfaces](docs/paint-workflow.md) / [Block brief](example/brief.json)
 
 ## Start with the agent interface
 
@@ -23,7 +23,7 @@ python tools/agent.py audit example/audit.json
 python tools/agent.py verify example/verify.json
 ```
 
-Expect `BLOCK_MEASURED` from the audit. The first verification returns `REVIEW_PENDING` with exit code 5. Inspect the four images in `build/review/views/` and record your findings in `build/review/review.json`. Verify again. A changed scene or stale image invalidates the review.
+Expect `BLOCK_MEASURED` from the audit. The first verification returns `REVIEW_PENDING` with exit code 5. Inspect the four site images and the matched pair of close-ups in `build/review/views/`. Record five decisions in `build/review/review.json`. Verify again. A changed scene or stale image invalidates the review.
 
 **Starting a new design before you have meshes?** Copy [the Harbor Campus study](example/study.json). Set the boundary, building uses, height ranges and space reserved for streets and plazas. These two commands create a numbered site plan and editable massing study without inventing door or prop names.
 
@@ -49,6 +49,14 @@ This unofficial field guide grew out of a single-island city project. **Sunny Qu
 ![Sunny Quay in Blender. A yellow delivery van outside Salt Cafe and Mint Market, with a lighthouse on the pier.](docs/images/street.jpg)
 
 [Plan a city](docs/01-layout.md) / [Build the demo](example/README.md) / [Troubleshoot a scene](docs/lessons.md) / [Audit your own files](tools/README.md)
+
+## What survives when you turn off the lights?
+
+| Earlier base color | Current base color |
+|---|---|
+| ![Large solid panels on the vending machine.](docs/images/cooler-before-base.jpg) | ![Product labels, controls, a louvered service panel and wear on the steel lip.](docs/images/cooler-base.jpg) |
+
+The revised machine has 48 quads. The shelf stock, warning labels, control panel graphics and edge wear live in the PNG. The whole block uses 708 fewer triangles across instances than the earlier version. See [how to design the artwork](docs/paint-workflow.md) and [check the pixels a face actually uses](tools/README.md#inspect-a-painted-face).
 
 ## Run the standalone Blender demo
 
@@ -77,7 +85,7 @@ The lighthouse on the left would pass a center-point test. Only **51.56%** of th
 
 **Working with AI?** The [task briefs](docs/ai-briefs.md) split the job into reference analysis, blockout, street dressing, and review. Lock the 3D layout and cameras before asking for variations on a storefront or roof.
 
-**Already have a scene?** [Survey your references](tools/survey.py) for aggregate mesh and shading statistics. Use the [read-only scene audit](tools/review.py) to check naming, shared meshes, UVs, normals, marked contact points, and repeating textures. The [tool guide](tools/README.md) explains what each check covers.
+**Already have a scene?** [Survey your references](tools/survey.py) for aggregate mesh and shading statistics. Use the [read-only scene audit](tools/review.py) to check naming, shared meshes, UVs, normals, marked contact points, painted faces, and repeating textures. The [tool guide](tools/README.md) explains what each check covers.
 
 ## What went wrong on the island
 

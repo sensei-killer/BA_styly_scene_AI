@@ -24,6 +24,10 @@ Overlay the three landmarks and intersections before choosing a version. If an u
 
 > Work only on [lot ID]. Preserve the curb line and approved entrance elevations. Separate the shelf layer, window layer, and sidewalk props. Give signs, awnings, door recesses, and seating low-poly geometry. Paint window dividers, price tags, packages, and paving detail into an atlas. Explain the use of each prop cluster. Keep doors, tactile strips, and boarding areas clear. Instance tree prototypes with visible gaps in the canopy. Give each vehicle a distinct windshield, rear window, and side windows. Return a local inventory with English IDs, shared mesh counts, matching before-and-after cameras, and items still needing visual review. Work on a copy.
 
+### Request a surface pass
+
+> Choose one shop, a prop its customers use and the pavement in front. Inspect the reference mesh and its base color separately. Record material, construction, wear locations and deliberate clean space on the [surface worksheet](../templates/surfaces.csv). Budget UV space using each face's aspect ratio and nearest camera. Paint the exposed side as carefully as the front. Connect controls to product slots and fasteners to real supports. Show the same area in daylight and with base color alone. Use the [surface checks](../tools/README.md#inspect-a-painted-face) on identified faces and report what still requires judgment. Revise any prop that reads only as a colored block.
+
 ## 4. Inspect independently, then export
 
 > Run a read-only review using [checklist version]. For each failure, give the object ID, local anchor, world position, support surface, measurement, tolerance, camera, and screenshot. Check thresholds, base perimeters, walking routes, columns, signs, overlapping faces, roots, vehicle windows, both texture axes, and smaller mip levels. State which objects were outside the test. When fixing a shared fault, correct the prototype, rebake the affected AO, save a new version, and verify the reimport. Keep AO separate from base color. Leave sunlight, reflections, and fog out of the bake. Mark untested engines as untested.

@@ -2,7 +2,6 @@
 import math
 import bpy
 import numpy as np
-from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from paint import png
 

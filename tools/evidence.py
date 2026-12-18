@@ -11,6 +11,10 @@ QUESTIONS = {
     "street": "Inspect the storefront layers, signs, prop groups, trees, glass and walking path.",
     "low": "Check the original threshold section, risers, grass edges, support and flicker.",
 }
+PAINT_QUESTION = (
+    "Compare paint.png and base_color.png. Identify a functional detail, a contact mark "
+    "and a quiet area that still read without light. Check scale, repetition and stretching."
+)
 VERSION = 1
 
 
@@ -36,15 +40,18 @@ def inputs(request):
     }
 
 
-def files(captured):
+def files(captured, paint=False):
     names = ["report.json", "objects.csv"]
     if captured:
         names.extend("views/" + key + ".png" for key in QUESTIONS)
+        if paint:
+            names.extend(("views/paint.png", "views/base_color.png"))
     return names
 
 
 def record(folder, sources, report, captured):
     layout = report["block"]["plan"]
+    camera = report.get("paint_camera")
     manifest = {
         "version": VERSION,
         "project": layout["project"],
@@ -52,7 +59,8 @@ def record(folder, sources, report, captured):
         "inputs": sources,
         "external": [{"path": name, "sha256": digest(name)} for name in report["external_files"]],
         "captured": captured,
-        "files": {name: digest(folder / name) for name in files(captured)},
+        "paint_camera": camera,
+        "files": {name: digest(folder / name) for name in files(captured, camera)},
     }
     save(folder / "manifest.json", manifest)
     review = {
@@ -68,6 +76,13 @@ def record(folder, sources, report, captured):
             for k, q in QUESTIONS.items()
         },
     }
+    if camera:
+        review["views"]["paint"] = {
+            "camera": camera,
+            "question": PAINT_QUESTION,
+            "status": "PENDING",
+            "observation": "",
+        }
     save(folder / "review.json", review)
     return review
 
@@ -77,8 +92,13 @@ def check_run(folder):
     folder = Path(folder)
     manifest = read(folder / "manifest.json")
     review = read(folder / "review.json")
+    camera = manifest.get("paint_camera") if isinstance(manifest, dict) else None
+    questions = dict(QUESTIONS)
+    if camera:
+        questions["paint"] = PAINT_QUESTION
     if (
         not isinstance(manifest, dict)
+        or (camera is not None and (not isinstance(camera, str) or not camera.strip()))
         or not isinstance(review, dict)
         or type(manifest.get("version")) is not int
         or manifest["version"] != VERSION
@@ -88,8 +108,8 @@ def check_run(folder):
         or not isinstance(review["views"], dict)
         or set(manifest["inputs"]) != {"scene", "brief", "checks"}
         or type(manifest["captured"]) is not bool
-        or set(manifest["files"]) != set(files(manifest["captured"]))
-        or set(review["views"]) != set(QUESTIONS)
+        or set(manifest["files"]) != set(files(manifest["captured"], camera))
+        or set(review["views"]) != set(questions)
     ):
         raise ValueError("Incomplete evidence. Rerun the block audit.")
     changed = []
@@ -117,6 +137,9 @@ def check_run(folder):
     report = read(folder / "report.json")
     if (
         report["pass"] is not True
+        or camera != report.get("paint_camera")
+        or (camera and not report.get("surfaces"))
+        or any(r.get("pass") is not True for r in report.get("surfaces", []))
         or report["errors"] != []
         or not report["block"]["buildings"]
         or report["block"]["plan"]["project"] != manifest["project"]
@@ -127,13 +150,14 @@ def check_run(folder):
     ):
         return "FAILED_AUDIT", result
     if not manifest["captured"]:
-        result["pending"] = list(QUESTIONS)
+        result["pending"] = list(questions)
         return "VIEWS_REQUIRED", result
     if not isinstance(review["reviewer"], str):
         raise ValueError("Enter a reviewer name or handle")
-    for role, text in QUESTIONS.items():
+    for role, text in questions.items():
         row = review["views"][role]
-        if row["camera"] != report["block"]["cameras"][role]["name"] or row["question"] != text:
+        expected = camera if role == "paint" else report["block"]["cameras"][role]["name"]
+        if row["camera"] != expected or row["question"] != text:
             raise ValueError("Keep the view role and question unchanged for " + role)
         if row["status"] not in ("PENDING", "PASS", "FAIL") or not isinstance(
             row["observation"], str

@@ -1,0 +1,6 @@
+Object,Face,Reference cue,Physical size m,Chart px,Substrate,Construction,Use or weather,Quiet area,Review camera,Check ID,Status
+Market_B04_Soda_01,Right side,Inspect metal folds and lower corners,0.532 x 1.34,180 x 428,Red enamel,Ad over a service vent,Chipped hinges and splash near the foot,Upper band,Cam_Paint,ServicePanel,NOT_RUN
+Market_B04_Shop_03,Left door plate,Look at shoe height,0.562 x 0.168,224 x 66,Brushed alloy,Recess and four screws,Scrapes beside lower lip,Middle of plate,Cam_Sill,KickPlate,NOT_RUN
+Market_B04_Shop_03,Display,Compare the shelf layers,1.8 x 1.129,360 x 226,Cool tinted glass,Pastries on two tiers with price cards,Tape over illustrated offer,Glass beside pendant,Cam_Shop,Display03,NOT_RUN
+Market_B04_Bench_01,Lower back slat,Trace grain along slat,1.48 x 0.1,270 x 24,Oak,Bolts over supports,Worn board edge,Long section of grain,Cam_Street,BenchSlat,NOT_RUN
+Market_Crossing_01,First stripe,Inspect coating loss,2.31 x 0.255,340 x 38,Chalk paint,Continuous road marking,Crack across stripe,Clear middle section,Cam_Seam,Stripe,NOT_RUN

@@ -80,7 +80,23 @@ class Mesh:
             paint_key,
         )
 
-    def box(self, x, y, z, w, d, h, color, front=None, top=None, bottom=True):
+    def box(
+        self,
+        x,
+        y,
+        z,
+        w,
+        d,
+        h,
+        color,
+        front=None,
+        top=None,
+        bottom=True,
+        sides=None,
+        repeat=(1, 1),
+        side_repeat=None,
+    ):
+        """Use side indices 0, 1, 2, 3 for -Y, +X, +Y, -X. Keep writing upright on every side."""
         p = [
             (x - w / 2, y - d / 2, z),
             (x + w / 2, y - d / 2, z),
@@ -90,12 +106,45 @@ class Mesh:
         q = [(a, b, z + h) for a, b, _ in p]
         for i in range(4):
             j = (i + 1) % 4
-            self.face([p[i], p[j], q[j], q[i]], front if i == 0 and front else color)
-        self.face(q, top or color)
+            key = (sides or {}).get(i, front if i == 0 and front else color)
+            count = (side_repeat or {}).get(i, 1)
+            for k in range(count):
+
+                def along(a, b, step):
+                    return tuple(u + (v - u) * step / count for u, v in zip(a, b))
+
+                self.face(
+                    [
+                        along(p[i], p[j], k),
+                        along(p[i], p[j], k + 1),
+                        along(q[i], q[j], k + 1),
+                        along(q[i], q[j], k),
+                    ],
+                    key,
+                )
+        cols, rows = repeat
+        if repeat == (1, 1):
+            self.face(q, top or color)
+        else:
+            for row in range(rows):
+                for col in range(cols):
+                    self.face(
+                        [
+                            (
+                                x + w * ((col + u) / cols - 0.5),
+                                y + d * ((row + v) / rows - 0.5),
+                                z + h,
+                            )
+                            for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))
+                        ],
+                        top or color,
+                    )
         if bottom:
             self.face(p[::-1], color)
 
-    def rod(self, a, b, radius, color, sides=8, end_radius=None, caps=True, base=True):
+    def rod(
+        self, a, b, radius, color, sides=8, end_radius=None, caps=True, base=True, cap_color=None
+    ):
         a, b = Vector(a), Vector(b)
         axis = (b - a).normalized()
         u = axis.orthogonal().normalized()
@@ -110,11 +159,12 @@ class Mesh:
         ns = [(d + slope * axis).normalized() for d in circle]
         for i in range(sides):
             j = (i + 1) % sides
-            self.face([pn[i], pn[j], qn[j], qn[i]], color, [ns[i], ns[j], ns[j], ns[i]])
+            uv = [paint.uv(color, (i + u) / sides, v) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))]
+            self.face([pn[i], pn[j], qn[j], qn[i]], color, [ns[i], ns[j], ns[j], ns[i]], uv)
         if caps and base:
-            self.face(pn[::-1], color)
+            self.face(pn[::-1], cap_color or color)
         if caps:
-            self.face(qn, color)
+            self.face(qn, cap_color or color)
 
     def pole(self, x, y, z, r, h, color, n=8, end=None):
         self.rod((x, y, z), (x, y, z + h), r, color, n, end)

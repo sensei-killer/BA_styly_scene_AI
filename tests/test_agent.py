@@ -112,6 +112,26 @@ class Requests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_config(cfg)
 
+    def test_surface_contract(self):
+        row = example("checks")["surfaces"][0]
+        self.assertTrue(check_config({"surfaces": [row]}))
+        for patch in (
+            {"normal": [1, 1, 0]},
+            {"center": [0, 0]},
+            {"min_detail": 0},
+            {"min_span_px": False},
+            {"id": "no spaces"},
+            {"wrong": 2},
+        ):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                check_config({"surfaces": [dict(row, **patch)]})
+        for cfg in ({"surfaces": [row, row]}, {"paint_camera": "Cam_Close"}):
+            with self.assertRaises(ValueError):
+                check_config(cfg)
+        old = example("scene")
+        del old["cameras"]["Paint"]
+        check_settings(old)
+
     def test_custom_settings(self):
         for col, value in [(0, "Mint"), (1, "abc"), (2, "ffffff\n"), (3, 0), (3, 13), (3, True)]:
             r = example("scene")
@@ -287,7 +307,7 @@ class Entrances(unittest.TestCase):
 class ReviewRecords(unittest.TestCase):
     """All reviewer decisions here are synthetic in-memory fixtures written to a temp folder."""
 
-    def fixture(self, dir, captured=True, passed=True):
+    def fixture(self, dir, captured=True, passed=True, paint=False):
         d = Path(dir)
         source = {}
         for name in ("scene", "brief", "checks", "external"):
@@ -304,7 +324,9 @@ class ReviewRecords(unittest.TestCase):
             },
         }
         (d / "views").mkdir()
-        for name in evidence.files(captured):
+        if paint:
+            report.update(paint_camera="Cam_Close", surfaces=[{"pass": True}])
+        for name in evidence.files(captured, paint):
             if name != "report.json":
                 (d / name).write_bytes(b"fixture")
         evidence.save(d / "report.json", report)
@@ -338,6 +360,21 @@ class ReviewRecords(unittest.TestCase):
             del review["views"]["low"]
             with self.assertRaises(ValueError):
                 self.verify(d, review)
+
+    def test_paint_pair_requires_one_additional_decision(self):
+        for proof in ("paint", "base_color"):
+            with self.subTest(proof=proof), tempfile.TemporaryDirectory() as d:
+                review = self.fixture(d, paint=True)
+                review["reviewer"] = "UnitTest"
+                for k in evidence.QUESTIONS:
+                    review["views"][k].update(status="PASS", observation="Synthetic")
+                self.assertEqual(self.verify(d, review), "REVIEW_PENDING")
+                review["views"]["paint"].update(status="FAIL", observation="Synthetic")
+                self.assertEqual(self.verify(d, review), "REVIEW_REJECTED")
+                review["views"]["paint"].update(status="PASS", observation="Synthetic")
+                self.assertEqual(self.verify(d, review), "BLOCK_REVIEWED")
+                (Path(d) / "views" / (proof + ".png")).unlink()
+                self.assertEqual(self.verify(d, review), "STALE_EVIDENCE")
 
     def test_stale_sources_and_files(self):
         for name in [

@@ -2,6 +2,14 @@
 
 [Street design](02-street.md) / [Home](../README.md) / [Review and handoff](04-review.md)
 
+## Plan the visible detail first
+
+Read the [worked paint example](paint-workflow.md) and fill in a [surface worksheet](../templates/surfaces.csv). The storefront below uses the same camera in both versions. Lighting and AO are bypassed. Look at the machine's exposed side, the shelves, the kick plates and the transition from wall to sidewalk.
+
+| Earlier storefront | Revised storefront |
+|---|---|
+| ![Solid cabinet sides and repeated stock.](images/shop-before-base.jpg) | ![Product art, painted hardware and several scales of paving detail.](images/shop-base.jpg) |
+
 ## Save four views from one camera
 
 Capture the silhouette, base color, ambient occlusion (AO) alone, and the final daylight preview.
@@ -39,7 +47,7 @@ For unit normals, compute the angle with `atan2(length(cross(a, b)), dot(a, b))`
 ### Prepare base color
 
 1. Freeze the mesh and atlas layout. Keep an editable source and make a separate export copy. Reserve regions for walls, windows, signs, paving, and vehicle glass. Mark which edge is up.
-2. Move flat colors and vertex tints into a palette or atlas. For gradients, evaluate the original UVs, corner colors, and blend weights at each output pixel. Multiply colors in linear space, then encode the output as sRGB. Round-trip a white, gray, and colored test swatch.
+2. Reserve swatches for small caps and accents. Give visible walls, panels and props their own charts. For gradients, evaluate the original UVs, corner colors, and blend weights at each output pixel. Multiply colors in linear space, then encode the output as sRGB. Round-trip a white, gray, and colored test swatch.
 3. For complex materials, duplicate the node tree. Feed just the color you want to keep into an emission shader at strength 1 and bake that output. Another option is to rasterize the target UV triangles and interpolate the source UVs and material parameters with barycentric weights. Leave view-dependent highlights, fog, sunlight, and shadows out.
 4. Dilate the edges of each cell. Check spacing at the smallest visible mip level and inspect the compressed result from a distance. Extend the visible RGB under transparent leaf edges to prevent black fringes.
 5. Repeating UV0 can extend beyond the unit square. AO island rules don't apply to repeated windows or roofs. For moss or a tide line based on world height, make a UV variant or evaluate the effect at runtime.

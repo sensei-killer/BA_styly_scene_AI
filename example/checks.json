@@ -21,16 +21,8 @@
       "supports": [
         "Market_Walk_01"
       ],
-      "left": [
-        0.36,
-        -0.073,
-        0
-      ],
-      "right": [
-        1.55,
-        -0.073,
-        0
-      ],
+      "left": [0.36, -0.073, 0],
+      "right": [1.55, -0.073, 0],
       "samples": 5,
       "tolerance_m": 0.003
     },
@@ -40,16 +32,8 @@
       "supports": [
         "Market_Walk_01"
       ],
-      "left": [
-        0.36,
-        -0.073,
-        0
-      ],
-      "right": [
-        1.55,
-        -0.073,
-        0
-      ],
+      "left": [0.36, -0.073, 0],
+      "right": [1.55, -0.073, 0],
       "samples": 5,
       "tolerance_m": 0.003
     },
@@ -59,16 +43,8 @@
       "supports": [
         "Market_Walk_01"
       ],
-      "left": [
-        0.36,
-        -0.073,
-        0
-      ],
-      "right": [
-        1.55,
-        -0.073,
-        0
-      ],
+      "left": [0.36, -0.073, 0],
+      "right": [1.55, -0.073, 0],
       "samples": 5,
       "tolerance_m": 0.003
     },
@@ -78,16 +54,8 @@
       "supports": [
         "Market_Walk_01"
       ],
-      "left": [
-        0.36,
-        -0.073,
-        0
-      ],
-      "right": [
-        1.55,
-        -0.073,
-        0
-      ],
+      "left": [0.36, -0.073, 0],
+      "right": [1.55, -0.073, 0],
       "samples": 5,
       "tolerance_m": 0.003
     },
@@ -97,11 +65,7 @@
       "supports": [
         "Port_Pier_01"
       ],
-      "center": [
-        0,
-        0,
-        0
-      ],
+      "center": [0, 0, 0],
       "radius": 0.82,
       "samples": 41,
       "tolerance_m": 0.003
@@ -112,7 +76,190 @@
       "image": "BC_Asphalt.png",
       "levels": 5,
       "ratio_limit": 1.75,
-      "min_excess": 1.0
+      "min_excess": 1
+    }
+  ],
+  "paint_camera": "Cam_Paint",
+  "surfaces": [
+    {
+      "id": "BottleBank",
+      "object": "Market_B04_Soda_01",
+      "center": [0, -0.303, 1.07],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 190,
+      "min_detail": 18
+    },
+    {
+      "id": "ServicePanel",
+      "object": "Market_B04_Soda_01",
+      "center": [0.422, 0, 0.757],
+      "normal": [1, 0, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 145,
+      "min_detail": 15
+    },
+    {
+      "id": "CardReader",
+      "object": "Market_B04_Soda_01",
+      "center": [0.289, -0.323, 0.5895],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 52,
+      "min_detail": 14
+    },
+    {
+      "id": "Hatch",
+      "object": "Market_B04_Soda_01",
+      "center": [0, -0.316, 0.2565],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 45,
+      "min_detail": 10
+    },
+    {
+      "id": "DoorGlass",
+      "object": "Market_B04_Shop_03",
+      "center": [0.956, -0.0575, 0.7195],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 160,
+      "min_detail": 15
+    },
+    {
+      "id": "KickPlate",
+      "object": "Market_B04_Shop_03",
+      "center": [0.6335, -0.066, 0.136],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 52,
+      "min_detail": 4
+    },
+    {
+      "id": "GlazedBase",
+      "object": "Market_B04_Shop_03",
+      "center": [-0.84, -0.1115, 0.145],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 42,
+      "min_detail": 3
+    },
+    {
+      "id": "ShopSign",
+      "object": "Market_B04_Shop_03",
+      "center": [0, -0.3375, 2.1135],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 60,
+      "min_detail": 9
+    },
+    {
+      "id": "Display01",
+      "object": "Market_B04_Shop_01",
+      "center": [-0.84, -0.1035, 0.8545],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 175,
+      "min_detail": 18
+    },
+    {
+      "id": "Display02",
+      "object": "Market_B04_Shop_02",
+      "center": [-0.84, -0.1035, 0.8545],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 175,
+      "min_detail": 18
+    },
+    {
+      "id": "Display03",
+      "object": "Market_B04_Shop_03",
+      "center": [-0.84, -0.1035, 0.8545],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 175,
+      "min_detail": 18
+    },
+    {
+      "id": "Display04",
+      "object": "Market_B04_Shop_04",
+      "center": [-0.84, -0.1035, 0.8545],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 175,
+      "min_detail": 18
+    },
+    {
+      "id": "Menu",
+      "object": "Market_B04_Menu_01",
+      "center": [0, -0.03, 0.4295],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 138,
+      "min_detail": 14
+    },
+    {
+      "id": "StopMap",
+      "object": "Market_B04_Stop_01",
+      "center": [0, -0.055, 1.9],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 120,
+      "min_detail": 16
+    },
+    {
+      "id": "BenchSlat",
+      "object": "Market_B04_Bench_01",
+      "center": [0, 0.1015, 0.5],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 18,
+      "min_detail": 6
+    },
+    {
+      "id": "SideGraphic",
+      "object": "Market_DeliveryVan_01",
+      "center": [0, -0.595, 0.431],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 80,
+      "min_detail": 18
+    },
+    {
+      "id": "Windshield",
+      "object": "Market_DeliveryVan_01",
+      "center": [-1.091095, 0, 1.00495],
+      "normal": [-0.933273, 0, 0.359169],
+      "image": "BC_Quay.png",
+      "min_span_px": 105,
+      "min_detail": 12
+    },
+    {
+      "id": "Pavers",
+      "object": "Market_Walk_01",
+      "center": [-2.45, -1.25, 0.12],
+      "normal": [0, 0, 1],
+      "image": "BC_Quay.png",
+      "min_span_px": 180,
+      "min_detail": 2.6
+    },
+    {
+      "id": "Stripe",
+      "object": "Market_Crossing_01",
+      "center": [-3.5, -7.32, 0.003],
+      "normal": [0, 0, 1],
+      "image": "BC_Quay.png",
+      "min_span_px": 30,
+      "min_detail": 3
+    },
+    {
+      "id": "StormDrain",
+      "object": "Market_Crossing_01",
+      "center": [-0.842, -2.625, 0.003],
+      "normal": [0, 0, 1],
+      "image": "BC_Quay.png",
+      "min_span_px": 95,
+      "min_detail": 6
     }
   ]
 }

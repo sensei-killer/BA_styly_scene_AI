@@ -93,16 +93,29 @@ def create(settings, out, broken):
     folder = out / "Textures"
     folder.mkdir()
     for name, texture, mat in [
-        ("BC_Quay.png", paint.sheet(settings["seed"]), "M_Quay"),
+        ("BC_Quay.png", paint.sheet(settings["seed"], settings["shops"]), "M_Quay"),
         ("BC_Asphalt.png", paint.road(settings["seed"], broken), "M_Asphalt"),
     ]:
         paint.png(folder / name, texture)
         image_material(mat, folder / name)
+    # Publish the exact island rectangles for this build. Coordinates refer to the PNG.
+    layout = {
+        "image": "Textures/BC_Quay.png",
+        "size_px": [paint.SIZE, paint.SIZE],
+        "padding_px": paint.PAD,
+        "coordinates": "Top-left X, Y, width, height in pixels. Padding is excluded.",
+        "regions": paint.CELLS,
+    }
+    (out / "atlas.json").write_text(json.dumps(layout, indent=2) + "\n", encoding="utf-8")
     district.make(settings, broken)
     occlusion.bake(bpy.data.meshes["SM_SodaMachine"], folder)
     review = layer("Review")
     lighting(review, scene)
-    for name, (pos, target, lens) in settings["cameras"].items():
+    cameras = dict(settings["cameras"])
+    cameras.setdefault(
+        "Paint", json.loads((HERE / "scene.json").read_text("utf-8"))["cameras"]["Paint"]
+    )
+    for name, (pos, target, lens) in cameras.items():
         cam = bpy.data.cameras.new("Lens_" + name)
         obj = instance(review, "Cam_" + name, cam, pos)
         obj.rotation_euler = (Vector(target) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
@@ -134,7 +147,12 @@ def render(scene, views, width, folder):
     scene.render.resolution_y = round(width * 9 / 16)
     scene.render.use_persistent_data = True
     for name in views:
-        scene.camera = bpy.data.objects["Cam_" + name]
+        if name == "BaseColor":
+            sys.path.insert(0, str(HERE.parent / "tools"))
+            from paint_checks import unlit
+
+            unlit(scene)
+        scene.camera = bpy.data.objects["Cam_" + ("Paint" if name == "BaseColor" else name)]
         scene.render.filepath = str(folder / (name + ".png"))
         bpy.ops.render.render(write_still=True)
 
@@ -151,8 +169,10 @@ def main():
         raise RuntimeError("Use a new background Blender session without an input file")
     settings = json.loads(args.settings.read_text(encoding="utf-8-sig"))
     views = [v for v in args.views.split(",") if v]
-    if not set(views) <= settings["cameras"].keys():
+    if not set(views) <= (set(settings["cameras"]) | {"Paint", "BaseColor"}):
         p.error("Unknown view")
+    if "BaseColor" in views and (views[-1] != "BaseColor" or views.count("BaseColor") > 1):
+        p.error("Render BaseColor once, at the end")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     scene = create(settings, out, args.faults)

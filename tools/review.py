@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+import paint_checks
 from scene_metrics import contact, seam_levels
 from contract import check_config, read
 
@@ -31,7 +32,7 @@ def image_rgb(image):
     # Applying an sRGB transfer a second time under-reports the step.
     if image.is_float or image.colorspace_settings.name not in ("sRGB", "Non-Color"):
         raise ValueError("Use an 8-bit sRGB or Non-Color tile")
-    return np.rint(np.clip(rgb, 0, 1) * 255)
+    return np.rint(np.clip(rgb, 0, 1) * 255).astype(np.uint8)
 
 
 def audit(config, brief=None):
@@ -136,6 +137,12 @@ def audit(config, brief=None):
         tiles.append({"image": image.name, "measurements": levels})
         if any(not n["pass"] for n in levels):
             fail("TILE_SEAM", image.name, "Inspect the flagged axes at the reported scales")
+    paint_rows = paint_checks.inspect(config.get("surfaces", []), objects, image_rgb, fail)
+    paint_camera = config.get("paint_camera")
+    if paint_camera and (
+        paint_camera not in scene.objects or scene.objects[paint_camera].type != "CAMERA"
+    ):
+        fail("CAMERA", paint_camera, "Missing paint close-up camera")
     scale = scene.unit_settings.scale_length
     deps = bpy.context.evaluated_depsgraph_get()
     trees = {}
@@ -207,6 +214,7 @@ def audit(config, brief=None):
         "custom_normal_meshes": sum(me.has_custom_normals for me in meshes.values()),
         "named_contacts": len(checks),
         "named_tiles": len(tiles),
+        "named_surfaces": len(paint_rows),
     }
     report = {
         "scene": scene.name,
@@ -216,6 +224,8 @@ def audit(config, brief=None):
         "counts": counts,
         "contacts": checks,
         "tiles": tiles,
+        "surfaces": paint_rows,
+        "paint_camera": paint_camera,
         "errors": errors,
         "pass": not errors,
     }
@@ -275,16 +285,34 @@ def main():
     p.add_argument("--width", type=int, default=1280)
     p.add_argument("--report", type=Path, required=True)
     p.add_argument("--index", type=Path)
+    p.add_argument("--face-objects")
+    p.add_argument("--faces", type=Path)
     args = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    if bool(args.face_objects) != bool(args.faces):
+        p.error("Provide --face-objects and --faces together")
     if args.views and (not args.brief or not 320 <= args.width <= 4096):
         p.error("Capturing views requires a block brief and width between 320 and 4096")
     if any(
-        path and path.exists() for path in (args.report, args.index, args.views, args.diagnostic)
+        path and path.exists()
+        for path in (args.report, args.index, args.views, args.diagnostic, args.faces)
     ):
         p.error("Use new paths for the report, index and views")
     cfg = read(args.config) if args.config else {}
     try:
         report, objects = audit(cfg, read(args.brief) if args.brief else None)
+        if args.faces:
+            names = json.loads(args.face_objects)
+            if (
+                not isinstance(names, list)
+                or not names
+                or any(not isinstance(n, str) or n not in objects for n in names)
+            ):
+                raise ValueError("Use exact in-scope mesh names for face_objects")
+            records = {name: paint_checks.inventory(objects[name]) for name in names}
+            report["quad_counts"] = {name: len(r["quads"]) for name, r in records.items()}
+            args.faces.parent.mkdir(parents=True, exist_ok=True)
+            with args.faces.open("x", encoding="utf-8") as stream:
+                json.dump(records, stream, ensure_ascii=True, indent=2, allow_nan=False)
     except ValueError as exc:
         if args.diagnostic:
             with args.diagnostic.open("x", encoding="utf-8") as f:
@@ -293,7 +321,13 @@ def main():
     if args.views and not any(e["code"] == "CAMERA" for e in report["errors"]):
         from building_checks import capture
 
-        capture(report["block"]["cameras"], args.views, args.width)
+        try:
+            capture(report["block"]["cameras"], args.views, args.width, report["paint_camera"])
+        except ValueError as exc:
+            report["errors"].append(
+                {"code": "PAINT_SOURCE", "item": "BaseColorProof", "detail": str(exc)}
+            )
+            report["pass"] = False
     args.report.parent.mkdir(parents=True, exist_ok=True)
     with args.report.open("x", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2, allow_nan=False)

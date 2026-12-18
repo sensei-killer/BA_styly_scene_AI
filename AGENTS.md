@@ -13,7 +13,8 @@ Run `python tools/agent.py describe` from the repo root to get the operations, J
 | Plan a detailed block | `plan` with a copy of [brief.json](example/brief.json) | Approved boundary, lot envelopes, frontage and camera assignments |
 | Inspect planned massing | `blockout` with [blockout.json](example/blockout.json) | Editable building envelopes, numbered plan, entrance guides and unresolved transforms |
 | Troubleshoot an entrance | `entry` using the unpatched section | Datum choice, offset in meters or a request for a section |
-| Practice the workflow | `build`, then `audit` with the supplied requests | Sunny Quay, controls, report and four views |
+| Practice the workflow | `build`, then `audit` with the supplied requests | Sunny Quay, controls, four site views and a daylight/base color pair |
+| Finish a painted prototype | `inventory` with `face_objects`, then `audit` with `surfaces` and `paint_camera` | [Surface worksheet](templates/surfaces.csv), short UV spans, filtered detail, matched close-ups and visual findings |
 | Inspect an existing scene | `inventory`, mark the supports, then `audit` | Exact scope, measurements, failures and excluded work |
 | Check a reviewed block | `verify` with the audit directory | Stale evidence, outstanding visual decisions or a reviewed block |
 
@@ -28,6 +29,14 @@ Run `python tools/agent.py describe` from the repo root to get the operations, J
 5. **Dress and shade.** Give each prop group a use. Leave the door swing, boarding area and walking strip clear. Check tree roots and canopy gaps, four vehicle angles and both ends of every pier. Keep custom corner normals, sRGB base color on UV0 and separate linear AO on UV1 where used. Leave sunlight and reflections adjustable.
 6. **Test.** Save a copy. Measure it against the brief and named checks. Inspect the same four views and any additional close-ups the task needs. A changed prototype affects all its instances. Recheck the affected blocks and rebake occlusion when geometry changes.
 7. **Expand and hand off.** Repeat only the reviewed pattern. Recheck each site's ground, approach, lot envelope and visibility. Reimport an export into an empty scene. Report the tested importer, missing coverage, warnings and outstanding work. Keep helper figures, private files and logs out of the package.
+
+## Before repeating a storefront
+
+Follow the [paint workflow](docs/paint-workflow.md) on one corner first. Inspect at least one reference mesh, its UVs, and its base color in isolation. Write down what the viewer should see across the road, at the curb, and at arm's length. Budget dedicated UV space for the visible face, its exposed side and any part a person operates. Keep palette swatches for caps and small accents.
+
+- Paint material and construction before distressing the surface. Match joints to the mesh, fasteners to supports and printed information to the shop. Vary the contents of windows and keep text upright on both sides.
+- Give each wear mark a cause. Show exposed metal at a struck return, shoe scuffs near the ground and grain along a board. Leave quiet areas. Reject uniform grime, noisy flat swatches and a fully shaded prop that loses all its features in base color.
+- Use `inventory` to find the actual quads and `audit` for the [named measurements](tools/README.md#inspect-a-painted-face). Provide matching daylight and unlit close-ups where the graph supports them. For a custom shader, capture equivalent base color evidence separately and state what the tool missed. Retain a human assessment of the reference match. A passing number cannot establish visual quality.
 
 ## Interpret results conservatively
 

@@ -34,6 +34,10 @@ FIXES = {
     "LOW_DENSITY": "Revisit frontage length and visible, distinct activity groups.",
     "SILL_GAP": "Measure the unpatched section and run entry before choosing a repair.",
     "PARTIAL_SUPPORT": "Check the entire base, rim and steps against the intended deck.",
+    "PAINT_TARGET": "Find a unique quad at the local center and normal. Check the named object and scope.",
+    "PAINT_SOURCE": "Trace the active export surface to an sRGB base color image on UV0.",
+    "PAINT_SPAN": "Unfold the UVs and assign a full chart to the visible face.",
+    "PAINT_FLAT": "Inspect the base color close-up. Paint construction, markings and localized wear.",
     "TILE_SEAM": "Inspect the failing wrap axis and its smaller mip levels.",
     "BLOCKED_ENTRY": "Move the offending street prop and recheck the entire approach.",
     "LOT_OVERFLOW": "Check the prototype, eaves and placement against the approved lot.",
@@ -186,6 +190,7 @@ def build(r, exe, out):
     data = {
         "out": str(out),
         "scene": str(clean / "SunnyQuay.blend"),
+        "atlas": str(clean / "atlas.json"),
         "counts": report["counts"],
         "rendered": r.get("render", False),
         "self_test": r.get("self_test", True),
@@ -229,9 +234,9 @@ def survey(r, exe, out):
 
 def preflight(r):
     checks = check_config(read(check_file(r["checks"], ".json")))
-    if not checks.get("contacts") and not checks.get("tiles"):
+    if not any(checks.get(k) for k in ("contacts", "tiles", "surfaces")):
         raise ValueError(
-            "An audit needs a named contact or repeating tile. Use inventory for counts only."
+            "An audit needs a named contact, repeating tile or painted quad. Use inventory for counts only."
         )
     if r.get("capture") and "brief" not in r:
         raise ValueError("Capture requires a block brief with named cameras")
@@ -266,6 +271,15 @@ def scan(r, exe, out, inventory):
     log = out / "blender.log"
     diagnostic = out / "invalid.json"
     params = ["--report", target, "--index", out / "objects.csv", "--diagnostic", diagnostic]
+    if r.get("face_objects"):
+        if len(set(r["face_objects"])) != len(r["face_objects"]):
+            raise ValueError("Do not repeat an object in face_objects")
+        params += [
+            "--face-objects",
+            json.dumps(r["face_objects"], ensure_ascii=True),
+            "--faces",
+            out / "faces.json",
+        ]
     for key in ("checks", "brief"):
         if key in r:
             params.extend(["--config" if key == "checks" else "--brief", sources[key]["path"]])
@@ -297,6 +311,9 @@ def scan(r, exe, out, inventory):
         "error_count": len(errors),
         "errors": errors[:20],
     }
+    if r.get("face_objects"):
+        data["faces"] = str(out / "faces.json")
+        data["quad_counts"] = report["quad_counts"]
     if "block" in report:
         data["scope"] = report["block"]["plan"]
         data["obstacle_objects"] = report["block"]["obstacle_objects"]
@@ -309,7 +326,7 @@ def scan(r, exe, out, inventory):
         return result(
             "INVENTORY_ONLY",
             data,
-            next_step="Mark doors, supports and tiles. No contact tests ran.",
+            next_step="Mark doors, supports, tiles and painted faces. No named tests ran.",
         )
     if "block" not in report:
         return result(

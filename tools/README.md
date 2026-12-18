@@ -30,7 +30,7 @@ $B = 'blender'
 
 The JSON counts objects, unique meshes, triangles per mesh and per instance, custom normals, materials, and images referenced directly by material nodes. The CSV lists world-space object origins in scene units. Multiply coordinates by `meters_per_unit` in the report to convert them to meters.
 
-The tool needs your annotations to locate a doorway or identify a repeating texture. **If `named_contacts` or `named_tiles` is zero, the corresponding check didn't run.**
+The tool needs your annotations to locate a doorway, a painted face or a repeating texture. **If `named_contacts`, `named_surfaces` or `named_tiles` is zero, the corresponding check didn't run.**
 
 ## 3. Mark one doorway, one foundation, and a road texture
 
@@ -114,6 +114,39 @@ edge - inside > min_excess
 ```
 
 Each additional level averages 2 x 2 pixel blocks. Downsampling stops if either dimension is odd or smaller than 4. For flagged images, [inspect a tiled preview](../docs/03-surfaces.md) and the actual surface in the scene.
+
+### Inspect a painted face
+
+Use `inventory` with [a list of object names](../docs/agent-workflow.md#inspect-surfaces-before-you-expand-the-block) to get `faces.json`. The list accepts up to 32 distinct objects per call. For each mesh the report counts non-quads separately and sorts authored quads by descending local area. It records centers, normals, visible image bindings where supported and short spans. A polygon number is only a hint for navigating this version. An `unsupported` message means the face needs another inspection method.
+
+The following is a complete checks file for a targeted inspection of one side of the soda machine. Run it through `audit` with the scene and a new output directory.
+
+```json
+{
+  "surfaces": [
+    {
+      "id": "ServicePanel",
+      "object": "Market_B04_Soda_01",
+      "center": [0.422, 0, 0.757],
+      "normal": [1, 0, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 145,
+      "min_detail": 15
+    }
+  ]
+}
+```
+
+The [implementation](paint_checks.py) checks the authored mesh before modifiers. Use one nonrepeating quad within UV space [0, 1]. The local center must be within 0.0001 scene units and the unit normal must have a dot product above 0.9999. Exactly one face must match. Use a unique identifier per rule.
+
+1. Follow the object's material slot from the active all-engines output through the Principled shader's Base Color input to the image's Color output. The supported path uses a flat 8-bit sRGB file image and render-active UV0, implicit or via a direct UV Map node. Check the actual Blender image ID. Generated images, UDIMs, transformed coordinates, node groups and shader mixes need a different inspection path.
+2. In pixel space, at each corner divide the absolute cross product of the two incident edges by the longer edge length. Report the smallest altitude as `span_px`. A folded or collapsed chart returns zero. This catches a long sliver whose bounding box looks large. A mirrored chart can pass. Inspect labels on the model.
+3. If the span passes, sample the UV quad on a deterministic jittered grid. Average 12 by 12 samples per cell in a 16 by 16 grid, discard its outer ring and fit a bilinear color field. Report the residual RGB root mean square as `detail` in 8-bit channel units. This reduces the effect of borders, smooth ramps and fine noise. It cannot tell a picture of fruit from a random logo. These samples approximate a chart, without perspective, filtering by the renderer or Blender's triangulation.
+4. Compare each metric with its declared minimum. On the supplied side panel the short span is 179 pixels and filtered detail is about 30.2. A kick plate or paver needs different limits. Test a reference, a blank chart and a tiny swatch. Set thresholds before measuring a batch. Keep intentional empty fields outside the detail sample and explain their role.
+
+For a block with `capture` enabled, add `"paint_camera": "Cam_Paint"` alongside `surfaces` in the checks. The scene must contain the named camera. After the four standard renders the tool captures daylight, then sends the original image directly to emission with Standard color management and zero exposure. It changes only the disposable process in memory. The proof expects direct, opaque image materials on all render-enabled mesh objects in the scene, including those outside the numeric audit scope. Check transparency, volume, modifiers, instances, non-mesh content and any specialized shaders separately. A copy with only the intended objects is often easiest.
+
+Compare [the two views](../docs/paint-workflow.md) and record a single `paint` decision. Include a specific functional detail, wear location, quiet area and any mapping error. The metrics alone cannot grant a visual pass.
 
 ### Read the result
 
