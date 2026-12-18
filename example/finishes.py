@@ -197,21 +197,52 @@ def leaves(p, name):
             p.line(*v(-0.4, 0), *v(0.48, 0), 1, "f5f5b5", 0.37)
 
 
-def pavement(p):
-    """Bounded chalk loss and one branching fracture in a painted crossing stripe."""
+# Read from the water toward the shops. Several stripes only lose paint at the edges.
+# A fracture is (start across the stripe, drift in pixels, fraction of its depth).
+CROSSWALK = {
+    "Crossing": ((0.23, -10, 1), (0.71, 8, 0.8)),
+    "CrossingB": ((0.37, 15, 0.55),),
+    "CrossingC": (),
+    "CrossingD": ((0.66, -12, 1),),
+    "CrossingE": ((0.53, -17, 0.68), (0.87, 8, 0.38)),
+    "CrossingF": (),
+    "CrossingG": ((0.14, 9, 0.38), (0.42, 15, 1)),
+    "CrossingH": ((0.93, -11, 0.64),),
+    "CrossingI": (),
+    "CrossingJ": ((0.76, 10, 1),),
+}
+
+
+def pavement(p, name):
+    """Broken road paint. Keep crisp lane edges and vary the worn stripes independently."""
     w, h = p.w, p.h
-    p.fill("eeeade")
+    p.fill("efa446" if name.startswith("CenterLine") else "eeeade")
     p.data += (p.grain(3, 3) + p.grain(2.8) + p.grain(5, 23))[..., None]
     edge = np.minimum.reduce([p.y, h - p.y, p.x, w - p.x])
-    p.mix("757993", 0.76 * np.clip(2.2 + p.grain(1.4, 3) + p.grain(0.9) - edge, 0, 1))
-    for z in (w * 0.23, w * 0.71):
-        points = [(z, 0)]
-        for j in range(9):
-            points.append((points[-1][0] + p.rng.uniform(-6, 3), points[-1][1] + h / 9))
-        p.path(points, 1.7, "727792", 0.86)
+    if name == "EdgeLine":
+        # Adjacent sections meet at both short ends. Do not paint a seam there.
+        edge = np.minimum(p.y, h - p.y)
+    width = 2.2 if name in CROSSWALK else 0.94
+    erosion = width * (1 + p.grain(0.53, 3) + p.grain(0.4))
+    p.mix("757993", 0.76 * np.clip(erosion - edge, 0, 1))
+    if name in ("EdgeLine", "CenterLineB", "StopLine"):
+        return
+    for _ in range(3 if name in CROSSWALK else 1):
+        along, across = p.rng.uniform(0.08, 0.92), p.rng.choice([0.16, 0.82])
+        for _ in range(28):
+            u = along + p.rng.normal(0, 0.023)
+            v = across + p.rng.normal(0, 0.115)
+            if name == "StopLine":
+                u, v = v, u
+            p.oval(w * u, h * v, p.rng.uniform(0.4, 1.9), p.rng.uniform(0.36, 1.2), "737c96", 0.6)
+    for start, drift, depth in CROSSWALK.get(name, ()):
+        points = [(w * start, 0)]
+        for j in range(1, 10):
+            points.append((points[-1][0] + drift / 9 + p.rng.uniform(-3, 3), h * depth * j / 9))
+        p.path(points, 1.47, "727792", 0.84)
         mid = points[3]
         p.line(*mid, mid[0] + 8, mid[1] + 3, 1.1, "797f93")
-        for _ in range(30):
+        for _ in range(23):
             x, y = points[int(p.rng.integers(0, len(points)))]
             p.dot(
                 x + p.rng.normal(0, 4),
@@ -337,8 +368,8 @@ def finish(p, name):
                 0.57,
             )
             p.line(x + 1, y, x + 3, y + 8, 1.45, "dfac68", 0.82)
-    elif name == "Crossing":
-        pavement(p)
+    elif name in CROSSWALK or name in ("EdgeLine", "StopLine") or name.startswith("CenterLine"):
+        pavement(p, name)
     elif name in ("Planks", "BenchOak"):
         timber(p, "c89765")
     elif name == "Fan":
@@ -347,14 +378,15 @@ def finish(p, name):
         beacon(p, name == "TowerRed")
     elif name == "TileLip":
         mosaic(p, "dce0e5", 16, 1, 0)
-    elif name == "Guide":
+    elif name in ("Guide", "GuideNew"):
         p.wash("c6802d", "f9be43", "e9a339")
         for j in (9, 24, 39):
             p.box(4, j - 5, w - 8, 12, "ae6d24", 5)
             p.box(6, j - 4, w - 11, 9, "f5b542", 4)
             p.box(9, j - 3, w - 20, 2, "ffea89", 1)
         p.dust(0.9)
-        scuff(p, w * 0.33, h * 0.5, 19)
+        if name == "Guide":
+            scuff(p, w * 0.33, h * 0.5, 19)
     elif name == "CurbSide":
         p.wash("e7e1d6", "afb1be", "837c87", along=np.minimum(p.v * 6, 1))
         p.dust(1.38)
@@ -362,7 +394,7 @@ def finish(p, name):
         p.box(2, 2, w - 4, 1.1, "fffcea", a=0.81)
         p.box(2, 4, w - 4, 1.1, "898895", a=0.77)
         p.mix("715a5a", np.exp(-abs(p.y - 23) / 5) * (0.31 + p.grain(0.13, 4)))
-    elif name == "Curb":
+    elif name in ("Curb", "CurbB"):
         p.wash("dde1e3", "ebe6db", "bfc6c9")
         p.dust(1.4)
         chips(p, 0, 1, w, 3, 0, 2, "c3baa7", "817b80")

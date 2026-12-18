@@ -36,7 +36,7 @@ python tools/run.py --blender blender --out build/repro-01 --self-test --render
 | Doors | Five samples per shop across four shops. All pass in the clean scene. Only shop 03 moves up 0.110 m in the faulty scene |
 | Lighthouse | 1,313 samples inside the disk and 164 around the rim. All pass in the clean scene. About 51.56% of the interior samples pass in the faulty scene |
 | Asphalt | Both axes at five resolutions from 512 x 512 down to 32 x 32. All pass in the clean scene. Only U fails in the faulty scene |
-| Painted charts | 20 named quads passed. The cooler side measured 179 px and 30.19 detail units. The kick plate measured 65 px and 9.81 units. See [the method](../tools/README.md#inspect-a-painted-face) |
+| Painted charts | 24 named quads passed. The cooler side measured 179 px and 30.19 detail units. The kick plate measured 65 px and 9.81 units. See [the method](../tools/README.md#inspect-a-painted-face) |
 | Earlier version | The previous block used 18,184 unique triangles and 36,674 across instances. The revision moves repetitive curb, sign and paving geometry into the atlas |
 | UV1 | Two vending machines share one mesh. The second UV layer is named `AO`. A separate 512 x 512 RGB image stores the same grayscale value in each channel |
 | FBX | 72 mesh objects and 26 unique meshes after reimport. Maximum differences in local position and UVs were both zero. Largest corner normal difference was about 0.0148 degrees |
@@ -45,7 +45,7 @@ Blender's FBX exporter issued 46 material index warnings for the shared meshes. 
 
 ### Paint regression controls
 
-The integration test saves a separate copy for the paint failures. It collapses the bottle bank UVs, binds a blank PNG over the whole pickup hatch, requests the wrong image for the service panel and supplies a nonexistent face center for the reader. The same targeted audit must return `PAINT_SPAN`, `PAINT_FLAT`, `PAINT_SOURCE` and `PAINT_TARGET` against the right IDs. The test also verifies that a rendered close-up and its unlit view differ and that the source scene stays unchanged. The original three `--self-test` faults remain independent.
+The integration test saves a separate copy for the paint failures. It collapses the bottle bank UVs, binds a blank PNG over the whole pickup hatch, requests the wrong image for the service panel and supplies a nonexistent face center for the reader. The same targeted audit must return `PAINT_SPAN`, `PAINT_FLAT`, `PAINT_SOURCE` and `PAINT_TARGET` against the right IDs. The test also verifies that a rendered close-up and its unlit view differ and that the source scene stays unchanged. A fifth control maps the front grille to the tailgate. Both the UV span and the filtered detail still pass. The integration test compares the four observed UV corners in loop order with the expected rectangle from `atlas.json` and catches the swapped chart. It checks the same mapping for all 24 clean faces. The original three `--self-test` faults remain independent.
 
 ### Quick checks outside Blender
 
@@ -54,7 +54,7 @@ python -m unittest discover -s tests -v
 node tests/entry_test.cjs
 ```
 
-The Python suite covers the JSON protocol, site geometry, door placement, stale evidence, publication checks, and sample coverage. NumPy enables five image tests covering wrap, atlas padding, repeatability, chart width and filtered detail. The Node.js test uses built-in modules to exercise all four calculator presets, three placement modes, custom heights, invalid inputs, and recovery. Building and auditing the Blender scene requires no Node.js installation.
+The Python suite covers the JSON protocol, site geometry, door placement, stale evidence, publication checks, and sample coverage. NumPy enables six image tests covering wrap, atlas padding, repeatability, ordered pixel coordinates, chart width and filtered detail. The Node.js test uses built-in modules to exercise all four calculator presets, three placement modes, custom heights, invalid inputs, and recovery. Building and auditing the Blender scene requires no Node.js installation.
 
 ## Separate checks on the private project
 

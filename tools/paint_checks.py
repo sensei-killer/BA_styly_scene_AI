@@ -119,6 +119,12 @@ def target(obj, rule):
     return matches[0]
 
 
+def texel_corners(uv, size):
+    """UV0 in loop order. The top-left texel center is (0, 0)."""
+    w, h = size
+    return [[round(u * w - 0.5, 4), round((1 - v) * h - 0.5, 4)] for u, v in uv]
+
+
 def inventory(obj):
     """Return measurements that an agent can use to author its own surface rules."""
     me = obj.data
@@ -143,6 +149,7 @@ def inventory(obj):
             uv = [tuple(uv0.uv[i].vector) for i in f.loop_indices]
             row.update(material=mat.name, image=image.name)
             row["span_px"] = round(footprint(uv, *image.size), 4)
+            row["corners_px"] = texel_corners(uv, image.size)
         except ValueError as exc:
             row["unsupported"] = str(exc)
     return {
@@ -182,6 +189,7 @@ def inspect(rules, objects, read_rgb, fail):
             pixels = cache[tex.image]
             uv = [tuple(layers[0].uv[n].vector) for n in face.loop_indices]
             code = "PAINT_SPAN"
+            row["corners_px"] = texel_corners(uv, tex.image.size)
             row.update(measure(pixels, uv, rule["min_span_px"], rule["min_detail"]))
             if not row["pass"]:
                 msg = (

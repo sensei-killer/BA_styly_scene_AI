@@ -1,6 +1,6 @@
 {
   "project": "SunnyQuay",
-  "revision": "Market_B04_v2",
+  "revision": "Market_B04_v3",
   "scope": "The four stores on the north sidewalk of Market B04. The pier and road have separate support and tile checks.",
   "references": {
     "plan": "Market lot lines and sidewalk in example/district.py",

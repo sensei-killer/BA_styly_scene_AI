@@ -117,7 +117,11 @@ Each additional level averages 2 x 2 pixel blocks. Downsampling stops if either 
 
 ### Inspect a painted face
 
-Use `inventory` with [a list of object names](../docs/agent-workflow.md#inspect-surfaces-before-you-expand-the-block) to get `faces.json`. The list accepts up to 32 distinct objects per call. For each mesh the report counts non-quads separately and sorts authored quads by descending local area. It records centers, normals, visible image bindings where supported and short spans. A polygon number is only a hint for navigating this version. An `unsupported` message means the face needs another inspection method.
+Use `inventory` with [a list of object names](../docs/agent-workflow.md#inspect-surfaces-before-you-expand-the-block) to get `faces.json`. The list accepts up to 32 distinct objects per call. For each mesh the report counts non-quads separately and sorts authored quads by descending local area. It records centers, normals, visible image bindings where supported, short spans and UV corners. A polygon number is only a hint for navigating this version. An `unsupported` message means the face needs another inspection method.
+
+Both the inventory and the surface audit return `corners_px` for supported charts. Each pair gives the pixel coordinates of one UV0 corner in mesh loop order. The center of the upper left pixel is (0, 0), with X increasing to the right and Y increasing down. To compare an upright quad with an atlas rectangle (x, y, w, h), match the lower left, lower right, upper right and upper left corners, ending at x + w - 1 and y + h - 1 on the far edges. Adjust the expected order to the source mesh. Preserve fractions for UVs between pixel centers.
+
+The generic audit measures coverage and detail. A project that knows which artwork belongs on each face can compare these coordinates with its own layout, as [the sample test](../tests/blender_smoke.py) does. An unrelated picture in a correctly sized chart can pass the generic test.
 
 The following is a complete checks file for a targeted inspection of one side of the soda machine. Run it through `audit` with the scene and a new output directory.
 

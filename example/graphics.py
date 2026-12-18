@@ -760,13 +760,56 @@ def upper(p, k):
             p.box(6, y + 3, w - 12, 1, "263f60")
         for x in (23, w - 30):
             p.box(x, 9, 2, 62, "69889b")
-    else:
+    elif k == 2:
         for x in (31, 57, 171):
             for i in range(6):
                 a = math.pi * i / 6
                 p.line(x, 113, x + 19 * math.cos(a), 113 - 21 * math.sin(a), 4, "387076")
             p.box(x - 9, 112, 18, 16, "d79062", 2)
         p.box(10, 128, w - 20, 6, "273755")
+    elif k == 3:
+        # A reading nook. Keep the furniture behind the glass and the mullions.
+        for x in (11, 81):
+            p.box(x, 109, 57, 20, "344f69")
+            p.box(x, 110, 57, 3, "799294")
+            for j in range(6):
+                book = ("bf7664", "6d9693", "dab277", "567190", "929ab1")[j % 5]
+                height = p.rng.integers(13, 26)
+                p.box(x + 4 + 7 * j, 109 - height, 6, height, book, 1)
+                p.box(x + 5 + 7 * j, 104, 4, 1.5, "dcd6b8")
+        p.box(149, 111, 59, 18, "48657a")
+        p.box(175, 84, 4, 28, "475773")
+        p.oval(177, 110, 14, 3, "2d465c")
+        p.oval(177, 88, 10, 5, "e8c387")
+        p.poly([(168, 68), (186, 68), (195, 87), (158, 87)], "df9977")
+        p.box(159, 85, 35, 3, "f8da9c")
+    else:
+        # A single curtain at half draw and laundry hung on an indoor rail.
+        p.line(12, 55, 202, 55, 2, "354b69")
+        for x, c in [(36, "91bfa6"), (96, "e8dcc5"), (127, "cd9083")]:
+            p.path([(x, 55), (x, 60), (x - 9, 66), (x + 9, 66), (x, 60)], 1.7, "324c64")
+            p.poly(
+                [
+                    (x - 11, 65),
+                    (x + 11, 65),
+                    (x + 16, 76),
+                    (x + 10, 79),
+                    (x + 9, 75),
+                    (x + 9, 102),
+                    (x - 9, 102),
+                    (x - 9, 75),
+                    (x - 10, 79),
+                    (x - 16, 76),
+                ],
+                c,
+            )
+            p.arc(x, 65, 5, 4, 0, 180, 1.8, "6588a0")
+            p.box(x - 8, 98, 16, 1.9, "f4e7cc", a=0.72)
+        for j in range(7):
+            x = 160 + 7 * j
+            p.box(x, 9, 8, 119, "99b8c6", 2)
+            p.box(x + 2, 9, 4, 119, "ccdcda", 1)
+        p.box(160, 81, 49, 4, "dda37a")
     glints(p, 0.27)
     rim(p, 2, 2, w - 4, h - 4, size=5)
     for x in (w * 0.333, w * 0.666):
@@ -835,8 +878,8 @@ def glass(p, name):
 def van(p, name):
     w, h = p.w, p.h
     enamel(p, "ffb945", 2, True)
-    if name == "VanSide":
-        # Tires and door handles are separate geometry. Leave both wheel arches clear.
+    if name in ("VanSide", "VanFar"):
+        # Align the cab door with the driver. The lettering must read on both sides.
         p.box(0, 5, w, 6, WHITE)
         p.box(0, 12, w, 2, "b94839")
         p.box(0, 76, w, 17, "ce702f")
@@ -856,15 +899,58 @@ def van(p, name):
         p.box(157, 23, 46, 19, "ac5234", 7)
         p.box(159, 25, 42, 15, "d27435", 6)
         p.line(163, 30, 197, 30, 4, "fcebcb")
+        for x in range(339, 365, 6):
+            p.box(x, 18, 3, 14, "9c5032", 1)
+        scuff(p, 343, 75, 23)
+        scuff(p, 28, 57, 21)
+        if name == "VanFar":
+            p.data[:] = p.data[:, ::-1].copy()
         emblem(p, "Cafe", 264, 44, 27)
         p.box(221, 71, 89, 19, "8e3e33", 6)
         p.text("SALT CAFE", 265, 76, 8.3, WHITE, 0.2, 1)
         for x in (222, 304):
             p.star(x, 47, 7, WHITE)
-        for x in range(339, 365, 6):
-            p.box(x, 18, 3, 14, "9c5032", 1)
-        scuff(p, 343, 75, 23)
-        scuff(p, 28, 57, 21)
+    elif name == "VanRear":
+        # Leave space for two raised lamps and the license plate below the latch.
+        p.box(0, 5, w, 6, WHITE)
+        p.line(0, 14, w, 14, 1.6, "af5734")
+        p.path([(65, 0), (65, 60), (71, 67), (169, 67), (175, 60), (175, 0)], 2, "934533")
+        p.path([(68, 0), (68, 59), (72, 64), (168, 64), (172, 59), (172, 0)], 1.25, "ffd682")
+        for x in (65, 175):
+            for y in (18, 49):
+                p.box(x - 8, y, 16, 8, "8c553d", 2)
+                p.box(x - 7, y, 14, 6, "f2b663", 2)
+                p.line(x, y + 1, x, y + 6, 2, "ad613d")
+                for off in (-4, 4):
+                    p.screw(x + off, y + 3, 1.3)
+        p.box(95, 24, 50, 18, "ab633c", 7)
+        p.box(97, 25, 46, 14, NAVY, 6)
+        p.box(99, 26, 42, 6, "d0dada", 3)
+        p.box(100, 26, 40, 2, WHITE, 1)
+        p.dot(151, 32, 5, "9d5b43")
+        p.dot(151, 32, 4, "dfe4d9")
+        p.box(150, 29, 2, 6, NAVY, 1)
+        p.box(80, 45, 80, 5, "eb8837", 2)
+        p.box(81, 49, 78, 2, "ffdb81", 1)
+        for x in (21, 219):
+            p.box(x - 9, 57, 18, 6, "904140", 2)
+            p.box(x - 8, 58, 16, 3, "ed4c36", 2)
+            p.box(x - 6, 58, 7, 1, "ffcd9a")
+        scuff(p, 103, 41, 13)
+        chips(p, 169, 65, 98, 1.8, 2, 2)
+    elif name == "MirrorCase":
+        p.wash("30485e", "557384", "344962", "233649")
+        rim(p, 1, 1, w - 2, h - 2, "182c45", "53607a", 3)
+        p.box(8, 24, w - 16, 9, "172e4b", 4)
+        p.box(10, 25, w - 20, 6, "f6a94a", 3)
+        p.box(12, 26, w - 26, 2, "ffe3a4", 1)
+    elif name == "Mirror":
+        p.wash("74a9c3", "afd5dc", "7e9fa8", "526e87")
+        for x in (4, 19, 33, 45):
+            p.box(x, 16 + x % 10, 13, 16, "608199")
+        p.line(5, 35, w - 5, 32, 2, "e3e0c2")
+        glints(p, 0.43)
+        rim(p, 1, 1, w - 2, h - 2, "1b2d45", "a3b7bf", 4)
     elif name == "VanEnd":
         p.box(0, 6, w, 5, WHITE)
         p.line(0, 15, w, 15, 1.4, "af5734")
@@ -884,15 +970,21 @@ def van(p, name):
         p.text("SQ 24", w * 0.5, 8, 12, "254157", 0.19, 0.93)
         for x in (7, w - 7):
             p.screw(x, 6, 1.2)
-    elif name in ("Tail", "Beam"):
+    elif name in ("Tail", "Beam", "TailRight", "BeamRight"):
         p.wash(
-            *(["ffb680", "f44845", "b1393d"] if name == "Tail" else ["e9fffa", "ffecb1", "c7b7ae"])
+            *(
+                ["ffb680", "f44845", "b1393d"]
+                if name.startswith("Tail")
+                else ["e9fffa", "ffecb1", "c7b7ae"]
+            )
         )
         for x in range(6, w, 4):
             p.box(x, 3, 2, h - 6, WHITE, a=0.36)
         p.box(6, 6, 10, h - 12, "f98c39", 2)
         p.box(8, 8, 6, 4, GOLD, 1)
         rim(p, 1, 1, w - 2, h - 2, size=3)
+        if name.endswith("Right"):
+            p.data[:] = p.data[:, ::-1].copy()
     elif name == "Roof":
         for y in (18, 37, 56, 75, 94):
             p.box(9, y, w - 18, 6, "b47244", 3, 0.74)

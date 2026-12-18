@@ -78,7 +78,7 @@ An exception in `faults_review.log` and exit code 12 from that Blender process a
 |---|---|
 | ![Flat cabinet, repeated displays and plain doors.](../docs/images/shop-before.jpg) | ![Distinct shop windows, stitched fabric, a payment panel and metal kick plates.](../docs/images/shop.jpg) |
 
-Open `Paint.png` and `BaseColor.png`. Count the rows of drinks, look for the price buttons, then follow the worn lip around the pickup opening. The [paint workflow](../docs/paint-workflow.md) walks through a material and the [surface check](../tools/README.md#inspect-a-painted-face) explains how to protect that detail. The example tests 20 authored faces in addition to the contacts and asphalt.
+Open `Paint.png` and `BaseColor.png`. Count the rows of drinks, look for the price buttons, then follow the worn lip around the pickup opening. The [paint workflow](../docs/paint-workflow.md) walks through a material and the [surface check](../tools/README.md#inspect-a-painted-face) explains how to protect that detail. The example tests 24 authored faces in addition to the contacts and asphalt.
 
 ## Make it your own
 
@@ -86,7 +86,7 @@ Open `Paint.png` and `BaseColor.png`. Count the rows of drinks, look for the pri
 |---|---|
 | [scene.json](scene.json) | Seed, shop colors, floor counts, and cameras. Each shop entry lists its sign key, accent, wall color, and number of upper floors. Start with the existing palette and sign keys |
 | [district.py](district.py) | Lots, sidewalks, road, storefronts, and prop locations. The four shops run left to right. Each shop's origin is at ground level along the front wall |
-| [paint.py](paint.py) | A 2048 x 2048 atlas with 110 padded regions, including a small palette. The repeating 512 x 512 asphalt map is separate |
+| [paint.py](paint.py) | A 2048 x 2048 atlas with 134 padded regions, including a small palette. The repeating 512 x 512 asphalt map is separate |
 | [brush.py](brush.py) and [graphics.py](graphics.py) | Drawing primitives, lettering, four original shop emblems, displays, machine controls and vehicle graphics |
 | [finishes.py](finishes.py) and [details.py](details.py) | Grout, wood grain, chipped coatings, localized scuffs, fans, meters, drains and shutters |
 | [kit.py](kit.py) | Low-poly faces, boxes, tapered forms, shared mesh data, and corner normals |

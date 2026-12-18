@@ -71,7 +71,7 @@ def bench():
             m.box(x, y, 0, 0.067, 0.067, 0.33, "InkPost")
         m.box(x, 0.167, 0.33, 0.067, 0.064, 0.32, "InkPost")
     for j in range(4):
-        oak = "BenchAsh" if j % 2 else "BenchOak"
+        oak = ("BenchElm", "BenchAsh", "BenchOak", "BenchAsh")[j]
         m.box(0, -0.154 + j * 0.103, 0.33, 1.48, 0.093, 0.045, WOOD, oak, oak)
     for j, z in enumerate((0.45, 0.56)):
         oak = "BenchAsh" if j else "BenchOak"
@@ -168,7 +168,7 @@ def van():
         0.482,
         body,
         "VanSide",
-        sides={1: "VanEnd", 2: "VanSide", 3: "VanEnd"},
+        sides={1: "VanRear", 2: "VanFar", 3: "VanEnd"},
     )
     m.box(
         0.075,
@@ -186,10 +186,11 @@ def van():
     # The windshield and the darker seal share a slope. Side glass uses another cell.
     for s in (-1, 1):
         x = -0.965 if s < 0 else 1.121
-        mid = x + s * 0.255
+        run = 0.255 if s < 0 else 0.166
+        mid = x + s * run
 
         def plane(u, v):
-            return (mid - s * 0.254 * v, u * 0.557, 0.67 + 0.66 * v)
+            return (mid - s * (run - 0.001) * v, u * 0.557, 0.67 + 0.66 * v)
 
         a, b, c, d = plane(-s, 0.0), plane(s, 0.0), plane(s, 1), plane(-s, 1)
         rim = [Vector(i) for i in [a, b, c, d]]
@@ -219,6 +220,9 @@ def van():
             m.box(x0 + 0.19, s * 0.613, 0.682, 0.121, 0.032, 0.024, "Frame")
         m.box(s * 1.321, 0, 0.219, 0.085, 1.20, 0.11, "Sill")
         for y in (-0.423, 0.423):
+            light = "Beam" if s < 0 else "Tail"
+            if s * y > 0:
+                light += "Right"
             m.box(
                 s * 1.329,
                 y,
@@ -227,12 +231,21 @@ def van():
                 0.192,
                 0.117,
                 IVORY if s < 0 else RED,
-                sides={3 if s < 0 else 1: "Beam" if s < 0 else "Tail"},
+                sides={3 if s < 0 else 1: light},
             )
         m.box(s * 1.327, 0, 0.339, 0.038, 0.297, 0.112, "Foot")
         m.box(s * 1.351, 0, 0.352, 0.023, 0.232, 0.086, IVORY, sides={3 if s < 0 else 1: "Plate"})
         m.rod((-0.785, s * 0.565, 0.886), (-0.821, s * 0.719, 1.035), 0.022, INK, 6)
-        m.box(-0.823, s * 0.738, 1.01, 0.087, 0.151, 0.132, "Frame", sides={1: "Glass"})
+        m.box(
+            -0.823,
+            s * 0.738,
+            1.01,
+            0.087,
+            0.151,
+            0.132,
+            "Foot",
+            sides={1: "Mirror", 3: "MirrorCase"},
+        )
         for x0 in (-0.816, 0.838):
             m.rod((x0, s * 0.498, 0.246), (x0, s * 0.654, 0.246), 0.246, "Tire", 16, cap_color=DARK)
             m.rod(

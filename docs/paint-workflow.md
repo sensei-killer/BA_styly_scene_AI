@@ -56,13 +56,26 @@ Distribute marks according to exposure. Paint a few larger shapes first, then a 
 
 Follow one use from the road to the back of the shop. Check how customers approach, how staff receive packages and where water drains. Keep a clear patch in front of each door. Use the same language of materials on a [bench](images/bench.jpg) and a [curb](images/drain.jpg) while giving each its own wear pattern.
 
-## 5. Check what reaches the exported base color
+## 5. Walk around the prototype and look down the row
+
+| Loading side | Street crossing |
+|---|---|
+| ![A delivery hatch with hinges, a recessed handle and a lock. The cafe name reads forward.](images/van-rear.jpg) | ![Paint worn back to asphalt at several edges with short cracks in selected stripes.](images/crosswalk.jpg) |
+| Check where the driver enters, where parcels go and where the indicators face. | Follow one mark across the row. A copied scratch quickly turns into a distracting pattern. |
+
+We originally used the front grille again at the back of the van. It had a good UV span and strong contrast, so the numerical checks passed. The revised rear panel leaves room for the raised plate and tail lamps. The two sides put the handle next to the cab. To draw the opposite side, reverse the door hardware first, then draw the lettering and emblem upright. Compare both directions against the [front view](images/van.jpg).
+
+Keep shared forms when a detail comes from manufacturing. Vary the traces left by use. On this short crossing each stripe has its own chart. Three stripes have only worn edges and scattered chips. On a longer road, mix a few quiet variants with sparse damage and check for a repeating rhythm. Keep paint continuous where a stripe spans several UV islands. Windows can share mullions while books, laundry, blinds or plants change the view inside.
+
+## 6. Check what reaches the exported base color
 
 Run `build`, `audit` and `verify` with the [example requests](agent-workflow.md). For another scene, ask `inventory` for `face_objects` and copy the local center, normal and expected image for the faces you intend to protect. Set limits from approved controls for that project. See the [measurement method](../tools/README.md#inspect-a-painted-face).
 
 | Daylight | Same camera, base color only |
 |---|---|
 | ![Sun and indirect fill on the cabinet.](images/cooler.jpg) | ![Only sRGB image color through an emission shader, including wear and label art.](images/cooler-base.jpg) |
+
+Inspect the ordered `corners_px` values against the expected atlas rectangle. The [integration test](../tests/blender_smoke.py) does this for the 24 named faces in this example. Recalculate from the new layout after every repack. This check catches a misplaced UV even when both regions use the same image and similar colors. It cannot catch a drawing error inside a correctly mapped rectangle.
 
 Review the images side by side at the target size. In the paint observation, identify a working detail, a plausible mark and a quiet area. For example, *The cold buttons line up below the bottles. The lower lip has short chips and the upper red strip stays clean. Lettering on the right side reads upright.* Record problems with the face, camera and fix. Leave the decision pending when an angle is missing.
 

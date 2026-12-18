@@ -57,6 +57,11 @@ def subject(key):
     me=scene.objects[rule['object']].data
     face,=[poly for poly in me.polygons if (poly.center-Vector(rule['center'])).length<.0001]
     return me,face
+# A different, highly detailed region of the same atlas will pass the numeric checks.
+me,gate=subject('Tailgate')
+van,front=subject('Grille')
+for i,j in zip(gate.loop_indices,front.loop_indices):
+    me.uv_layers[0].uv[i].vector=van.uv_layers[0].uv[j].vector.copy()
 me,face=subject('BottleBank')
 for i in face.loop_indices:
     me.uv_layers[0].uv[i].vector=(0.2,0.2)
@@ -90,6 +95,45 @@ def check(condition, detail):
 
 def read(file):
     return json.loads(Path(file).read_text("utf-8"))
+
+
+def wrong_charts(layout, surfaces):
+    """Protect the meaning and orientation of each chart even after repacking."""
+    charts = {
+        "BottleBank": "Machine",
+        "ServicePanel": "CaseSide",
+        "CardReader": "Coin",
+        "Hatch": "Pickup",
+        "DoorGlass": "DoorCafe",
+        "KickPlate": "KickA",
+        "GlazedBase": "Charcoal",
+        "ShopSign": "SignCafe",
+        "Display01": "DrinkWindow",
+        "Display02": "PostWindow",
+        "Display03": "Bakery",
+        "Display04": "Retail",
+        "Menu": "Menu",
+        "StopMap": "BusStop",
+        "BenchSlat": "BenchOak",
+        "SideGraphic": "VanSide",
+        "OppositeGraphic": "VanFar",
+        "Grille": "VanEnd",
+        "Tailgate": "VanRear",
+        "ReadingNook": "Hotel3",
+        "Windshield": "Windshield",
+        "Pavers": "Paving",
+        "Stripe": "Crossing",
+        "StormDrain": "Drain",
+    }
+    mismatches = []
+    for row in surfaces:
+        name = charts[row["id"]]
+        x, y, w, h = layout["regions"][name]
+        right, bottom = x + w - 1, y + h - 1
+        expected = [[x, bottom], [right, bottom], [right, y], [x, y]]
+        if row["corners_px"] != expected:
+            mismatches.append(row["id"])
+    return mismatches
 
 
 def run(root, blender):
@@ -205,9 +249,11 @@ def run(root, blender):
         len(report["contacts"]) == 5 and report["contacts"][-1]["samples"] == 1313, report["counts"]
     )
     check(
-        len(report["surfaces"]) == 20 and all(r["pass"] for r in report["surfaces"]),
+        len(report["surfaces"]) == 24 and all(r["pass"] for r in report["surfaces"]),
         report["counts"],
     )
+    mismatches = wrong_charts(layout, report["surfaces"])
+    check(not mismatches, mismatches)
     check(report["paint_camera"] == "Cam_Paint", report["paint_camera"])
     for role in [*brief["cameras"], "paint", "base_color"]:
         path = Path(measured["out"]) / "views" / (role + ".png")
@@ -242,7 +288,7 @@ def run(root, blender):
         check=True,
         cwd=root,
     )
-    wanted = ("Hatch", "BottleBank", "ServicePanel", "CardReader")
+    wanted = ("Hatch", "BottleBank", "ServicePanel", "CardReader", "Tailgate")
     subset = {rule["id"]: dict(rule) for rule in checks["surfaces"] if rule["id"] in wanted}
     subset["Hatch"]["image"] = "Blank.png"
     subset["ServicePanel"]["image"] = "Unrelated.png"
@@ -266,6 +312,9 @@ def run(root, blender):
         },
         paint_failure,
     )
+    rows = read(root / "repaint/report.json")["surfaces"]
+    gate = next(row for row in rows if row["id"] == "Tailgate")
+    check(gate["pass"] and wrong_charts(layout, [gate]) == ["Tailgate"], gate)
     check(not (root / "repaint/review.json").exists(), "Failed paint check offered review")
     copy = root / "obstructions.blend"
     inject = root / "obstructions.py"

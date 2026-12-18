@@ -96,8 +96,16 @@ REGIONS = {
     "Hotel0": (220, 140),
     "Hotel1": (220, 140),
     "Hotel2": (220, 140),
+    "Hotel3": (220, 140),
+    "Hotel4": (220, 140),
     "VanSide": (530, 100),
     "VanEnd": (240, 96),
+    "VanRear": (240, 96),
+    "VanFar": (530, 100),
+    "Mirror": (60, 48),
+    "MirrorCase": (62, 53),
+    "TailRight": (60, 36),
+    "BeamRight": (60, 36),
     "Plate": (80, 28),
     "Beam": (60, 36),
     "Tail": (60, 36),
@@ -118,8 +126,14 @@ REGIONS = {
     "Brick": (256, 122),
     "Paving": (320, 288),
     "WallSeal": (192, 144),
-    "Crossing": (340, 38),
-    "CrossingB": (340, 38),
+    **{name: (340, 38) for name in finishes.CROSSWALK},
+    "EdgeLine": (208, 12),
+    "CenterLine": (264, 12),
+    "CenterLineB": (264, 12),
+    "CenterLineC": (264, 12),
+    "StopLine": (14, 170),
+    "CurbB": (144, 34),
+    "GuideNew": (108, 48),
     "Curb": (144, 34),
     "CurbSide": (112, 192),
     "Guide": (108, 48),
@@ -127,6 +141,7 @@ REGIONS = {
     "Vent": (192, 62),
     "BenchOak": (270, 24),
     "BenchAsh": (270, 24),
+    "BenchElm": (270, 24),
     "Branch": (68, 188),
     "Leaf": (42, 96),
     "Planter": (196, 50),
@@ -174,24 +189,46 @@ for brand in art.BRANDS:
 
 
 def layout():
-    """Pack without rotation so the relationship between a UV and its art stays visible."""
-    line = np.zeros(SIZE, dtype=np.int32)
+    """Pack upright charts. Keep every empty strip after a split, except contained strips."""
+    free = [(0, 0, SIZE, SIZE)]
     rects = {}
-    for key, (w, h) in sorted(REGIONS.items(), key=lambda item: -item[1][1]):
-        rw = w + 2 * PAD
-        edges = np.r_[0, 1 + np.where(line[1:] != line[:-1])[0], SIZE]
-        candidates = np.unique(np.r_[edges, edges - rw])
-
-        def cost(a):
-            below = line[a : a + rw]
-            y = int(below.max())
-            return y, y * rw - int(below.sum()), int(a)
-
-        y, _, x = min(cost(a) for a in candidates if 0 <= a <= SIZE - rw)
-        if y + h + 2 * PAD > SIZE:
-            raise ValueError(f"Atlas overflow at {key} ({y+h+2*PAD} px)")
-        line[x : x + rw] = y + h + 2 * PAD
+    for key, (w, h) in sorted(REGIONS.items(), key=lambda item: -max(item[1])):
+        rw, rh = w + 2 * PAD, h + 2 * PAD
+        fits = [
+            (min(c - a - rw, d - b - rh), max(c - a - rw, d - b - rh), b, a)
+            for a, b, c, d in free
+            if c - a >= rw and d - b >= rh
+        ]
+        if not fits:
+            raise ValueError(f"Atlas overflow at {key}")
+        _, _, y, x = min(fits)
         rects[key] = (x + PAD, y + PAD, w, h)
+        right, bottom = x + rw, y + rh
+        spaces = []
+        for a, b, c, d in free:
+            if a >= right or b >= bottom or c <= x or d <= y:
+                spaces.append((a, b, c, d))
+                continue
+            if a < x:
+                spaces.append((a, b, x, d))
+            if b < y:
+                spaces.append((a, b, c, y))
+            if c > right:
+                spaces.append((right, b, c, d))
+            if d > bottom:
+                spaces.append((a, bottom, c, d))
+        free = [
+            (a, b, c, d)
+            for a, b, c, d in set(spaces)
+            if not any(
+                (a, b, c, d) != (left, top, r, base)
+                and left <= a
+                and top <= b
+                and c <= r
+                and d <= base
+                for left, top, r, base in spaces
+            )
+        ]
     return rects
 
 
@@ -236,10 +273,8 @@ def draw(p, key, brands, walls):
         for x in (12, 107, 193, 282):
             p.box(x, 2, 1.45, p.h - 4, "626d7f")
             p.box(x + 2, 2, 1.2, p.h - 4, "fffef7")
-    elif key == "CrossingB":
-        finishes.pavement(p)
-    elif key == "BenchAsh":
-        finishes.timber(p, "d39d6e")
+    elif key in ("BenchAsh", "BenchElm"):
+        finishes.timber(p, "d39d6e" if key == "BenchAsh" else "c79160")
     elif key == "RedPanel":
         finishes.enamel(p, "ed513c", 2)
     elif key in ("Steel", "WhitePost", "BluePost", "InkPost"):
@@ -303,9 +338,26 @@ def draw(p, key, brands, walls):
         "Hotel0",
         "Hotel1",
         "Hotel2",
+        "Hotel3",
+        "Hotel4",
     ):
         art.glass(p, key)
-    elif key in ("VanSide", "VanEnd", "Plate", "Beam", "Tail", "Roof", "Hub", "Tire"):
+    elif key in (
+        "VanSide",
+        "VanFar",
+        "VanEnd",
+        "VanRear",
+        "Mirror",
+        "MirrorCase",
+        "Plate",
+        "Beam",
+        "Tail",
+        "TailRight",
+        "BeamRight",
+        "Roof",
+        "Hub",
+        "Tire",
+    ):
         art.van(p, key)
     else:
         raise KeyError(key)

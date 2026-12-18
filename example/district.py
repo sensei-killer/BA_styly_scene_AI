@@ -14,6 +14,7 @@ from kit import (
     GOLD,
 )
 import paint
+from finishes import CROSSWALK
 import props
 import harbor
 
@@ -191,7 +192,7 @@ def shop(sign, floors):
                 0.072,
                 0.884,
                 "Frame",
-                "Hotel" + str((j + (x > 0) + list(paint.WALLS).index(sign)) % 3),
+                "Hotel" + str((j * 2 + (x > 0) + list(paint.WALLS).index(sign)) % 5),
             )
             m.box(x, -0.038, z + 0.136, 1.538, 0.184, 0.075, "Sill")
             m.box(x, -0.039, z + 1.096, 1.48, 0.184, 0.053, "Trim")
@@ -205,7 +206,7 @@ def shop(sign, floors):
                     (1.997, y + 0.574, z + 1.023),
                     (1.997, y - 0.574, z + 1.023),
                 ],
-                "Hotel" + str((j + (y > 1)) % 3),
+                "Hotel" + str((j * 2 + (y > 1) + 3) % 5),
             )
     m.box(0, 1.87, h, 3.99, 3.962, 0.124, "Trim", top="WallSeal", repeat=(2, 2))
     m.box(0, 0.014, h + 0.124, 3.957, 0.135, 0.231, "Trim", "TileLip")
@@ -282,8 +283,27 @@ def hardscape(ground):
     m.box(-7, -5.15, -0.89, 26, 5.3, 0.88, INK)
     for j in range(45):
         x = -19.7 + j * 0.60
-        m.box(x, -2.426, 0.12, 0.588, 0.142, 0.011, "Curb", bottom=False)
-        m.box(x, -1.833, 0.12, 0.586, 0.263, 0.013, GOLD, top="Guide", bottom=False)
+        m.box(
+            x,
+            -2.426,
+            0.12,
+            0.588,
+            0.142,
+            0.011,
+            "CurbB" if j % 7 in (0, 3, 5) else "Curb",
+            bottom=False,
+        )
+        m.box(
+            x,
+            -1.833,
+            0.12,
+            0.586,
+            0.263,
+            0.013,
+            GOLD,
+            top="Guide" if j % 11 in (1, 5, 8) else "GuideNew",
+            bottom=False,
+        )
     for j in range(21):
         m.box(-19.35 + j * 1.286, -9.76, 0.12, 0.068, 0.074, 0.768, "InkPost")
     for z in (0.337, 0.562, 0.893):
@@ -294,7 +314,7 @@ def hardscape(ground):
     m.face(pts, None, uvs=[(x / 5.2, y / 5.2) for x, y, z in pts])
     instance(ground, "Market_Road_01", m.make("Road", "M_Asphalt"), (0, 0, 0))
     m = Mesh()
-    for j in range(10):
+    for j, stripe in enumerate(CROSSWALK):
         m.box(
             -3.5,
             -7.32 + j * 0.481,
@@ -303,7 +323,7 @@ def hardscape(ground):
             0.255,
             0.003,
             IVORY,
-            top="CrossingB" if j % 3 == 1 else "Crossing",
+            top=stripe,
             bottom=False,
         )
     for y in (-2.789, -7.533):
@@ -316,14 +336,15 @@ def hardscape(ground):
                 0.068,
                 0.003,
                 IVORY,
-                top="CrossingB",
+                top="EdgeLine",
                 repeat=(round(w / 1.3), 1),
                 bottom=False,
             )
-    for x in (-18, -14.4, -10.8, -7.2, -0.51, 3.09):
-        m.box(x, -5.15, 0, 1.708, 0.072, 0.004, "fbce92", top="Copper", bottom=False)
+    for i, x in enumerate((-18, -14.4, -10.8, -7.2, -0.51, 3.09)):
+        paint_key = ("CenterLine", "CenterLineB", "CenterLineC")[i % 3]
+        m.box(x, -5.15, 0, 1.708, 0.072, 0.004, "fbce92", top=paint_key, bottom=False)
     for x in (-5.148, -1.847):
-        m.box(x, -4.106, 0, 0.133, 1.761, 0.004, IVORY, bottom=False)
+        m.box(x, -4.106, 0, 0.133, 1.761, 0.004, IVORY, top="StopLine", bottom=False)
     for x in (-16.74, -11.59, -6.645, -0.842, 4.7):
         # The road starts at z=0. Keep drain slots out of the crosswalk and curb stripe.
         m.box(x, -2.625, 0, 0.36, 0.206, 0.003, "Frame", top="Drain", bottom=False)

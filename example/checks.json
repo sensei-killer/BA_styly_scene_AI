@@ -226,6 +226,42 @@
       "min_detail": 18
     },
     {
+      "id": "OppositeGraphic",
+      "object": "Market_DeliveryVan_01",
+      "center": [0, 0.595, 0.431],
+      "normal": [0, 1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 80,
+      "min_detail": 18
+    },
+    {
+      "id": "Grille",
+      "object": "Market_DeliveryVan_01",
+      "center": [-1.315, 0, 0.431],
+      "normal": [-1, 0, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 80,
+      "min_detail": 18
+    },
+    {
+      "id": "Tailgate",
+      "object": "Market_DeliveryVan_01",
+      "center": [1.315, 0, 0.431],
+      "normal": [1, 0, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 80,
+      "min_detail": 14
+    },
+    {
+      "id": "ReadingNook",
+      "object": "Market_B04_Shop_03",
+      "center": [0.884, -0.022, 4.561],
+      "normal": [0, -1, 0],
+      "image": "BC_Quay.png",
+      "min_span_px": 110,
+      "min_detail": 12
+    },
+    {
       "id": "Windshield",
       "object": "Market_DeliveryVan_01",
       "center": [-1.091095, 0, 1.00495],

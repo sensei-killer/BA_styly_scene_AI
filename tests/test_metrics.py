@@ -106,6 +106,12 @@ class Textures(unittest.TestCase):
         for glyph in LETTERS.values():
             self.assertTrue(all(len(path) % 2 == 0 for path in glyph.split()))
 
+    def test_texel_centers_keep_loop_order_and_image_origin(self):
+        uv = [(0.0625, 0.125), (0.8125, 0.125), (0.8125, 0.625), (0.0625, 0.625)]
+        want = [[0, 3], [6, 3], [6, 1], [0, 1]]
+        self.assertEqual(detail.texel_corners(uv, (8, 4)), want)
+        self.assertEqual(detail.texel_corners(uv[::-1], (8, 4)), want[::-1])
+
     def test_short_span_rotation_mirroring_and_fold(self):
         uv = np.array([[0.2, 0.1], [0.8, 0.1], [0.8, 0.8], [0.2, 0.8]])
         self.assertAlmostEqual(detail.footprint(uv, 200, 100), 70)
