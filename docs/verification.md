@@ -2,6 +2,26 @@
 
 [Home](../README.md) / [Sunny Quay](../example/README.md) / [Tool coverage](../tools/README.md)
 
+## Test the agent interface
+
+The [CLI](agent-workflow.md) uses Blender for the survey, massing study, example build, inventory and scene audit. The planner, entry calculation and record verification use standard Python.
+
+```sh
+python tests/blender_smoke.py --blender blender
+```
+
+This integration test launches the tools from a fresh directory with spaces in its name. It runs all eight operations, checks that both study renders were written, tests builds with and without an FBX export, and checks that failed measurements cannot produce a review record. It leaves a successful visual record pending. Temporary files are removed when the test exits.
+
+| Check on the four-store block | Observed result |
+|---|---|
+| Early site study | Ten massing envelopes and four reservations. No door guides or production review without the full brief |
+| Planned lots and approaches | Four lots sharing edges and four framed approaches. The study marks each one on the plan |
+| Saved geometry | Four objects on the expected mesh IDs. Total heights of 6.273 m and 7.763 m. Each door measures 1.3871 H by 1.5473 H |
+| Street activity | Three declared groups on a 16 m frontage. The approach test considers 32 objects from the two named collections |
+| Recreated older geometry | Five successful contact rules, four trim overflows of 0.022 m, and four obstructed fronts. See [the vending machine section](images/approach.svg) |
+| Corrected geometry | No overflows or obstructions with the same limits |
+| Visual review | Four outstanding views after a captured audit. Verification requires views when capture is disabled. Editing the brief invalidates the first report |
+
 ## Reproduce the demo
 
 We tested on Windows with Blender 5.3.0, Python 3.9.13 for the launcher, and the default seed of 1207. Building, auditing, and exporting run in separate background processes with factory settings and automatic script execution disabled. Use a fresh output directory each time.
@@ -28,13 +48,13 @@ python -m unittest discover -s tests -v
 node tests/entry_test.cjs
 ```
 
-Four geometry tests and three publication checks run in a regular Python installation. NumPy enables three more image tests. The Node.js test uses built-in modules to exercise all four calculator presets, three placement modes, custom heights, invalid inputs, and recovery. Building and auditing the Blender scene requires no Node.js installation.
+The Python suite covers the JSON protocol, site geometry, door placement, stale evidence, publication checks, and sample coverage. NumPy enables three additional image tests. The Node.js test uses built-in modules to exercise all four calculator presets, three placement modes, custom heights, invalid inputs, and recovery. Building and auditing the Blender scene requires no Node.js installation.
 
 ## Separate checks on the private project
 
 You can repeat the same types of checks on your own references. We ran [survey.py](../tools/survey.py) across 52 local files and counted 16,527 eligible mesh objects, including 16,488 with custom normals. Both figures matched the original project records.
 
-We ran [review.py](../tools/review.py) on two city revisions with the same scope. We excluded the nine mesh objects in the height guide collection. Each pass covered 20,928 city instances, 628 unique meshes, four marked lighthouse bases, and one repeating asphalt texture.
+We ran [review.py](../tools/review.py) through `agent.py audit` on two city revisions with the same scope. We excluded the nine mesh objects in the height guide collection. Each pass covered 20,928 city instances, 628 unique meshes, four marked lighthouse bases, and one repeating asphalt texture. Each foundation used 5,169 interior samples and 324 rim probes.
 
 | Test | Earlier revision | After repairs |
 |---|---:|---:|

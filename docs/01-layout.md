@@ -4,6 +4,8 @@
 
 For the first review, bring an orthographic plan with a grid in meters, a blockout from the main camera, and a street you can walk from end to end. Keep the discussion focused on roads, silhouettes, elevations, and building mass.
 
+Use [the agent workflow](agent-workflow.md) to check a brief and generate a level massing study. Review the proposed heights and setbacks before adding roofs, doors or signs. Plan and inspect roads, terrain and landmark relationships separately.
+
 ## Give each reference a job
 
 | Reference | Use it for | Leave open |

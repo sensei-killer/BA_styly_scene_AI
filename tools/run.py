@@ -6,6 +6,9 @@ import shutil
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True
+from contract import check_settings, read
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -24,6 +27,7 @@ def main():
     p.add_argument(
         "--out", default=Path("build/session-01"), type=Path, help="a new output directory"
     )
+    p.add_argument("--settings", type=Path, help="compatible four-shop scene configuration")
     p.add_argument("--render", action="store_true", help="render fixed EEVEE cameras")
     p.add_argument("--width", type=int, default=1600)
     p.add_argument(
@@ -38,7 +42,11 @@ def main():
         p.error("Blender not found. Set --blender to its executable path.")
     if args.width < 320 or args.width > 4096:
         p.error("--width must be between 320 and 4096")
-    out = args.out.resolve()
+    try:
+        check_settings(read(args.settings or ROOT / "example/scene.json"))
+    except (ValueError, OSError) as exc:
+        p.error(str(exc))
+    out = args.out.absolute().resolve()
     if out.exists():
         p.error("Output exists. Choose a new --out path. No files changed.")
     out.mkdir(parents=True)
@@ -70,6 +78,8 @@ def main():
         folder = out / case
         views = "Sill,Pier,Seam" if broken else "Street,Shop,Plan,Sill,Pier,Seam"
         options = ["--faults"] if broken else []
+        if args.settings:
+            options += ["--settings", args.settings.resolve()]
         if args.render:
             options += ["--views", views, "--width", args.width]
         stage(case + "_build", "example/build.py", "--out", folder, *options)

@@ -2,6 +2,8 @@
 
 [Home](../README.md) / [Run Sunny Quay first](../example/README.md) / [Review and handoff](../docs/04-review.md)
 
+For a single JSON interface, start with [the agent workflow](../docs/agent-workflow.md). The commands below also work directly.
+
 Use [run.py](run.py) with a regular Python installation to build the demo. Run [survey.py](survey.py) and [review.py](review.py) inside Blender to inspect your own files. The commands below use PowerShell from the repo root. We tested them with Blender 5.3.0.
 
 ## 1. Survey your references
@@ -85,7 +87,7 @@ Copy [checks.json](../example/checks.json) to `local/checks.json`. Remove rules 
 
 ### Contact points
 
-Set `left`, `right`, `center`, and `radius` in the subject's **local coordinates**. For a raised sill, sample the bottom of the slab. For a flush entrance, sample the top. Offset the line slightly toward the sidewalk. See the [cross sections](../docs/entry-datum.md) or try the [offline calculator](entry.html). Recheck the anchors after changing a mesh. The tool can't tell if your points still describe the geometry.
+Set `left`, `right`, `center`, and `radius` in the subject's **local coordinates**. For a raised sill, sample the bottom of the slab. For a flush entrance, sample the top. Offset the line slightly toward the sidewalk. See the [cross sections](../docs/entry-datum.md) or try the [offline calculator](entry.html). Recheck the anchors after changing a mesh. A targeted test trusts those points. A block audit also compares the declared frame corners to evaluated vertices and checks probe coverage. Neither test can identify the type of surface from its appearance.
 
 List only the mesh objects that can support this entrance or base in `supports`. If the building and ground share one mesh, supply a separate copy of the support surface. The audit casts along world -Z from `range_m` above the sample to the same distance below it. The default is 0.5 m on each side. It takes the first hit per support object, keeps hits whose normal has Z greater than 0.5, and selects the highest remaining surface. Check for reversed normals, overhead obstructions, and overlapping deck levels.
 
@@ -98,7 +100,7 @@ List only the mesh objects that can support this entrance or base in `supports`.
 | `perimeter_failures` | Failed probes among `4 * samples` rim points, using the configured grid width |
 | `first_bad_local` | First failing point in the subject's local coordinates |
 
-Both `range_m` and `tolerance_m` use meters. The audit reads `scene.unit_settings.scale_length`. Choose an integer sample count from 2 through 256. Every sample, including the rim, must meet the tolerance. A disk estimate can differ from an exact polygon intersection.
+Both `range_m` and `tolerance_m` use meters. The audit reads `scene.unit_settings.scale_length`. Choose an integer sample count from 2 through 256. Use at least five for a declared entry in a block audit. Use `requested_samples` in the report for the original setting. Assign each rule a unique `id` if you check the same object more than once. Every sample, including the rim, must meet the tolerance. A disk estimate can differ from an exact polygon intersection.
 
 ### Repeating textures
 

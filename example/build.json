@@ -1,0 +1,6 @@
+{
+  "out": "build/pilot",
+  "self_test": true,
+  "render": true,
+  "fbx": true
+}

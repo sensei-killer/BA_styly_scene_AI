@@ -1,0 +1,6 @@
+{
+  "brief": "example/brief.json",
+  "out": "build/massing",
+  "capture": true,
+  "width": 1280
+}

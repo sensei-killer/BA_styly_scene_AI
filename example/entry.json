@@ -1,0 +1,10 @@
+{
+  "datum": "flush",
+  "ground_m": 0.067,
+  "origin_m": 0.082,
+  "local_top_m": 0.105,
+  "local_thickness_m": 0.071,
+  "scale_z": 1.10168,
+  "original_section": true,
+  "level_upright": true
+}

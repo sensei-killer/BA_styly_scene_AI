@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = {".md", ".html", ".py", ".cjs", ".csv", ".json", ".svg"}
-TOP_LEVEL = {"README.md", ".gitignore", ".gitattributes"}
+TOP_LEVEL = {"README.md", "AGENTS.md", ".gitignore", ".gitattributes"}
 PRIVATE_PATH = re.compile(
     rb"(?i)(?:[a-z]:[\\/](?:users|projects?|temp|documents)[\\/]|/(?:users|home)/[^/\s]+/)"
 )

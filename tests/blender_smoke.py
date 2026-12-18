@@ -1,0 +1,208 @@
+"""End-to-end CLI test. All generated scenes and test edits stay in a temp directory."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "tools" / "agent.py"
+EXAMPLE = ROOT / "example"
+
+# Reconstruct the earlier four blocked approaches and overhanging fascia on a copy.
+OBSTRUCTIONS = """
+import bpy
+from pathlib import Path
+import sys
+scene=bpy.context.scene
+for key,x,y in [
+    ("Planter_01",-8.29,-.45),("Soda_01",-4.069,-.51),
+    ("Planter_04",-.323,-.44),("Planter_06",3.77,-.52)
+]:
+    scene.objects["Market_B04_"+key].location.xy=(x,y)
+for i in range(1,5):
+    me=scene.objects["Market_B04_Shop_%02d"%i].data
+    found=0
+    for v in me.vertices:
+        if abs(v.co.x+1.995)<.0001 and 2.335<v.co.z<2.439:
+            v.co.x=-2.022
+            found+=1
+    if not found:
+        raise RuntimeError("Fascia control no longer matches the prototype")
+    me.update()
+target=Path(sys.argv[-1])
+if target.exists():
+    raise FileExistsError(target)
+bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=True)
+"""
+
+
+def check(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
+def read(file):
+    return json.loads(Path(file).read_text("utf-8"))
+
+
+def run(root, blender):
+    def call(tool, request, code, exitcode=0):
+        cmd = [sys.executable, str(CLI), tool, "-", "--blender", blender]
+        result = subprocess.run(
+            cmd, input=json.dumps(request).encode("utf-8"), capture_output=True, cwd=root
+        )
+        check(len(result.stdout.splitlines()) == 1, (result.stdout, result.stderr))
+        response = json.loads(result.stdout)
+        if response["code"] != code and "log" in response["data"]:
+            log = root / response["data"]["log"]
+            if log.is_file():
+                print(log.read_text("utf-8", errors="replace")[-2500:])
+        check(
+            (response["tool"], response["code"], result.returncode) == (tool, code, exitcode),
+            response,
+        )
+        print("OK", tool, code, flush=True)
+        return response["data"]
+
+    # Relative paths resolve against root, including when it contains spaces.
+    shutil.copytree(EXAMPLE, root / "example")
+    brief = read(root / "example/brief.json")
+    checks = read(root / "example/checks.json")
+    call("plan", read(root / "example/study.json"), "MASSING_CHECKED")
+    early = call("blockout", read(root / "example/study-build.json"), "BLOCKOUT_BUILT")
+    layout = read(early["layout"])
+    check(len(layout["lots"]) == 10 and len(layout["reserves"]) == 4, layout["scope"])
+    check(not any(row["guides"] for row in layout["lots"]), "Invented an entry during massing")
+    call("plan", brief, "PLAN_CHECKED")
+    call("entry", {"datum": "stairs"}, "MEASURE_SECTION", 5)
+    mass = call("blockout", read(root / "example/blockout.json"), "BLOCKOUT_BUILT")
+    lots = read(mass["layout"])["lots"]
+    check(len(lots) == 4 and all(len(lot["guides"]) == 1 for lot in lots), lots)
+    check(Path(mass["scene"]).is_file(), mass)
+    for view in ("plan", "overview"):
+        check((Path(mass["out"]) / (view + ".png")).stat().st_size > 1024, view)
+    changed = read(root / "example/brief.json")
+    del changed["lots"][1]["frame"]
+    changed["lots"][0]["center_m"][0] -= 30
+    (root / "changed.json").write_text(json.dumps(changed), encoding="utf-8")
+    call("blockout", {"brief": "changed.json", "out": "declined"}, "PLAN_FAILED", 3)
+    check(not (root / "declined").exists(), "Rejected plan created files")
+    data = call("build", dict(read(root / "example/build.json"), width=640), "DEMO_BUILT")
+    check(data["expected_failures"] == ["PARTIAL_SUPPORT", "SILL_GAP", "TILE_SEAM"], data)
+    check(data["fbx_checked"] and data["normal_delta_deg"] < 0.1, data)
+    clean = Path(data["scene"])
+    original = hashlib.sha256(clean.read_bytes()).digest()
+    call("build", {"out": "build/pilot"}, "INVALID_REQUEST", 2)
+    independent = call(
+        "build",
+        {
+            "out": "build/alternate",
+            "settings": "example/scene.json",
+            "fbx": False,
+            "self_test": False,
+        },
+        "DEMO_BUILT",
+    )
+    check(not independent["fbx_checked"] and "expected_failures" not in independent, independent)
+    survey = call("survey", dict(source=str(clean), out="survey"), "SURVEY_COMPLETE")
+    check(survey["files"] == 1 and survey["totals"]["objects"] == 72, survey)
+    inv = call("inventory", dict(scene=str(clean), out="index"), "INVENTORY_ONLY")
+    check(inv["counts"]["named_contacts"] == 0 and inv["counts"]["objects"] == 72, inv)
+    check(len(Path(inv["index"]).read_text("utf-8-sig").splitlines()) == 73, "Index size")
+    target = dict(scene=str(clean), checks="example/checks.json", out="targets")
+    call("audit", target, "TARGETS_CHECKED")
+    call(
+        "audit", dict(target, brief="example/study.json", out="study-review"), "INVALID_REQUEST", 2
+    )
+    check(not (root / "targets/review.json").exists(), "Unscoped review created")
+    (root / "empty.json").write_text("{}", encoding="utf-8")
+    call("audit", dict(target, checks="empty.json", out="empty"), "INVALID_REQUEST", 2)
+    (root / "no-root.json").write_text(json.dumps(dict(checks, root="Missing")), encoding="utf-8")
+    bad_root = call(
+        "audit", dict(target, checks="no-root.json", out="wrong-scope"), "INVALID_REQUEST", 2
+    )
+    check("Missing" in bad_root["message"], bad_root)
+    call("audit", dict(target, scene=mass["scene"], out="guide-only"), "INVALID_REQUEST", 2)
+    faulty = clean.parents[1] / "faults/SunnyQuay.blend"
+    bad = call("audit", dict(target, scene=str(faulty), out="fault-result"), "AUDIT_FAILED", 3)
+    check(sorted(e["code"] for e in bad["errors"]) == data["expected_failures"], bad)
+    request = read(root / "example/audit.json")
+    measured = call("audit", request, "BLOCK_MEASURED")
+    report = read(measured["report"])
+    check(measured["obstacle_objects"] == 32 and measured["scope"]["entries"] == 4, measured)
+    check(
+        all(
+            r["overflow_m"] == 0 and not r["entries"][0]["blocking_objects"]
+            for r in report["block"]["buildings"]
+        ),
+        report["block"],
+    )
+    check(
+        len(report["contacts"]) == 5 and report["contacts"][-1]["samples"] == 1313, report["counts"]
+    )
+    for role in brief["cameras"]:
+        path = Path(measured["out"]) / "views" / (role + ".png")
+        check(path.stat().st_size > 1024 and path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", role)
+    verify = read(root / "example/verify.json")
+    pending = call("verify", verify, "REVIEW_PENDING", 5)
+    check(set(pending["pending"]) == set(brief["cameras"]), pending)
+    call("audit", dict(target, brief="example/brief.json", out="no-views"), "BLOCK_MEASURED")
+    call("verify", {"run": "no-views"}, "VIEWS_REQUIRED", 5)
+    copy = root / "obstructions.blend"
+    inject = root / "obstructions.py"
+    inject.write_text(OBSTRUCTIONS, encoding="utf-8")
+    subprocess.run(
+        [
+            blender,
+            "-b",
+            "--factory-startup",
+            "--disable-autoexec",
+            "--python-exit-code",
+            "12",
+            str(clean),
+            "-P",
+            str(inject),
+            "--",
+            str(copy),
+        ],
+        check=True,
+        cwd=root,
+    )
+    failed = call(
+        "audit",
+        dict(target, scene=str(copy), brief="example/brief.json", out="old-row"),
+        "AUDIT_FAILED",
+        3,
+    )
+    check(
+        Counter(e["code"] for e in failed["errors"]) == {"BLOCKED_ENTRY": 4, "LOT_OVERFLOW": 4},
+        failed,
+    )
+    check(all(row["pass"] for row in read(failed["report"])["contacts"]), "Ground contacts changed")
+    check(not (root / "old-row/manifest.json").exists(), "Failed review should not be signable")
+    check(hashlib.sha256(clean.read_bytes()).digest() == original, "An input scene changed")
+    with (root / "example/brief.json").open("ab") as stream:
+        stream.write(b" ")
+    stale = call("verify", verify, "STALE_EVIDENCE", 3)
+    check(stale["changed"] == ["brief"], stale)
+    print("PASS. Tested the eight operations, positive and negative controls, and review gates.")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--blender", default=os.environ.get("BLENDER_BIN") or "blender")
+    path = shutil.which(p.parse_args().blender)
+    if not path:
+        p.error("Supply the Blender executable using --blender or BLENDER_BIN")
+    with tempfile.TemporaryDirectory(prefix="Sunny Quay ") as temp:
+        run(Path(temp), str(Path(path).resolve()))
+
+
+if __name__ == "__main__":
+    main()

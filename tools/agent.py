@@ -1,0 +1,441 @@
+"""Local agent interface. One JSON request in, one JSON object on stdout."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from architecture import bind_entries, entry, plan
+from contract import (
+    BRIEF,
+    STUDY,
+    CHECKS,
+    SETTINGS,
+    TOOLS,
+    check_config,
+    check_settings,
+    parse,
+    read,
+    validate,
+)
+from evidence import check_run, inputs, record, digest
+
+ROOT = Path(__file__).resolve().parents[1]
+PROTOCOL = "1.0"
+EXIT = {"ok": 0, "invalid": 2, "failed": 3, "error": 4, "needs_review": 5}
+FIXES = {
+    "LOT_OUTSIDE": "Return to the site plan and check the approved shoreline.",
+    "RESERVED_AREA": "Move the lot clear of the named street, path or protected zone.",
+    "LOT_OVERLAP": "Return to the blockout and separate the lot envelopes.",
+    "LOW_DENSITY": "Revisit frontage length and visible, distinct activity groups.",
+    "SILL_GAP": "Measure the unpatched section and run entry before choosing a repair.",
+    "PARTIAL_SUPPORT": "Check the entire base, rim and steps against the intended deck.",
+    "TILE_SEAM": "Inspect the failing wrap axis and its smaller mip levels.",
+    "BLOCKED_ENTRY": "Move the offending street prop and recheck the entire approach.",
+    "LOT_OVERFLOW": "Check the prototype, eaves and placement against the approved lot.",
+    "FRAME_ANCHOR": "Reidentify the actual four corners on the door mesh.",
+    "DOOR_OUTSIDE": "Place the frame inside the approved lot and confirm its local anchors.",
+    "DOOR_SCALE": "Compare the transformed opening with the approved height guide.",
+    "ENTRY_DATUM": "Check the slab top, bottom and first riser separately.",
+    "PROBE_SPAN": "Reposition the probes just outside the jambs, across the door width.",
+    "PLACEMENT": "Compare the planned origin, scale and orientation with the actual object transform.",
+    "MISSING_SUBJECT": "Check the exact object ID and root collection against the inventory.",
+    "MISSING_SUPPORT": "Identify the intended support in the object index. Never substitute the entire scene.",
+    "MISSING_TILE": "Check the image data name and the material's direct image node.",
+    "FAILED_AUDIT": "Run a fresh audit after fixing all failed measurements.",
+    "PLAN_CAMERA": "Set the plan camera to orthographic and point it down world -Z.",
+    "STALE_EVIDENCE": "Rerun audit in a fresh folder using the current inputs.",
+    "REVIEW_PENDING": "Inspect the actual images. Record each decision and observation in review.json.",
+    "VIEWS_REQUIRED": "Rerun the block audit with capture enabled.",
+    "REVIEW_REJECTED": "Fix the rejected views and remeasure the block.",
+}
+
+
+class RequestParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError(message)
+
+
+def result(code, data=None, status="ok", next_step=None):
+    return {
+        "status": status,
+        "code": code,
+        "data": data or {},
+        "next": next_step or FIXES.get(code, "Review the reported scope before proceeding."),
+    }
+
+
+def describe():
+    spec = {
+        "tools": [
+            {"name": key, "description": desc, "inputSchema": schema}
+            for key, (desc, schema) in TOOLS.items()
+        ],
+        "file_schemas": {"study": STUDY, "brief": BRIEF, "checks": CHECKS, "settings": SETTINGS},
+        "schema_dialect": "JSON Schema 2020-12",
+        "transport": "python tools/agent.py TOOL REQUEST.json [--blender EXECUTABLE]. Use - for UTF-8 JSON on stdin.",
+        "paths": "Resolve request paths from the caller's working directory. Use new output directories.",
+        "response_fields": ["version", "tool", "status", "code", "data", "next"],
+        "exit_codes": EXIT,
+        "repairs": FIXES,
+    }
+    return result(
+        "TOOL_CATALOG",
+        spec,
+        next_step="Start with survey, plan, or inventory for an existing file.",
+    )
+
+
+def check_file(name, ext=None):
+    p = Path(name).resolve()
+    if not p.is_file() or (ext and p.suffix.lower() != ext):
+        raise ValueError(f"Expected a readable {ext or 'input'} file at {name}")
+    return p
+
+
+def executable(name):
+    binary = shutil.which(name)
+    if not binary:
+        raise ValueError("Set --blender to the installed Blender executable or set BLENDER_BIN.")
+    return str(Path(binary).resolve())
+
+
+def run_process(command, log):
+    # Only the listed entry points run. JSON never supplies a script or shell command.
+    with log.open("xb") as f:
+        return subprocess.run(
+            [str(v) for v in command],
+            cwd=ROOT,
+            stdout=f,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            check=False,
+        ).returncode
+
+
+def blender(exe):
+    return [exe, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "12"]
+
+
+def run_error(out, log, code):
+    return result(
+        "PROCESS_ERROR",
+        {"out": str(out), "log": str(log), "returncode": code},
+        "error",
+        "Inspect the local log. Correct the input or runtime and retry in a fresh directory.",
+    )
+
+
+def blockout(r, exe, out):
+    path = check_file(r["brief"], ".json")
+    before = digest(path)
+    layout = plan(read(path))
+    if layout["errors"]:
+        return result("PLAN_FAILED", layout, "failed", "Fix the plan before launching Blender.")
+    params = ["--brief", path, "--out", out]
+    if r.get("capture"):
+        params += ["--capture", "--width", r.get("width", 1280)]
+    elif "width" in r:
+        raise ValueError("Enable capture to use width")
+    out.mkdir(parents=True)
+    log = out / "blockout.log"
+    code = run_process([*blender(exe), "-P", ROOT / "tools/blockout.py", "--", *params], log)
+    if code or not (out / "layout.json").is_file() or not (out / "Blockout.blend").is_file():
+        return run_error(out, log, code)
+    if digest(path) != before:
+        return result("STALE_EVIDENCE", {"out": str(out)}, "failed", "Rebuild from a stable brief.")
+    return result(
+        "BLOCKOUT_BUILT",
+        {
+            "scene": str(out / "Blockout.blend"),
+            "layout": str(out / "layout.json"),
+            "scope": layout,
+            "out": str(out),
+            "views_captured": r.get("capture", False),
+        },
+        next_step="Inspect lots, reserves, heights and any placed approaches. Build a separate production scene.",
+    )
+
+
+def build(r, exe, out):
+    # run.py owns the build subdirectory. Keep its console diagnostics separate.
+    options = ["--blender", exe, "--out", out / "scene", "--width", r.get("width", 1600)]
+    if r.get("render", False):
+        options.append("--render")
+    if r.get("self_test", True):
+        options.append("--self-test")
+    if not r.get("fbx", True):
+        options.append("--no-fbx")
+    if "settings" in r:
+        path = check_file(r["settings"], ".json")
+        check_settings(read(path))
+        options += ["--settings", path]
+    else:
+        check_settings(read(ROOT / "example/scene.json"))
+    out.mkdir(parents=True)
+    log = out / "build.log"
+    ret = run_process([sys.executable, ROOT / "tools/run.py", *options], log)
+    if ret:
+        return run_error(out, log, ret)
+    clean = out / "scene/clean"
+    report = read(clean / "report.json")
+    data = {
+        "out": str(out),
+        "scene": str(clean / "SunnyQuay.blend"),
+        "counts": report["counts"],
+        "rendered": r.get("render", False),
+        "self_test": r.get("self_test", True),
+        "fbx_checked": r.get("fbx", True),
+    }
+    if data["self_test"]:
+        faults = read(out / "scene/faults/report.json")
+        data["expected_failures"] = sorted(e["code"] for e in faults["errors"])
+    if data["fbx_checked"]:
+        data["fbx_warnings"] = (
+            (out / "scene/fbx.log").read_text("utf-8", errors="replace").count("WARNING:")
+        )
+        data["normal_delta_deg"] = read(clean / "roundtrip.json")["max_normal_degrees"]
+    return result(
+        "DEMO_BUILT", data, next_step="Run audit on the generated clean scene with a block brief."
+    )
+
+
+def survey(r, exe, out):
+    source = Path(r["source"]).resolve()
+    if not source.is_dir():
+        check_file(source, ".blend")
+    if source == out or source in out.parents:
+        raise ValueError("Keep survey output outside the input library")
+    out.mkdir(parents=True)
+    target = out / "survey.json"
+    log = out / "survey.log"
+    code = run_process(
+        [*blender(exe), "-P", ROOT / "tools/survey.py", "--", "--source", source, "--out", target],
+        log,
+    )
+    if code or not target.is_file():
+        return run_error(out, log, code)
+    stats = read(target)
+    return result(
+        "SURVEY_COMPLETE",
+        {"out": str(out), "files": stats["files"], "totals": stats["totals"]},
+        next_step="Inspect representative assets and measure body-relative ratios.",
+    )
+
+
+def preflight(r):
+    checks = check_config(read(check_file(r["checks"], ".json")))
+    if not checks.get("contacts") and not checks.get("tiles"):
+        raise ValueError(
+            "An audit needs a named contact or repeating tile. Use inventory for counts only."
+        )
+    if r.get("capture") and "brief" not in r:
+        raise ValueError("Capture requires a block brief with named cameras")
+    if "width" in r and not r.get("capture"):
+        raise ValueError("Enable capture to use width")
+    if "brief" in r:
+        brief = read(check_file(r["brief"], ".json"))
+        layout = plan(brief)
+        if layout["stage"] == "massing":
+            raise ValueError(
+                "A massing plan cannot certify a block. Provide the full brief and measured anchors."
+            )
+        if layout["errors"]:
+            return result("PLAN_FAILED", layout, "failed", "Fix the plan before launching Blender.")
+        bind_entries(brief, checks)
+        if not all(
+            checks.get(k) is True
+            for k in ("require_english_ids", "require_uv0", "require_custom_normals")
+        ):
+            raise ValueError("Block audits require English IDs, UV0 and custom normal checks")
+    return None
+
+
+def scan(r, exe, out, inventory):
+    model = check_file(r["scene"], ".blend")
+    if not inventory:
+        stop = preflight(r)
+        if stop:
+            return stop
+    sources = inputs(r)
+    target = out / "report.json"
+    log = out / "blender.log"
+    diagnostic = out / "invalid.json"
+    params = ["--report", target, "--index", out / "objects.csv", "--diagnostic", diagnostic]
+    for key in ("checks", "brief"):
+        if key in r:
+            params.extend(["--config" if key == "checks" else "--brief", sources[key]["path"]])
+    if r.get("capture"):
+        params.extend(["--views", out / "views", "--width", r.get("width", 1280)])
+    out.mkdir(parents=True)
+    code = run_process([*blender(exe), model, "-P", ROOT / "tools/review.py", "--", *params], log)
+    if code == 12 and diagnostic.is_file():
+        return result(
+            "INVALID_REQUEST",
+            {"out": str(out), "log": str(log), **read(diagnostic)},
+            "invalid",
+            "Correct the named scope or data in the request. Use a fresh output directory.",
+        )
+    if code not in (0, 12) or not target.is_file() or not (out / "objects.csv").is_file():
+        return run_error(out, log, code)
+    report = read(target)
+    if (code == 0) != report["pass"] or report["pass"] == bool(report["errors"]):
+        return run_error(out, log, code)
+    if sources != inputs(r):
+        return result("STALE_EVIDENCE", {"out": str(out)}, "failed")
+    errors = report["errors"]
+    counts = report["counts"]
+    data = {
+        "out": str(out),
+        "report": str(target),
+        "index": str(out / "objects.csv"),
+        "counts": counts,
+        "error_count": len(errors),
+        "errors": errors[:20],
+    }
+    if "block" in report:
+        data["scope"] = report["block"]["plan"]
+        data["obstacle_objects"] = report["block"]["obstacle_objects"]
+    if errors:
+        data["repairs"] = {e["code"]: FIXES.get(e["code"], e["detail"]) for e in errors[:20]}
+        return result(
+            "AUDIT_FAILED", data, "failed", "Fix the reported scope and rerun in a new directory."
+        )
+    if inventory:
+        return result(
+            "INVENTORY_ONLY",
+            data,
+            next_step="Mark doors, supports and tiles. No contact tests ran.",
+        )
+    if "block" not in report:
+        return result(
+            "TARGETS_CHECKED",
+            data,
+            next_step="Only named targets passed. Add a brief for block checks.",
+        )
+    record(out, sources, report, r.get("capture", False))
+    data["review"] = str(out / "review.json")
+    data["manifest"] = str(out / "manifest.json")
+    data["views_captured"] = r.get("capture", False)
+    return result(
+        "BLOCK_MEASURED",
+        data,
+        next_step=FIXES["REVIEW_PENDING" if r.get("capture") else "VIEWS_REQUIRED"],
+    )
+
+
+def call(tool, request, blender_path=None):
+    if tool == "describe":
+        if request != {}:
+            raise ValueError("describe takes no input")
+        return describe()
+    if tool not in TOOLS:
+        raise ValueError("Unknown tool. Run describe for the catalog.")
+    r = validate(request, TOOLS[tool][1])
+    if tool == "entry":
+        data = entry(r)
+        step = data.pop("next")
+        if data["offset_m"] is None:
+            return result("MEASURE_SECTION", data, "needs_review", step)
+        return result("OFFSET_COMPUTED", data, next_step=step)
+    if tool == "plan":
+        data = plan(r)
+        if data["errors"]:
+            return result(
+                "PLAN_FAILED",
+                data,
+                "failed",
+                "Resolve layout and density conflicts before building.",
+            )
+        if data["stage"] == "massing":
+            return result(
+                "MASSING_CHECKED",
+                data,
+                next_step="Inspect a blockout. Add measured doors and street activity in a full brief before auditing.",
+            )
+        return result(
+            "PLAN_CHECKED",
+            data,
+            next_step="Call blockout to check massing, then build one corner and inspect the saved scene with audit.",
+        )
+    if tool == "verify":
+        code, data = check_run(r["run"])
+        if code == "BLOCK_REVIEWED":
+            return result(
+                code,
+                data,
+                next_step="Carry the measured block forward. Test the export and other districts separately.",
+            )
+        return result(
+            code, data, "needs_review" if code in ("REVIEW_PENDING", "VIEWS_REQUIRED") else "failed"
+        )
+    # Some Windows Python versions leave nonexistent paths relative after resolve().
+    # Our Blender subprocess runs from the repository, not necessarily this directory.
+    out = Path(r["out"]).absolute().resolve()
+    if out.exists():
+        raise ValueError("Output already exists. Choose a new folder.")
+    exe = executable(blender_path or os.environ.get("BLENDER_BIN") or "blender")
+    if tool == "blockout":
+        return blockout(r, exe, out)
+    if tool == "build":
+        return build(r, exe, out)
+    if tool == "survey":
+        return survey(r, exe, out)
+    return scan(r, exe, out, tool == "inventory")
+
+
+def main():
+    tool = None
+    try:
+        parser = RequestParser(add_help=False, allow_abbrev=False)
+        parser.add_argument("tool", nargs="?", default="describe")
+        parser.add_argument("request", nargs="?")
+        parser.add_argument("--blender")
+        args = parser.parse_args(["describe"] if sys.argv[1:] in (["--help"], ["-h"]) else None)
+        tool = args.tool
+        if tool == "describe" and args.request is None:
+            data = {}
+        elif args.request == "-":
+            data = parse(sys.stdin.buffer.read().decode("utf-8-sig"))
+        elif args.request:
+            data = read(args.request)
+        else:
+            raise ValueError("Pass a JSON file or - for stdin.")
+        answer = call(tool, data, args.blender)
+        reply = json.dumps(
+            {"version": PROTOCOL, "tool": tool, **answer}, ensure_ascii=True, allow_nan=False
+        )
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        IndexError,
+        OverflowError,
+        FileNotFoundError,
+        FileExistsError,
+    ) as exc:
+        answer = result(
+            "INVALID_REQUEST",
+            {"message": str(exc)},
+            "invalid",
+            "Check the JSON arguments and file paths against describe.",
+        )
+        reply = json.dumps({"version": PROTOCOL, "tool": tool, **answer})
+    except Exception as exc:
+        answer = result(
+            "RUNTIME_ERROR",
+            {"message": str(exc)},
+            "error",
+            "Inspect the local runtime and retry on a copy.",
+        )
+        reply = json.dumps({"version": PROTOCOL, "tool": tool, **answer})
+    print(reply)
+    return EXIT[answer["status"]]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

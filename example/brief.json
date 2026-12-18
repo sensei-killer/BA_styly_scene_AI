@@ -1,0 +1,147 @@
+{
+  "project": "SunnyQuay",
+  "revision": "Market_B04_v1",
+  "scope": "The four stores on the north sidewalk of Market B04. The pier and road have separate support and tile checks.",
+  "references": {
+    "plan": "Market lot lines and sidewalk in example/district.py",
+    "skyline": "Cam_Street in example/scene.json",
+    "construction": "Original shop prototype and layered frontages in example/district.py",
+    "scale": "0.93 m body guide for this practice block at one meter per unit"
+  },
+  "cameras": {
+    "plan": "Cam_Plan",
+    "overview": "Cam_Street",
+    "street": "Cam_Shop",
+    "low": "Cam_Sill"
+  },
+  "limits": {
+    "body_height_m": 0.93,
+    "door_width_h": [1.3, 1.48],
+    "door_height_h": [1.45, 1.68],
+    "clear_depth_m": 1,
+    "clear_height_h": 1.5,
+    "trim_allowance_m": 0.01,
+    "anchor_tolerance_m": 0.003,
+    "frontage_m": 16,
+    "min_entries_per_10m": 2.25,
+    "min_groups_per_10m": 1.75
+  },
+  "boundary_m": [
+    [-12.25, -1],
+    [4.5, -1],
+    [4.5, 4.1],
+    [-12.25, 4.1]
+  ],
+  "lots": [
+    {
+      "object": "Market_B04_Shop_01",
+      "mesh": "SM_Shop_Soda",
+      "use": "Soda shop",
+      "center_m": [-10, 1.5],
+      "frame": {"origin_m": [-10, 0, 0.12], "scale_m_per_unit": [1, 1, 1]},
+      "size_m": [4, 4.8],
+      "yaw_deg": 0,
+      "height_m": [7.7, 7.9],
+      "entries": [
+        {
+          "id": "Market_B04_Shop_01",
+          "datum": "flush",
+          "basis": "Original door front in the shop prototype opens directly onto the sidewalk.",
+          "left": [0.311, -0.0575, 0],
+          "right": [1.601, -0.0575, 0],
+          "head_z": 1.439
+        }
+      ]
+    },
+    {
+      "object": "Market_B04_Shop_02",
+      "mesh": "SM_Shop_Post",
+      "use": "Post office",
+      "center_m": [-6, 1.5],
+      "frame": {"origin_m": [-6, 0, 0.12], "scale_m_per_unit": [1, 1, 1]},
+      "size_m": [4, 4.8],
+      "yaw_deg": 0,
+      "height_m": [6.2, 6.4],
+      "entries": [
+        {
+          "id": "Market_B04_Shop_02",
+          "datum": "flush",
+          "basis": "Original door front in the shop prototype opens directly onto the sidewalk.",
+          "left": [0.311, -0.0575, 0],
+          "right": [1.601, -0.0575, 0],
+          "head_z": 1.439
+        }
+      ]
+    },
+    {
+      "object": "Market_B04_Shop_03",
+      "mesh": "SM_Shop_Cafe",
+      "use": "Bakery and cafe",
+      "center_m": [-2, 1.5],
+      "frame": {"origin_m": [-2, 0, 0.12], "scale_m_per_unit": [1, 1, 1]},
+      "size_m": [4, 4.8],
+      "yaw_deg": 0,
+      "height_m": [6.2, 6.4],
+      "entries": [
+        {
+          "id": "Market_B04_Shop_03",
+          "datum": "flush",
+          "basis": "Original door front in the shop prototype opens directly onto the sidewalk.",
+          "left": [0.311, -0.0575, 0],
+          "right": [1.601, -0.0575, 0],
+          "head_z": 1.439
+        }
+      ]
+    },
+    {
+      "object": "Market_B04_Shop_04",
+      "mesh": "SM_Shop_Mint",
+      "use": "Corner market",
+      "center_m": [2.125, 1.5],
+      "frame": {"origin_m": [2, 0, 0.12], "scale_m_per_unit": [1, 1, 1]},
+      "size_m": [4.25, 4.8],
+      "yaw_deg": 0,
+      "height_m": [7.7, 7.9],
+      "entries": [
+        {
+          "id": "Market_B04_Shop_04",
+          "datum": "flush",
+          "basis": "Original door front in the shop prototype opens directly onto the sidewalk.",
+          "left": [0.311, -0.0575, 0],
+          "right": [1.601, -0.0575, 0],
+          "head_z": 1.439
+        }
+      ]
+    }
+  ],
+  "obstacle_collections": [
+    "Market_B04_Furniture",
+    "Market_B04_Greenery"
+  ],
+  "activity_groups": [
+    {
+      "id": "MorningStop",
+      "purpose": "Buy a cold drink and wait in the shade.",
+      "objects": [
+        "Market_B04_Soda_01",
+        "Market_B04_Tree_02"
+      ]
+    },
+    {
+      "id": "BakeryWindow",
+      "purpose": "Read the breakfast menu at the window.",
+      "objects": [
+        "Market_B04_Menu_01",
+        "Market_B04_Planter_03"
+      ]
+    },
+    {
+      "id": "MarketCorner",
+      "purpose": "Pick a snack near the market entrance.",
+      "objects": [
+        "Market_B04_Menu_02",
+        "Market_B04_Soda_02"
+      ]
+    }
+  ]
+}

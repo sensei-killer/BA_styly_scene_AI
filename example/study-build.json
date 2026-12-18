@@ -1,0 +1,6 @@
+{
+  "brief": "example/study.json",
+  "out": "build/campus",
+  "capture": true,
+  "width": 1280
+}

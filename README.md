@@ -1,4 +1,46 @@
-# Building a Blue Archive-inspired city in Blender
+# Blue Archive-inspired environments for Blender agents
+
+Give a modeling agent a block brief, measurable building constraints, and a repeatable way to check its own work. The local tools accept JSON, measure real Blender scenes, and keep visual review separate from geometry tests.
+
+**[Agent instructions](AGENTS.md)** / [Tool calls and responses](docs/agent-workflow.md) / [Building rules](docs/building-rules.md) / [Block brief](example/brief.json)
+
+## Start with the agent interface
+
+From the repository root, run these commands with Python 3.9 or newer. The first three work without Blender or third-party packages.
+
+```sh
+python tools/agent.py describe
+python tools/agent.py plan example/brief.json
+python tools/agent.py entry example/entry.json
+```
+
+With Blender 5.3 on your PATH, make a massing study, build the practice block, measure the saved scene, and check the outstanding review. If needed, add `--blender "path/to/blender"` to the commands that launch Blender.
+
+```sh
+python tools/agent.py blockout example/blockout.json
+python tools/agent.py build example/build.json
+python tools/agent.py audit example/audit.json
+python tools/agent.py verify example/verify.json
+```
+
+Expect `BLOCK_MEASURED` from the audit. The first verification returns `REVIEW_PENDING` with exit code 5. Inspect the four images in `build/review/views/` and record your findings in `build/review/review.json`. Verify again. A changed scene or stale image invalidates the review.
+
+**Starting a new design before you have meshes?** Copy [the Harbor Campus study](example/study.json). Set the boundary, building uses, height ranges and space reserved for streets and plazas. These two commands create a numbered site plan and editable massing study without inventing door or prop names.
+
+```sh
+python tools/agent.py plan example/study.json
+python tools/agent.py blockout example/study-build.json
+```
+
+| Harbor Campus lot plan | The same lots in Blender |
+|---|---|
+| ![Ten numbered building envelopes and four public reservations.](docs/images/campus-plan.jpg) | ![Angled bird's-eye view of a tower and surrounding buildings.](docs/images/campus-overview.jpg) |
+
+Open `build/campus/Blockout.blend`. Author one real corner in a separate scene. Use the full [block brief](example/brief.json) once you can measure the doors. The `build` command generates the fixed Sunny Quay exercise.
+
+**For an existing project**, start with `inventory`. Adapt the [example checks](example/checks.json) and brief to the actual objects, cameras and site. Run `audit` with just the checks for a targeted inspection or add a brief for a full block review.
+
+## The practice block
 
 How do you make a city feel big from the air and lived in at eye level? Start with a block small enough to finish. Give it a storefront, a path to the water, and a reason for someone to stop along the way. Then check the scene from the sidewalk before you repeat it across the map.
 
@@ -8,7 +50,7 @@ This unofficial field guide grew out of a single-island city project. **Sunny Qu
 
 [Plan a city](docs/01-layout.md) / [Build the demo](example/README.md) / [Troubleshoot a scene](docs/lessons.md) / [Audit your own files](tools/README.md)
 
-## Try the block
+## Run the standalone Blender demo
 
 From the repo root, run the following command with Python 3.9+ and Blender 5.3. If Blender isn't on your PATH, replace the second `blender` with the quoted path to the executable. Pick a new output folder for each run.
 

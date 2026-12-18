@@ -12,7 +12,12 @@ from check_release import validate
 
 class Publication(unittest.TestCase):
     def check(self, files):
-        tree = {".gitignore": b"", ".gitattributes": b"", "README.md": b"# Sunny Quay\n"}
+        tree = {
+            ".gitignore": b"",
+            ".gitattributes": b"",
+            "README.md": b"# Sunny Quay\n",
+            "AGENTS.md": b"# Instructions\n",
+        }
         with contextlib.redirect_stdout(io.StringIO()):
             validate({**tree, **files})
 

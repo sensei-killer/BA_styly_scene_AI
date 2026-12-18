@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+  width="1160" height="460" viewBox="0 0 1160 460" role="img" aria-labelledby="title desc">
+  <title id="title">A level threshold can still have a blocked approach</title>
+  <desc id="desc">Plan sections through the post office and vending machine. The five sill probes pass both times. Moving the cabinet right by 15.5 centimeters changes a 9.2-centimeter overlap into 6.3 centimeters of clearance.</desc>
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="7" height="7" fill="#ffb7a1"/><path d="M1 0V7" stroke="#a3291b" stroke-width="3"/>
+    </pattern>
+    <g id="plan">
+      <rect width="550" height="425" rx="14" fill="#fff" stroke="#c1d5e4"/>
+      <path d="M25 97H40V115H25ZM298 97H525V115H298Z" fill="#405776"/>
+      <path d="M40 115H298V315H40Z" fill="#e7f4ff"/>
+      <path d="M40 115H298V315H40Z" fill="none" stroke="#1979b3" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <path d="M40 97H298M40 103H298" fill="none" stroke="#4c7293" stroke-width="2"/>
+      <path d="M40 95V113M298 95V113" fill="none" stroke="#28445f" stroke-width="4"/>
+      <g fill="#067259" stroke="#fff" stroke-width="2">
+        <circle cx="49.8" cy="118.1" r="6"/><circle cx="109.3" cy="118.1" r="6"/>
+        <circle cx="168.8" cy="118.1" r="6"/><circle cx="228.3" cy="118.1" r="6"/>
+        <circle cx="287.8" cy="118.1" r="6"/>
+      </g>
+      <g text-anchor="middle" font-size="18">
+        <text x="169" y="83" font-weight="bold">Door opening</text>
+        <text x="169" y="158" fill="#06634c">5 of 5 probes pass</text>
+        <text x="165" y="234" font-weight="bold" fill="#134b7c">Keep clear</text>
+        <text x="165" y="260" fill="#134b7c">1.29 m × 1.00 m</text>
+      </g>
+    </g>
+    <g id="machine">
+      <rect width="168.8" height="106.4" rx="3" fill="#425778"/>
+      <path d="M11 92H158" stroke="#a3bed9" stroke-width="4"/>
+      <g fill="white" font-size="18" text-anchor="middle">
+        <text x="84.4" y="42">Vending</text><text x="84.4" y="66">machine</text>
+      </g>
+    </g>
+  </defs>
+  <rect width="1160" height="460" fill="#eff5fa" rx="16"/>
+  <g font-family="Arial, sans-serif" fill="#142e4c">
+    <g transform="translate(18 17)">
+      <use xlink:href="#plan"/>
+      <text x="25" y="41" font-size="23" font-weight="bold" fill="#a53625">Before / Blocked approach</text>
+      <use xlink:href="#machine" x="279.6" y="152.3"/>
+      <rect x="279.6" y="152.3" width="18.4" height="106.4" fill="url(#hatch)"/>
+      <path d="M288.8 205V286L322 307H330" stroke="#a53625" stroke-width="1.7" fill="none"/>
+      <text x="339" y="313" fill="#a53625" font-size="18" font-weight="bold">9.2 cm overlap</text>
+      <text x="25" y="369" font-size="19">The sidewalk supports the entire sill.</text>
+      <text x="25" y="397" font-size="19">The cabinet still blocks the right side of the door.</text>
+    </g>
+    <g transform="translate(592 17)">
+      <use xlink:href="#plan"/>
+      <text x="25" y="41" font-size="23" font-weight="bold" fill="#06634c">After / Clear approach</text>
+      <use xlink:href="#machine" x="310.6" y="152.3"/>
+      <rect x="299.5" y="152.3" width="10" height="106.4" fill="#a6e6cd"/>
+      <path d="M304.3 205V286L337 307H345" stroke="#06634c" stroke-width="1.7" fill="none"/>
+      <text x="354" y="313" fill="#06634c" font-size="18" font-weight="bold">6.3 cm gap</text>
+      <text x="25" y="369" font-size="19">Move the machine 15.5 cm to the right.</text>
+      <text x="25" y="397" font-size="19">Check the same volume again at the same height.</text>
+    </g>
+  </g>
+</svg>

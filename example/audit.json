@@ -1,0 +1,8 @@
+{
+  "scene": "build/pilot/scene/clean/SunnyQuay.blend",
+  "checks": "example/checks.json",
+  "brief": "example/brief.json",
+  "out": "build/review",
+  "capture": true,
+  "width": 1280
+}

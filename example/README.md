@@ -8,6 +8,8 @@ Four shops, two vending machines, a bus stop, trees, a delivery van, and a light
 
 ## Build the scene
 
+To run this exercise through the JSON interface, use [the agent workflow](../docs/agent-workflow.md). The standalone launcher below uses a different output folder.
+
 Use Blender 5.3 and a separate installation of Python 3.9 or newer. The launcher uses the Python standard library. The scene scripts use Blender's Python and NumPy. The build runs offline without add-ons or a local asset library.
 
 Run one of these commands from the repo root. In PowerShell on Windows, use the first one.
@@ -26,6 +28,7 @@ If Blender isn't on your PATH, replace the value after `--blender` with the path
 
 | Option | Effect |
 |---|---|
+| `--settings` | Supply your own compatible copy of [scene.json](scene.json). Keep four shops and the review cameras |
 | `--out` | Creates a new folder. The default is `build/session-01`. The launcher refuses to overwrite an existing directory |
 | `--self-test` | Builds a second scene with three intentional faults. Checks the error codes, sill height, support fraction, and seam axis. Skips FBX export for this version |
 | `--render` | Saves six EEVEE views of the clean build and three matching views of the faulty build. Omit it to run the checks without rendering |

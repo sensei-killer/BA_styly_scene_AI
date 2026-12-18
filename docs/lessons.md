@@ -2,7 +2,7 @@
 
 [Home](../README.md) / [Case study](case-study.md) / [Reproduce three failures](../example/README.md)
 
-Every time a fix creates another problem, save the view that caught it. Add a test that fails on the old version and passes on the repair. The three rows marked **Demo** have working examples in Sunny Quay. The rest call for a visual review or a project-specific test.
+Every time a fix creates another problem, save the view that caught it. Add a test that fails on the old version and passes on the repair. The three rows marked **Demo** have working examples in Sunny Quay. A separate [smoke test](../tests/blender_smoke.py) reproduces four blocked entrances and four overhanging storefronts. Some of the other problems need visual inspection or a project-specific test.
 
 | What we saw | What we missed | What to do next time |
 |---|---|---|
@@ -10,6 +10,8 @@ Every time a fix creates another problem, save the view that caught it. Add a te
 | The city spread across the water | We treated a bridge and distant background in a generated image as buildable land | Close the shoreline polygon. Name the piers and approaches that can cross it. Test each new footprint against the boundary |
 | Overhead concepts disagreed | A new viewpoint gave the generator another chance to invent streets and hidden geometry | Render each new view from one approved blockout. Use it to guide local changes. Reject images that move the landmarks |
 | **Demo** Store, tower, and apartment doors floated | We aligned the bottom of the mesh and overlooked buried foundations and separate entrances | Record each door's local elevation, width, facing, and support. Sample across the sill and follow the whole path from the first step |
+| Level doors were still obstructed | Sampling the sill missed nearby street furniture | [Reserve a volume](images/approach.svg) in front of the door. Test the triangles of nearby props and walk the full path |
+| The fascia crossed into neighboring lots | A centered wall hid the offset on the trim above | Test all evaluated vertices against the approved lot and review detached attachments |
 | Added steps left black patches or flicker | The new stair assembly occupied the same space as the old wall base and pavement | Isolate base color, AO, and face orientation. Cut away the superseded faces. Rebuild one outer shell in the prototype, fix UVs and normals, then rebake |
 | The Sanctum Tower stairs cut into grass and benches | A centerline check missed the footprint of treads, beds, and seats | Trace the outer stair profile. Set the lawn back and check the seat and all bench legs. Identify the original sloped approach before removing a dark patch |
 | Columns cut through shop windows and signs | Uniform spacing ignored changes in recess depth and sidewalk equipment | Lay out columns along the setback line. Filter pairs by bounds, test triangle intersections, and allow only documented joints |

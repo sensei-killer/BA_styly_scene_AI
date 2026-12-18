@@ -1,0 +1,128 @@
+{
+  "stage": "massing",
+  "project": "HarborCampus",
+  "revision": "Harbor_Site_v1",
+  "scope": "A waterfront school, neighborhood stores and a civic plaza. Reserve the east promenade, cross street and plaza before scheduling doors or props.",
+  "boundary_m": [
+    [-44, -24],
+    [25, -24],
+    [25, -12],
+    [43, -12],
+    [43, 24],
+    [30, 34],
+    [-31, 34],
+    [-44, 22]
+  ],
+  "lots": [
+    {
+      "object": "West_Arcade",
+      "use": "Covered market",
+      "center_m": [-32, -13],
+      "size_m": [16, 13],
+      "yaw_deg": 0,
+      "height_m": [5.8, 6.8]
+    },
+    {
+      "object": "West_Shops",
+      "use": "Low storefronts",
+      "center_m": [-14, -13],
+      "size_m": [15, 13],
+      "yaw_deg": 0,
+      "height_m": [4, 5.2]
+    },
+    {
+      "object": "East_Library",
+      "use": "Reading room",
+      "center_m": [9, -13],
+      "size_m": [17, 13],
+      "yaw_deg": 0,
+      "height_m": [6, 7.8]
+    },
+    {
+      "object": "West_School",
+      "use": "Classroom wing",
+      "center_m": [-26, 11],
+      "size_m": [27, 11],
+      "yaw_deg": 0,
+      "height_m": [9, 11]
+    },
+    {
+      "object": "West_Gym",
+      "use": "Sports hall",
+      "center_m": [-19, 25],
+      "size_m": [20, 10],
+      "yaw_deg": -6,
+      "height_m": [6, 8]
+    },
+    {
+      "object": "Center_Tower",
+      "use": "Civic tower",
+      "center_m": [-3, 19],
+      "size_m": [6, 10],
+      "yaw_deg": 0,
+      "height_m": [21, 24]
+    },
+    {
+      "object": "East_Gallery",
+      "use": "Gallery",
+      "center_m": [21, 11],
+      "size_m": [10, 11],
+      "yaw_deg": 0,
+      "height_m": [5, 6]
+    },
+    {
+      "object": "East_Hall",
+      "use": "Assembly hall",
+      "center_m": [16, 25],
+      "size_m": [20, 10],
+      "yaw_deg": 7,
+      "height_m": [9, 12]
+    },
+    {
+      "object": "East_Cafe",
+      "use": "Waterfront cafe",
+      "center_m": [35, 4],
+      "size_m": [7, 10],
+      "yaw_deg": 0,
+      "height_m": [3.5, 4.5]
+    },
+    {
+      "object": "East_Annex",
+      "use": "Workshop",
+      "center_m": [35, 17],
+      "size_m": [7, 9],
+      "yaw_deg": 0,
+      "height_m": [5.8, 6.8]
+    }
+  ],
+  "reserves": [
+    {
+      "object": "Market_Street",
+      "use": "Public street",
+      "center_m": [-8, -0.75],
+      "size_m": [68, 7.5],
+      "yaw_deg": 0
+    },
+    {
+      "object": "Harbor_Walk",
+      "use": "Promenade",
+      "center_m": [28.7, 5],
+      "size_m": [3, 31],
+      "yaw_deg": 0
+    },
+    {
+      "object": "Tower_Square",
+      "use": "Civic square",
+      "center_m": [3, 8],
+      "size_m": [19, 9],
+      "yaw_deg": 0
+    },
+    {
+      "object": "Garden_Walk",
+      "use": "Pedestrian route",
+      "center_m": [3, 22],
+      "size_m": [3.5, 21],
+      "yaw_deg": 0
+    }
+  ]
+}

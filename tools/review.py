@@ -15,12 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 from scene_metrics import contact, seam_levels
-
-
-def check_keys(mapping, allowed, label):
-    unknown = set(mapping) - set(allowed)
-    if unknown:
-        raise ValueError("%s has unsupported keys %s" % (label, sorted(unknown)))
+from contract import check_config, read
 
 
 def image_rgb(image):
@@ -39,33 +34,24 @@ def image_rgb(image):
     return np.rint(np.clip(rgb, 0, 1) * 255)
 
 
-def audit(config):
-    check_keys(
-        config,
-        [
-            "root",
-            "exclude_collections",
-            "require_english_ids",
-            "require_custom_normals",
-            "require_uv0",
-            "required_cameras",
-            "ao_meshes",
-            "contacts",
-            "tiles",
-        ],
-        "config",
-    )
-    for flag in ["require_english_ids", "require_custom_normals", "require_uv0"]:
-        if type(config.get(flag, False)) is not bool:
-            raise ValueError(flag + " must be a JSON boolean")
+def audit(config, brief=None):
+    check_config(config)
     scene = bpy.context.scene
     root = scene.collection
     children = {c.name: c for c in root.children_recursive}
+    if config and scene.get("planning_guide_only"):
+        raise ValueError(
+            "This file only contains planning guides. Use the authored production scene."
+        )
     if config.get("root"):
+        if config["root"] not in children:
+            raise ValueError("Unknown root collection: " + config["root"])
         root = children[config["root"]]
     scope = {c.name: c for c in root.children_recursive}
     excluded = set()
     for n in config.get("exclude_collections", []):
+        if n not in scope:
+            raise ValueError("Unknown child collection to exclude: " + n)
         excluded.add(scope[n])
         excluded.update(scope[n].children_recursive)
     skipped = {o.name for c in excluded for o in c.all_objects if o.type == "MESH"}
@@ -142,7 +128,9 @@ def audit(config):
                 fail("IMAGE", im.name, "Missing external file")
     tiles = []
     for rule in config.get("tiles", []):
-        check_keys(rule, ["image", "levels", "ratio_limit", "min_excess"], "tile")
+        if rule["image"] not in images:
+            fail("MISSING_TILE", rule["image"], "Use a direct image node in the selected scope.")
+            continue
         image = images[rule["image"]]
         levels = seam_levels(image_rgb(image), **{k: v for k, v in rule.items() if k != "image"})
         tiles.append({"image": image.name, "measurements": levels})
@@ -168,25 +156,18 @@ def audit(config):
 
     checks = []
     for rule in config.get("contacts", []):
-        check_keys(
-            rule,
-            [
-                "kind",
-                "object",
-                "supports",
-                "left",
-                "right",
-                "center",
-                "radius",
-                "samples",
-                "tolerance_m",
-                "range_m",
-            ],
-            "contact",
-        )
+        if rule["object"] not in objects:
+            fail("MISSING_SUBJECT", rule["object"], "The contact object is missing or excluded.")
+            continue
         obj = objects[rule["object"]]
-        if not rule["supports"] or obj.name in rule["supports"]:
-            raise ValueError("Name support objects separately from the subject")
+        missing = [name for name in rule["supports"] if name not in objects]
+        if missing:
+            fail(
+                "MISSING_SUPPORT",
+                rule.get("id", obj.name),
+                "Missing or excluded supports: " + ", ".join(missing),
+            )
+            continue
         surfaces = [support_tree(key) for key in rule["supports"]]
         span = rule.get("range_m", 0.5) / scale
         if not math.isfinite(span) or span <= rule["tolerance_m"] / scale:
@@ -206,10 +187,15 @@ def audit(config):
             return (p.z - max(values)) * scale if values else None
 
         entry = contact(rule, gap)
-        checks.append({**rule, **entry})
+        checks.append({**rule, "requested_samples": rule["samples"], **entry})
         if not entry["pass"]:
             code = "SILL_GAP" if rule["kind"] == "sill" else "PARTIAL_SUPPORT"
-            fail(code, obj.name, "Inspect missing, high or buried samples")
+            fail(code, rule.get("id", obj.name), "Inspect missing, high or buried samples")
+    block = None
+    if brief is not None:
+        from building_checks import measure_block
+
+        block = measure_block(brief, config, objects, root, excluded, deps, scale, fail)
     counts = {
         "objects": len(objects),
         "excluded_mesh_objects": len(skipped),
@@ -233,6 +219,19 @@ def audit(config):
         "errors": errors,
         "pass": not errors,
     }
+    if block is not None:
+        report["block"] = block
+        report["external_files"] = sorted(
+            {
+                str(Path(bpy.path.abspath(im.filepath, library=im.library)).resolve())
+                for im in images.values()
+                if im.source == "FILE" and not im.packed_file
+            }
+            | {
+                str(Path(bpy.path.abspath(lib.filepath, library=lib.parent)).resolve())
+                for lib in bpy.data.libraries
+            }
+        )
     return report, objects
 
 
@@ -270,11 +269,31 @@ def write_index(path, objects):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--config", type=Path)
+    p.add_argument("--diagnostic", type=Path)
+    p.add_argument("--brief", type=Path)
+    p.add_argument("--views", type=Path)
+    p.add_argument("--width", type=int, default=1280)
     p.add_argument("--report", type=Path, required=True)
     p.add_argument("--index", type=Path)
     args = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
-    cfg = json.loads(args.config.read_text("utf-8-sig")) if args.config else {}
-    report, objects = audit(cfg)
+    if args.views and (not args.brief or not 320 <= args.width <= 4096):
+        p.error("Capturing views requires a block brief and width between 320 and 4096")
+    if any(
+        path and path.exists() for path in (args.report, args.index, args.views, args.diagnostic)
+    ):
+        p.error("Use new paths for the report, index and views")
+    cfg = read(args.config) if args.config else {}
+    try:
+        report, objects = audit(cfg, read(args.brief) if args.brief else None)
+    except ValueError as exc:
+        if args.diagnostic:
+            with args.diagnostic.open("x", encoding="utf-8") as f:
+                json.dump({"message": str(exc)}, f)
+        raise
+    if args.views and not any(e["code"] == "CAMERA" for e in report["errors"]):
+        from building_checks import capture
+
+        capture(report["block"]["cameras"], args.views, args.width)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     with args.report.open("x", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2, allow_nan=False)

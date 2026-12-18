@@ -1,7 +1,10 @@
 Check,Scope,Method,Acceptance criteria,Camera,Status,Evidence,Owner,Retest after
 Layout,Coast and landmarks,Orthographic overlay,All landmarks and shoreline exceptions approved,Cam_Plan,NOT_RUN,,,Road network changes
+Reserves,Streets and plazas,Test oriented lot envelopes,No positive lot overlap with protected rectangles,Study_Plan,NOT_RUN,,,Lot or reserve edits
 Framing,Foreground through skyline,Matched blockout,Landmarks and occlusion match the approved panorama,Cam_Overview,NOT_RUN,,,Lens or height changes
 Test block,Continuous sidewalk,Measure clearance and spacing,Scale and rhythm match the brief,Cam_Street,NOT_RUN,,,Street furniture changes
+Building envelopes,Every scheduled lot,Compare evaluated world vertices and height span,Within approved lot and height limits,Cam_Plan,NOT_RUN,,,Prototype or transform changes
+Approaches,Every scheduled entrance,Test obstacle triangles in the clear volume and walk the route,Opening clear and path continuous,Cam_Shop,NOT_RUN,,,Props or door edits
 Threshold,Market_B04_Shop_03,Five points across the door,Sill top within 3 mm of the sidewalk,Cam_Sill,NOT_RUN,,,Door or grade changes
 Support,Port_Beacon_01,Sample the rim and interior,All samples supported within tolerance,Cam_Pier,NOT_RUN,,,Pier or beacon moves
 Stairs,Stair flight and lawn,Review sections and footprints,Top step meets sill and no faces overlap,Ground level and side,NOT_RUN,,,Grade changes
@@ -11,5 +14,6 @@ Glass,Vehicle prototype,"Front, rear, side and three-quarter views",Windshield a
 Seams,BC_Asphalt.png,Both axes at several mip levels,Source and tiled scene both pass,Cam_Seam,NOT_RUN,,,Texture regeneration
 Normals,Original and imported corners,Measure angle and compare renders,Within project tolerance,Raking light,NOT_RUN,,,Welding or export
 Color and AO,Editable and export copies,Isolate base color and AO,No doubled shadows or missing maps,Cam_Shop,NOT_RUN,,,Shader changes
+Review record,Current measured block,Verify inputs and four view decisions,No stale files or pending or rejected views,Four fixed views,NOT_RUN,,,Inputs or images change
 Transfer,FBX and atlases,Reimport into an empty scene,"Instances, slots, UVs and relative paths match",Reimported scene,NOT_RUN,,,Repackaging
 Engine,Target device,Record version and frame times,Meets the project brief,On device,NOT_RUN,,,Import settings change
