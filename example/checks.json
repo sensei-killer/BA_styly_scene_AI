@@ -1,0 +1,118 @@
+{
+  "root": "SunnyQuay",
+  "require_english_ids": true,
+  "require_custom_normals": true,
+  "require_uv0": true,
+  "required_cameras": [
+    "Cam_Street",
+    "Cam_Sill",
+    "Cam_Shop",
+    "Cam_Pier",
+    "Cam_Plan",
+    "Cam_Seam"
+  ],
+  "ao_meshes": [
+    "SM_SodaMachine"
+  ],
+  "contacts": [
+    {
+      "kind": "sill",
+      "object": "Market_B04_Shop_01",
+      "supports": [
+        "Market_Walk_01"
+      ],
+      "left": [
+        0.36,
+        -0.073,
+        0
+      ],
+      "right": [
+        1.55,
+        -0.073,
+        0
+      ],
+      "samples": 5,
+      "tolerance_m": 0.003
+    },
+    {
+      "kind": "sill",
+      "object": "Market_B04_Shop_02",
+      "supports": [
+        "Market_Walk_01"
+      ],
+      "left": [
+        0.36,
+        -0.073,
+        0
+      ],
+      "right": [
+        1.55,
+        -0.073,
+        0
+      ],
+      "samples": 5,
+      "tolerance_m": 0.003
+    },
+    {
+      "kind": "sill",
+      "object": "Market_B04_Shop_03",
+      "supports": [
+        "Market_Walk_01"
+      ],
+      "left": [
+        0.36,
+        -0.073,
+        0
+      ],
+      "right": [
+        1.55,
+        -0.073,
+        0
+      ],
+      "samples": 5,
+      "tolerance_m": 0.003
+    },
+    {
+      "kind": "sill",
+      "object": "Market_B04_Shop_04",
+      "supports": [
+        "Market_Walk_01"
+      ],
+      "left": [
+        0.36,
+        -0.073,
+        0
+      ],
+      "right": [
+        1.55,
+        -0.073,
+        0
+      ],
+      "samples": 5,
+      "tolerance_m": 0.003
+    },
+    {
+      "kind": "disk",
+      "object": "Port_Beacon_01",
+      "supports": [
+        "Port_Pier_01"
+      ],
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radius": 0.82,
+      "samples": 41,
+      "tolerance_m": 0.003
+    }
+  ],
+  "tiles": [
+    {
+      "image": "BC_Asphalt.png",
+      "levels": 5,
+      "ratio_limit": 1.75,
+      "min_excess": 1.0
+    }
+  ]
+}

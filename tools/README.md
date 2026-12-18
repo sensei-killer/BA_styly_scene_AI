@@ -1,0 +1,126 @@
+# Review your own Blender scene
+
+[Home](../README.md) / [Run Sunny Quay first](../example/README.md) / [Review and handoff](../docs/04-review.md)
+
+Use [run.py](run.py) with a regular Python installation to build the demo. Run [survey.py](survey.py) and [review.py](review.py) inside Blender to inspect your own files. The commands below use PowerShell from the repo root. We tested them with Blender 5.3.0.
+
+## 1. Survey your references
+
+Start with local Blender files you trust and have permission to use. The survey counts mesh objects in each file's active scene. It skips meshes without UVs or triangles and, by default, objects whose names contain `Cloud`. The filter is case-sensitive. The JSON contains statistics and file numbers. It omits file paths, object names, geometry, and images. **Inspect Blender's console logs before sharing them. They can include local paths.**
+
+```powershell
+$B = 'blender'
+& $B -b --factory-startup --disable-autoexec --python-exit-code 12 -P tools/survey.py -- --source ./local/references --out ./build/reference-summary.json
+```
+
+Pass a file or directory to `--source`. Try `./build/session-01/clean/SunnyQuay.blend` for a small test. Use a new output filename each time.
+
+- `totals` counts geometry once per object. An instanced mesh can contribute many times. The `distinct_meshes_in_file` total adds each file's unique mesh count.
+- `over_10_degrees` compares each local corner normal with the geometric face normal using a dot product cutoff. Very short vectors may also count, so inspect `near_zero_normals` alongside it.
+- The survey reads the original meshes without applying modifiers. Use the results to choose models for closer inspection. Open a few materials and compare the shading against a render.
+
+## 2. Inventory the city without a config
+
+```powershell
+$B = 'blender'
+& $B -b --factory-startup --disable-autoexec --python-exit-code 12 ./local/MyCity.blend -P tools/review.py -- --report ./build/inventory.json --index ./build/objects.csv
+```
+
+The JSON counts objects, unique meshes, triangles per mesh and per instance, custom normals, materials, and images referenced directly by material nodes. The CSV lists world-space object origins in scene units. Multiply coordinates by `meters_per_unit` in the report to convert them to meters.
+
+The tool needs your annotations to locate a doorway or identify a repeating texture. **If `named_contacts` or `named_tiles` is zero, the corresponding check didn't run.**
+
+## 3. Mark one doorway, one foundation, and a road texture
+
+Copy [checks.json](../example/checks.json) to `local/checks.json`. Remove rules you don't need and substitute the exact names in your project. Names are case-sensitive. The following example assumes a collection named `City` with the listed meshes and supports, and a camera named `Cam_Walk` in the scene.
+
+```json
+{
+  "root": "City",
+  "exclude_collections": ["ReviewGuides"],
+  "require_english_ids": true,
+  "require_uv0": true,
+  "require_custom_normals": true,
+  "ao_meshes": ["SM_Beacon"],
+  "required_cameras": ["Cam_Walk"],
+  "contacts": [
+    {
+      "kind": "sill",
+      "object": "RowA_Cafe_001",
+      "left": [-0.6, -1.02, 0.0],
+      "right": [0.6, -1.02, 0.0],
+      "supports": ["Market_Sidewalk"],
+      "samples": 5,
+      "tolerance_m": 0.003
+    },
+    {
+      "kind": "disk",
+      "object": "Port_Light_001",
+      "center": [0, 0, 0],
+      "radius": 0.82,
+      "supports": ["Port_Pier"],
+      "samples": 41,
+      "range_m": 0.5,
+      "tolerance_m": 0.003
+    }
+  ],
+  "tiles": [
+    {"image": "BC_Road.png", "levels": 5, "ratio_limit": 1.75, "min_excess": 1.0}
+  ]
+}
+```
+
+```powershell
+& $B -b --factory-startup --disable-autoexec --python-exit-code 12 ./local/MyCity.blend -P tools/review.py -- --config ./local/checks.json --report ./build/review-01.json --index ./build/objects-01.csv
+```
+
+### Scope and IDs
+
+- `root` names a collection. Omit it to scan all mesh objects in the active scene. Hidden objects still count.
+- `exclude_collections` lists descendants of the root. Excluding a collection removes all mesh objects in its subtree from the audit, even if they also belong to another collection. Check `excluded_mesh_objects` in the report.
+- The three `require_` flags default to `false`. The ID check covers the scene, collections in scope, mesh objects, mesh data, and materials in mesh slots. Names start with an English letter, optionally preceded by digits and an underscore. Use letters, digits, and underscores, up to 63 characters total. A name can pass the format check and still be hard to understand.
+- `required_cameras` checks for camera objects by name in the scene. Inspect their framing separately.
+- `require_uv0` expects `UVMap` to be the first UV layer and active for rendering. For meshes in `ao_meshes`, the second layer must be named `AO`. The audit checks its coordinate range and flags a whole layer collapsed along either axis. It doesn't test island overlap or trace an entire shading network.
+- `require_custom_normals` checks for custom split normals. Compare the actual directions at important corners after editing or importing the mesh.
+
+### Contact points
+
+Set `left`, `right`, `center`, and `radius` in the subject's **local coordinates**. For a raised sill, sample the bottom of the slab. For a flush entrance, sample the top. Offset the line slightly toward the sidewalk. See the [cross sections](../docs/entry-datum.md) or try the [offline calculator](entry.html). Recheck the anchors after changing a mesh. The tool can't tell if your points still describe the geometry.
+
+List only the mesh objects that can support this entrance or base in `supports`. If the building and ground share one mesh, supply a separate copy of the support surface. The audit casts along world -Z from `range_m` above the sample to the same distance below it. The default is 0.5 m on each side. It takes the first hit per support object, keeps hits whose normal has Z greater than 0.5, and selects the highest remaining surface. Check for reversed normals, overhead obstructions, and overlapping deck levels.
+
+| Report field | Interpretation |
+|---|---|
+| `min_gap_m` and `max_gap_m` | Positive means a gap. Negative means the sample is below the hit surface. No usable hits yield null values |
+| `ray_misses` | Number of probes without a qualifying hit |
+| `samples` | Points along the sill or inside the disk. For a disk, the input sets the grid width and the output counts the points inside the circle |
+| `support_fraction` | Fraction of line or interior samples within tolerance. The rim is measured separately |
+| `perimeter_failures` | Failed probes among `4 * samples` rim points, using the configured grid width |
+| `first_bad_local` | First failing point in the subject's local coordinates |
+
+Both `range_m` and `tolerance_m` use meters. The audit reads `scene.unit_settings.scale_length`. Choose an integer sample count from 2 through 256. Every sample, including the rim, must meet the tolerance. A disk estimate can differ from an exact polygon intersection.
+
+### Repeating textures
+
+Use an 8-bit sRGB or Non-Color image in a direct image texture node on an in-scope material. Refer to the image by its Blender data-block name. Use a whole repeating tile. Atlas cells need a different test.
+
+At each level the tool compares the mean absolute RGB difference across the wrap with the mean between adjacent pixels inside the image. U compares left to right, V compares top to bottom. A level fails only when both tests are true.
+
+```text
+edge / max(inside, 0.001) > ratio_limit
+edge - inside > min_excess
+```
+
+Each additional level averages 2 x 2 pixel blocks. Downsampling stops if either dimension is odd or smaller than 4. For flagged images, [inspect a tiled preview](../docs/03-surfaces.md) and the actual surface in the scene.
+
+### Read the result
+
+The scripts create new reports and indexes and refuse to overwrite existing files. Exit code 0 means the configured checks passed. With `--python-exit-code 12`, an audit failure or a Python exception returns 12. Look for `errors` in the report. A bad configuration or runtime error may stop the script before it writes JSON. Unknown keys, missing objects, and an empty scope need attention.
+
+## 4. Know what the audit missed
+
+The structural scan reads the original meshes. Contact tests use evaluated supports and the subject's evaluated world transform. The local anchors don't follow mesh deformation. The audit covers direct mesh objects. It doesn't expand collection instances, Geometry Nodes instances, or image nodes nested in groups.
+
+Review stair access, occlusion, intersections, normal angles, color shifts, and engine import settings separately. For a false alarm, save a minimal scene, the local points, thresholds, expected values, and a screenshot.
+
+On the island we ran identical checks on two revisions, excluding the height guide each time. Each run covered 20,928 city objects, four lighthouse bases, and one repeating road texture. The earlier build returned four `PARTIAL_SUPPORT` errors and one `TILE_SEAM`. All five targeted checks passed after the fixes. Other buildings still needed their own contact checks. See the [verification notes](../docs/verification.md).

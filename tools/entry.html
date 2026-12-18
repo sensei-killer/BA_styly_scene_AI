@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storefront threshold calculator | Sunny Quay</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #eff5f9; color: #172f4b; font: 16px/1.55 system-ui, sans-serif }
+main { max-width: 1110px; margin: 36px auto; padding: 0 22px }
+small, .hint { font-size: 14px; color: #49647c }
+small { font-weight: 650; letter-spacing: .09em }
+h1 { font-size: clamp(27px, 4.4vw, 40px); line-height: 1.2; margin: 10px 0 }
+h2 { font-size: 19px; margin: 0 0 12px }
+header { margin: 0 0 24px }
+header p { max-width: 780px; margin: 10px 0 }
+.grid { display: grid; grid-template-columns: minmax(350px, 1fr) minmax(0, 1.45fr); gap: 18px }
+section { min-width: 0; background: white; border: 1px solid #d4e3ee; border-radius: 16px; padding: 22px }
+label { display: flex; flex-direction: column; justify-content: space-between; font-size: 14px; font-weight: 600; margin-top: 14px }
+input, select { min-width: 0; margin: 5px 0 0; width: 100%; border: 1px solid #aac3d4; border-radius: 8px; padding: 9px; font: 16px system-ui, sans-serif; color: inherit; background: #f9fcfe }
+input:focus, select:focus, button:focus-visible { outline: 3px solid #3991bd; outline-offset: 1px }
+input:invalid { border-color: #b74637 }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px }
+.tab { display: flex; gap: 6px; background: #eff5fa; padding: 5px; border-radius: 12px }
+button { border: 0; border-radius: 8px; cursor: pointer; flex: 1; background: transparent; color: #375473; font: 600 14px/1.3 system-ui, sans-serif; padding: 12px 4px }
+button:hover { background: #d8eaf4 }
+button[aria-pressed=true] { color: white; background: #145e81 }
+svg { display: block; width: 100%; margin: 10px 0 }
+.result { padding: 10px 16px 14px; background: #ecf8f7; border-radius: 12px; color: #105956; overflow-wrap: anywhere }
+.result strong { font-size: clamp(22px, 4vw, 30px); font-variant-numeric: tabular-nums; display: block }
+.result p { margin: 3px 0 }
+.warn { color: #9c3726; font-weight: 600; font-size: 14px }
+.warn:empty { display: none }
+.hint { margin-bottom: 0; overflow-wrap: anywhere }
+footer { margin: 17px 0; font-size: 14px; color: #456079 }
+a { color: #07658b }
+@media(max-width: 810px) {
+  main { margin: 22px auto; padding: 0 13px }
+  .grid { grid-template-columns: minmax(0, 1fr) }
+  section { padding: 16px }
+}
+@media(max-width: 440px) {
+  .tab { gap: 2px }
+  button { font-size: 13px }
+  .pair { gap: 0 8px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <small>SUNNY QUAY / FIELD NOTES 01</small>
+  <h1>Keep the sill or make the entry flush?</h1>
+  <p>Compare both options against the same sidewalk. Measure the original threshold slab before you include any steps added during repairs.</p>
+</header>
+<noscript>Enable JavaScript to calculate the vertical adjustment. The linked guide also includes the formulas.</noscript>
+<div class="grid">
+<section>
+  <h2>Measure the entrance</h2>
+  <label for="preset">Project example or custom measurements</label>
+  <select id="preset">
+    <option value="shop">Waterfront Store 005</option>
+    <option value="tower">Glass Tower 8, unit 003</option>
+    <option value="home">Apartment 07, unit 034-02</option>
+    <option value="school">Main School Building</option>
+    <option value="manual">Custom measurements</option>
+  </select>
+  <div class="pair">
+    <label>Sidewalk, world Z (m)<input id="ground" type="number" step="any" required></label>
+    <label>Origin, world Z (m)<input id="origin" type="number" step="any" required></label>
+    <label>Slab top, local Z (m)<input id="top" type="number" step="any" required></label>
+    <label>Local thickness (m)<input id="thickness" type="number" min=".000001" step="any" required></label>
+  </div>
+  <label>World scale along Z<input id="factor" type="number" min=".000001" step="any" required></label>
+  <p class="hint">Use 1 meter per scene unit, a level sidewalk, and local Z pointing straight up. Rotation around Z is fine. For tilted or mirrored objects, slopes, or multiple entrances, check each point in world space.</p>
+</section>
+<section>
+  <h2>Compare the elevations</h2>
+  <div class="tab" role="group" aria-label="Threshold placement">
+    <button type="button" data-mode="current" aria-pressed="true">Original</button>
+    <button type="button" data-mode="sill" aria-pressed="false">Keep sill</button>
+    <button type="button" data-mode="flush" aria-pressed="false">Flush entry</button>
+  </div>
+  <svg viewBox="0 0 510 260" role="img" aria-label="Section through the door and sidewalk">
+    <defs>
+      <pattern id="h" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(43)">
+        <path d="M0 0V10" stroke="#b7cfe2" stroke-width="3"/>
+      </pattern>
+    </defs>
+    <rect width="510" height="260" rx="8" fill="#f9fcff"/>
+    <rect id="soil" x="10" width="490" fill="url(#h)"/>
+    <g id="leaf">
+      <path d="M365 -260V0H403V-260" fill="#446887"/>
+      <rect x="372" y="-260" width="14" height="249" fill="#bce7fc"/>
+      <rect x="347" y="-18" width="74" height="18" fill="#284d6b"/>
+      <rect id="board" x="240" width="229" fill="#ffd89c" stroke="#a16522" stroke-width="1.5"/>
+      <path d="M240 0H469" stroke="#c17725" stroke-width="4"/>
+      <text x="246" y="-12" font-size="18" fill="#854919">Slab top</text>
+    </g>
+    <path id="datum" stroke="#198781" stroke-dasharray="7 3" stroke-width="3"/>
+    <text id="datumLabel" x="20" fill="#10655f" font-size="18">Sidewalk</text>
+    <path id="gap" fill="none" stroke-width="3"/>
+    <text id="gapLabel" x="208" font-size="18" text-anchor="end"></text>
+  </svg>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <strong id="delta"></strong>
+    <p id="summary"></p>
+    <p class="warn" id="warning"></p>
+  </div>
+  <p class="hint" id="formula"></p>
+</section>
+</div>
+<footer>
+  <p>All calculations run locally. This tool leaves your Blender files untouched. Check other entrances, pipes, and pavement before deciding whether to move the whole building or just the entrance.</p>
+  <a href="../docs/entry-datum.md">See the math and cross sections</a> &middot; <a href="../README.md">Back to the guide</a>
+</footer>
+</main>
+<script>
+"use strict";
+const fields = ["ground", "origin", "top", "thickness", "factor"];
+const presets = {
+  shop: [.067, .082, .105, .071, 1.10168],
+  tower: [.067, .082, .161, .071, .86292],
+  home: [.067, .067, .094, .071, .934794],
+  school: [.081, .07, .109, .071, 1.309]
+};
+const id = name => document.getElementById(name);
+const set = (key, attrs) => {
+  for (const [k, v] of Object.entries(attrs)) id(key).setAttribute(k, String(v));
+};
+const cm = value => (Math.abs(value) * 100).toFixed(2) + " cm";
+const nearZero = value => Math.abs(value) < .00005;
+let mode = "current";
+
+function solve([ground, origin, top, thickness, factor], mode) {
+  const t = origin + top * factor - ground;
+  const h = thickness * factor;
+  const b = t - h;
+  const shift = mode === "flush" ? -t : mode === "sill" ? -b : 0;
+  return {shift, t: t + shift, b: b + shift, h, limit: Math.max(.05, Math.abs(t), Math.abs(b), h)};
+}
+
+function draw() {
+  const data = fields.map(key => id(key).valueAsNumber);
+  const {shift, t, b, h, limit} = solve(data, mode);
+  const valid = data.every(Number.isFinite) && data[3] >= .000001 && data[4] >= .000001
+    && [shift, t, b, h, limit].every(x => Number.isFinite(x * 100));
+  document.querySelector("svg").style.visibility = valid ? "visible" : "hidden";
+  id("warning").textContent = "";
+  if (!valid) {
+    id("delta").textContent = "Check your measurements";
+    id("summary").textContent = "Enter all five values. Thickness and scale must be at least 0.000001.";
+    id("formula").textContent = "";
+    return;
+  }
+
+  const k = 100 / limit, ground = 143, bottom = ground - k * b;
+  const gap = !nearZero(b) && b > 0;
+  const gapColor = gap ? "#a63b29" : "#10655f";
+  set("soil", {y: ground, height: 260 - ground});
+  set("datum", {d: "M10 " + ground + " H500"});
+  set("datumLabel", {y: ground + (gap ? 25 : -13)});
+  set("leaf", {transform: "translate(0 " + (ground - k * t) + ")"});
+  set("board", {height: k * h});
+  set("gap", {stroke: gapColor, d: "M215 " + ground + "h18 m-9 0 V" + bottom + "m-9 0h18"});
+  set("gapLabel", {y: (bottom + ground) / 2 + (gap ? -9 : 24), fill: gapColor});
+  id("gapLabel").textContent = nearZero(b) ? "Base at grade" : cm(b) + (gap ? " gap" : " below grade");
+  id("delta").textContent = mode === "current" ? "Original elevation" :
+    nearZero(shift) ? "No adjustment needed" : (shift < 0 ? "Lower by " : "Raise by ") + cm(shift);
+  id("summary").textContent = nearZero(t) ? "The top of the sill is flush with the sidewalk." :
+    "The top of the sill is " + cm(t) + (t > 0 ? " above" : " below") + " the sidewalk.";
+  if (mode === "current" && gap) {
+    id("warning").textContent = "Check for a landing or another support under the slab.";
+  } else if (mode === "flush") {
+    id("warning").textContent = "Refit the door frame and trim any overlapping pavement.";
+  }
+  id("formula").textContent = "Scaled thickness " + cm(h) + " / Slab top at world Z = " +
+    (data[0] + t).toFixed(5) + " m";
+}
+
+function selectPreset() {
+  const row = presets[id("preset").value];
+  if (row) fields.forEach((key, i) => id(key).value = row[i]);
+  draw();
+}
+id("preset").addEventListener("change", selectPreset);
+fields.forEach(key => id(key).addEventListener("input", () => {
+  id("preset").value = "manual";
+  draw();
+}));
+const buttons = document.querySelectorAll("button[data-mode]");
+buttons.forEach(button => button.addEventListener("click", () => {
+  mode = button.dataset.mode;
+  buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  draw();
+}));
+selectPreset();
+</script>
+</body>
+</html>

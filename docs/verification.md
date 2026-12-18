@@ -1,0 +1,58 @@
+# Verification notes
+
+[Home](../README.md) / [Sunny Quay](../example/README.md) / [Tool coverage](../tools/README.md)
+
+## Reproduce the demo
+
+We tested on Windows with Blender 5.3.0, Python 3.9.13 for the launcher, and the default seed of 1207. Building, auditing, and exporting run in separate background processes with factory settings and automatic script execution disabled. Use a fresh output directory each time.
+
+```sh
+python tools/run.py --blender blender --out build/repro-01 --self-test --render
+```
+
+| Check | Result |
+|---|---|
+| Clean scene | 72 mesh objects, 26 unique meshes, 18,184 triangles counted once per mesh, 36,674 across instances, and 3 materials |
+| Doors | Five samples per shop across four shops. All pass in the clean scene. Only shop 03 moves up 0.110 m in the faulty scene |
+| Lighthouse | 1,313 samples inside the disk and 164 around the rim. All pass in the clean scene. About 51.56% of the interior samples pass in the faulty scene |
+| Asphalt | Both axes at five resolutions from 512 x 512 down to 32 x 32. All pass in the clean scene. Only U fails in the faulty scene |
+| UV1 | Two vending machines share one mesh. The second UV layer is named `AO`. A separate 512 x 512 RGB image stores the same grayscale value in each channel |
+| FBX | 72 mesh objects and 26 unique meshes after reimport. Maximum differences in local position and UVs were both zero. Largest corner normal difference was about 0.0148 degrees |
+
+Blender's FBX exporter issued 46 material index warnings for the shared meshes. We kept the log and compared slot names on every instance, mesh sharing, and base color references after import. They matched in this static, single-slot demo. If you change the prototypes, update the prototype sheet, views, and expected results, then rerun the checks. Rendered pixels can vary by machine.
+
+### Quick checks outside Blender
+
+```sh
+python -m unittest discover -s tests -v
+node tests/entry_test.cjs
+```
+
+Four geometry tests and three publication checks run in a regular Python installation. NumPy enables three more image tests. The Node.js test uses built-in modules to exercise all four calculator presets, three placement modes, custom heights, invalid inputs, and recovery. Building and auditing the Blender scene requires no Node.js installation.
+
+## Separate checks on the private project
+
+You can repeat the same types of checks on your own references. We ran [survey.py](../tools/survey.py) across 52 local files and counted 16,527 eligible mesh objects, including 16,488 with custom normals. Both figures matched the original project records.
+
+We ran [review.py](../tools/review.py) on two city revisions with the same scope. We excluded the nine mesh objects in the height guide collection. Each pass covered 20,928 city instances, 628 unique meshes, four marked lighthouse bases, and one repeating asphalt texture.
+
+| Test | Earlier revision | After repairs |
+|---|---:|---:|
+| Lighthouse bases with incomplete support | 4 of 4 | 0 of 4 |
+| Repeating textures flagged | 1 of 1 | 0 of 1 |
+| Mean absolute difference across the left and right edges, 8-bit values | 9.51 | 3.71 |
+| Mean absolute difference between interior columns | 3.94 | 3.94 |
+
+The [postmortem](lessons.md) reports exact intersections between the projected foundations and the union of the intended deck polygons at the correct height. The general audit samples a bounding disk with downward rays. A bollard or a higher crossing deck can register as an intrusion. Both methods caught the unsupported towers. Their percentages measure different things.
+
+## Limits
+
+- The checks don't score visual similarity to the game or another project. They don't measure frame rate on target hardware.
+- We haven't tested other major Blender versions, desktop operating systems, or the Unity Editor. Verify units, materials, alpha cutoffs, lighting, and performance in your own engine.
+- The audit relies on named objects and local anchors. It leaves the geometry untouched. It can't automatically find every door or rule out every collision in a city.
+
+## Before publishing
+
+Stage the intended files with `git add` and run `python tools/check_release.py`. It reads the Git index, checks the allowed file types, flags local paths and unexpected text, follows relative links, checks CSV row widths, parses JSON and SVG, and compiles Python sources. It also rejects JPEG comments and common metadata blocks such as EXIF.
+
+Blender can write a project path into image metadata even with no visible watermark. The demo turns off render stamps. Review the images, asset sources, filenames, and commit history yourself before publishing. The script only sees the staged snapshot.

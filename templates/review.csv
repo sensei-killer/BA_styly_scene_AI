@@ -1,0 +1,15 @@
+Check,Scope,Method,Acceptance criteria,Camera,Status,Evidence,Owner,Retest after
+Layout,Coast and landmarks,Orthographic overlay,All landmarks and shoreline exceptions approved,Cam_Plan,NOT_RUN,,,Road network changes
+Framing,Foreground through skyline,Matched blockout,Landmarks and occlusion match the approved panorama,Cam_Overview,NOT_RUN,,,Lens or height changes
+Test block,Continuous sidewalk,Measure clearance and spacing,Scale and rhythm match the brief,Cam_Street,NOT_RUN,,,Street furniture changes
+Threshold,Market_B04_Shop_03,Five points across the door,Sill top within 3 mm of the sidewalk,Cam_Sill,NOT_RUN,,,Door or grade changes
+Support,Port_Beacon_01,Sample the rim and interior,All samples supported within tolerance,Cam_Pier,NOT_RUN,,,Pier or beacon moves
+Stairs,Stair flight and lawn,Review sections and footprints,Top step meets sill and no faces overlap,Ground level and side,NOT_RUN,,,Grade changes
+Columns,Market columns and storefronts,Test intersecting pairs,Only documented joints intersect,Along the storefronts,NOT_RUN,,,Column or sign moves
+Trees,Roots and crowns,Sample root perimeter and look up,Roots contact slope and sky shows between branches,Under the canopy,NOT_RUN,,,Terrain changes
+Glass,Vehicle prototype,"Front, rear, side and three-quarter views",Windshield and side windows read clearly,Head-on,NOT_RUN,,,Atlas changes
+Seams,BC_Asphalt.png,Both axes at several mip levels,Source and tiled scene both pass,Cam_Seam,NOT_RUN,,,Texture regeneration
+Normals,Original and imported corners,Measure angle and compare renders,Within project tolerance,Raking light,NOT_RUN,,,Welding or export
+Color and AO,Editable and export copies,Isolate base color and AO,No doubled shadows or missing maps,Cam_Shop,NOT_RUN,,,Shader changes
+Transfer,FBX and atlases,Reimport into an empty scene,"Instances, slots, UVs and relative paths match",Reimported scene,NOT_RUN,,,Repackaging
+Engine,Target device,Record version and frame times,Meets the project brief,On device,NOT_RUN,,,Import settings change

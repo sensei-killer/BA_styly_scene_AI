@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1140" height="390" viewBox="0 0 1140 390" role="img" aria-labelledby="title desc">
+  <title id="title">Three sections through the same storefront</title>
+  <desc id="desc">The original threshold floats 5.25 cm above the sidewalk. Lowering it by 5.25 cm supports the slab. Lowering it by 13.07 cm puts the top of the slab at sidewalk level.</desc>
+  <defs>
+    <pattern id="fill" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="9" height="9" fill="#e5edf5"/><path d="M0 0V9" stroke="#b5c6d9" stroke-width="2"/>
+    </pattern>
+    <g id="frame">
+      <rect width="352" height="354" rx="14" fill="#fff" stroke="#c8deee"/>
+      <path d="M22 235H330V275H22Z" fill="url(#fill)"/>
+      <path d="M22 235H330" stroke="#263e62" stroke-width="3"/>
+      <path d="M23 235H142" stroke="#1da3a4" stroke-width="4"/>
+      <text x="24" y="223" font-size="15" fill="#146e77">Sidewalk (G)</text>
+    </g>
+    <g id="door">
+      <rect x="242" width="36" height="100" fill="#527295"/>
+      <rect x="248" width="15" height="93" fill="#a2e0fa"/>
+      <rect x="230" y="80" width="59" height="20" fill="#34577a"/>
+      <rect x="173" y="100" width="138" height="47" fill="#fecb85" stroke="#a86426" stroke-width="2"/>
+      <path d="M173 100H311" stroke="#cd5722" stroke-width="4"/>
+      <text x="242" y="129" text-anchor="middle" font-size="16" fill="#713e13">Threshold</text>
+    </g>
+  </defs>
+  <rect width="1140" height="390" fill="#eef7fe"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#223d60">
+    <g transform="translate(18,18)">
+      <use xlink:href="#frame"/>
+      <text x="22" y="37" font-size="21" font-weight="700">01  Original placement</text>
+      <use xlink:href="#door" y="56"/>
+      <path d="M128 156H171M128 203H171" stroke="#7f5333" stroke-dasharray="3 3"/>
+      <path d="M173 206H311V232H173Z" fill="#fee6e1"/>
+      <path d="M161 203V235M154 203H168M154 235H168" stroke="#d14232" stroke-width="2"/>
+      <text x="242" y="224" text-anchor="middle" font-size="15" fill="#a4372d" font-weight="700">5.25 cm gap</text>
+      <text x="24" y="161" font-size="15" fill="#8a4e1e">Top (T)</text>
+      <text x="24" y="199" font-size="15" fill="#8a4e1e">Bottom (B)</text>
+      <text x="22" y="304" font-size="17" font-weight="700">Check under the slab</text>
+      <text x="22" y="329" font-size="15" fill="#496989">The building's lowest point can mislead.</text>
+    </g>
+    <g transform="translate(394,18)">
+      <use xlink:href="#frame"/>
+      <text x="22" y="37" font-size="21" font-weight="700">02  Raised sill</text>
+      <use xlink:href="#door" y="88"/>
+      <path d="M172 235H312" stroke="#1da3a4" stroke-width="4"/>
+      <path d="M161 188V235M154 188H168M154 235H168" stroke="#a86426" stroke-width="2"/>
+      <text x="24" y="176" font-size="15" fill="#8a4e1e">7.82 cm rise</text>
+      <text x="22" y="304" font-size="17" font-weight="700">Lower the slab by 5.25 cm</text>
+      <text x="22" y="329" font-size="15" fill="#496989">The bottom rests on the sidewalk.</text>
+    </g>
+    <g transform="translate(770,18)">
+      <use xlink:href="#frame"/>
+      <text x="22" y="37" font-size="21" font-weight="700">03  Flush entry</text>
+      <rect x="242" y="88" width="36" height="147" fill="#527295"/>
+      <rect x="248" y="88" width="15" height="141" fill="#a2e0fa"/>
+      <rect x="230" y="215" width="59" height="20" fill="#34577a"/>
+      <rect x="173" y="237" width="138" height="38" fill="#fecb85"/>
+      <path d="M137 235H311" stroke="#1da3a4" stroke-width="4"/>
+      <text x="174" y="209" font-size="16" fill="#146e77">T = G</text>
+      <text x="22" y="304" font-size="17" font-weight="700">Lower the slab by 13.07 cm</text>
+      <text x="22" y="329" font-size="15" fill="#496989">Trim the pavement where it meets the sill.</text>
+    </g>
+  </g>
+</svg>

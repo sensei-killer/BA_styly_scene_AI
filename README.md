@@ -1,0 +1,50 @@
+# Building a Blue Archive-inspired city in Blender
+
+How do you make a city feel big from the air and lived in at eye level? Start with a block small enough to finish. Give it a storefront, a path to the water, and a reason for someone to stop along the way. Then check the scene from the sidewalk before you repeat it across the map.
+
+This unofficial field guide grew out of a single-island city project. **Sunny Quay**, the original practice scene below, builds from scratch in Blender. All of its geometry, signs, textures, and camera views come from the code in this repo. You don't need game files, an image generator, an API key, or a particular AI assistant.
+
+![Sunny Quay in Blender. A yellow delivery van outside Salt Cafe and Mint Market, with a lighthouse on the pier.](docs/images/street.jpg)
+
+[Plan a city](docs/01-layout.md) / [Build the demo](example/README.md) / [Troubleshoot a scene](docs/lessons.md) / [Audit your own files](tools/README.md)
+
+## Try the block
+
+From the repo root, run the following command with Python 3.9+ and Blender 5.3. If Blender isn't on your PATH, replace the second `blender` with the quoted path to the executable. Pick a new output folder for each run.
+
+```sh
+python tools/run.py --blender blender --out build/session-01 --self-test --render
+```
+
+Open `build/session-01/clean/SunnyQuay.blend` and compare it with `build/session-01/faults/SunnyQuay.blend`. Each folder contains an object index and a JSON audit. The clean build also exports an FBX, imports it into an empty scene, and writes `roundtrip.json`. Leave off `--render` to skip the EEVEE stills on a machine without a display.
+
+| The center clears the edge | The full base is supported |
+|---|---|
+| ![The lighthouse hangs over the end of the pier.](docs/images/pier-fault.jpg) | ![The pier extends past the base of the lighthouse.](docs/images/pier.jpg) |
+
+The lighthouse on the left would pass a center-point test. Only **51.56%** of the samples inside its footprint have support at the right height. The [other two comparisons](example/README.md) show a floating storefront and a seam in the asphalt. The self-test expects all three errors in the faulty build and prints `DONE` when the results match.
+
+## Take a scene from reference to handoff
+
+| Stage | Key decision | What to keep |
+|---|---|---|
+| [1. Layout](docs/01-layout.md) | Which reference sets the coastline, street grid, and skyline? | [Project brief](templates/brief.md), approved plan, fixed cameras |
+| [2. A block at eye level](docs/02-street.md) | Which details need depth, and which can you paint? | [Prototype sheet](templates/prototypes.csv), entry points, street furniture and tree variations |
+| [3. Surfaces and shading](docs/03-surfaces.md) | How do you keep walls flat, tree canopies soft, and sunlight adjustable? | Base color on UV0, separate ambient occlusion on UV1, corner normals |
+| [4. Review and delivery](docs/04-review.md) | How do you catch gaps, intersections, and export changes? | [Review checklist](templates/review.csv), object index, before-and-after views, import results |
+
+**Working with AI?** The [task briefs](docs/ai-briefs.md) split the job into reference analysis, blockout, street dressing, and review. Lock the 3D layout and cameras before asking for variations on a storefront or roof.
+
+**Already have a scene?** [Survey your references](tools/survey.py) for aggregate mesh and shading statistics. Use the [read-only scene audit](tools/review.py) to check naming, shared meshes, UVs, normals, marked contact points, and repeating textures. The [tool guide](tools/README.md) explains what each check covers.
+
+## What went wrong on the island
+
+- [Should the building sit lower, or does it need steps?](docs/entry-datum.md) Four ordinary entrances picked up extra steps during repairs. Learn how to spot a misplaced doorway and when to keep a staircase. Download the repo and open the [entry calculator](tools/entry.html) to compare four measured cases.
+- [How did four floating lighthouses survive a door inspection?](docs/lessons.md) The postmortem also covers storefront columns, overlapping stairs, hillside trees, windshields, texture seams, and names that lost their meaning.
+- [How large was the original project?](docs/case-study.md) We reviewed 52 reference scenes and built 15 districts with 20,928 city objects. The teaching block uses 72 mesh objects so you can follow one change all the way through export.
+
+## Scope
+
+This is an independent project with no official affiliation. The repository includes the guide, scripts, templates, and renders from the original demo. The game models, characters, third-party concept art, private reference files, and full city project stay outside the repo. Use references and assets you have permission to use.
+
+See the [verification notes](docs/verification.md) for test results and limits. The example stops at Blender's FBX round trip. It includes no Unity materials or bindings and hasn't been tested in the Unity Editor. No license has been added.
