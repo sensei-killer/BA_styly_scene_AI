@@ -1,0 +1,59 @@
+{
+  "kind": "wall",
+  "name": "Quay_Arcade",
+  "out": "build/shop-wall",
+  "finishes": [
+    {
+      "id": "Plaster",
+      "role": "CoolPanel",
+      "style": "stone"
+    },
+    {
+      "id": "Trim",
+      "role": "WindowFrame",
+      "style": "enamel"
+    },
+    {
+      "id": "Inside",
+      "role": "SunWall",
+      "style": "stone"
+    },
+    {
+      "id": "Window",
+      "role": "GlassBlue",
+      "style": "glass",
+      "ink": "DoorBlue",
+      "edge": "GlassHaze"
+    }
+  ],
+  "width_m": 3.18,
+  "depth_m": 0.24,
+  "height_m": 2.2,
+  "front": "Plaster",
+  "back": "Inside",
+  "return": "Trim",
+  "openings": [
+    {
+      "x_m": 0,
+      "bottom_m": 0,
+      "width_m": 1.16,
+      "height_m": 1.72
+    },
+    {
+      "x_m": -1.08,
+      "bottom_m": 0.68,
+      "width_m": 0.7,
+      "height_m": 0.96,
+      "recess_m": 0.095,
+      "infill": "Window"
+    },
+    {
+      "x_m": 1.08,
+      "bottom_m": 0.68,
+      "width_m": 0.7,
+      "height_m": 0.96,
+      "recess_m": 0.095,
+      "infill": "Window"
+    }
+  ]
+}

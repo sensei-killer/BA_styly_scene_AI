@@ -314,12 +314,13 @@ def validate(value, schema, path="$"):
             value, STUDY if isinstance(value, dict) and "stage" in value else BRIEF, path
         )
     if "oneOf" in schema:
-        # Contact alternatives have disjoint kind tags.
+        # Command variants have disjoint kind tags. A study uses stage instead.
         tag = value.get("kind") if isinstance(value, dict) else None
         for variant in schema["oneOf"]:
             if tag in variant["properties"]["kind"]["enum"]:
                 return validate(value, variant, path)
-        raise ValueError(f"{path}.kind must be sill or disk")
+        kinds = [v for s in schema["oneOf"] for v in s["properties"]["kind"]["enum"]]
+        raise ValueError(f"{path}.kind must be one of {kinds}")
     kind = schema["type"]
     expected = {
         "object": (dict,),
@@ -433,3 +434,21 @@ def parse(text):
 
 def read(path):
     return parse(Path(path).read_text("utf-8-sig"))
+
+
+# Only standard library modules are needed to enumerate or validate commands.
+from palette_schema import schema as palette_schema
+from studio_schema import schemas as studio_schemas
+
+STUDIO = studio_schemas()
+TOOLS.update(STUDIO)
+TOOLS.update(
+    {
+        "start": ("Choose a task and a first command. No files are modified.", obj({})),
+        "doctor": ("Report installed runtimes and usable routes without opening a scene.", obj({})),
+        "palette": (
+            "Read role swatches, sample local albedo, verify or remap a separate PNG.",
+            palette_schema(),
+        ),
+    }
+)

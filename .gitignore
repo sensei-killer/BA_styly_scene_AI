@@ -44,3 +44,15 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Optional local C++ builds and derived scene caches
+*.dll
+*.dylib
+*.so
+*.o
+*.a
+*.lib
+*.exe
+*.bin
+*.pdb
+*.blend@

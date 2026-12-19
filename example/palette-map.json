@@ -1,0 +1,10 @@
+{
+  "kind": "map",
+  "image": "build/palette-demo/tiles.png",
+  "profile": "build/palette-demo/samples/profile.json",
+  "roles": ["MarketTeal", "SunWall"],
+  "alpha": "cutout",
+  "cutoff": 128,
+  "max_distance": 1,
+  "out": "build/palette-demo/repaint"
+}

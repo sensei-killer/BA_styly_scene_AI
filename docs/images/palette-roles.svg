@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1032 692" role="img" aria-labelledby="title desc">
+  <title id="title">Sunny Quay street colors</title>
+  <desc id="desc">An original set of twenty-four named sRGB swatches, grouped by material and use. The JSON profile contains the same roles.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #243349 }
+    .title { font-weight: 700; font-size: 29px }
+    .group { font-size: 19px; font-weight: 600 }
+    .role { font-size: 17px; font-weight: 600 }
+    .hex { font-family: "Courier New", monospace; font-size: 16px; fill: #475A75 }
+    .caption { font-size: 16px; fill: #526680 }
+  </style>
+  <rect width="1032" height="692" rx="20" fill="#F5F8FC"/>
+  <text class="title" x="24" y="44">Sunny Quay</text>
+  <text class="caption" x="1007" y="42" text-anchor="end">Illustrative street palette  /  sRGB</text>
+  <g transform="translate(0 65)">
+    <path d="M24 0H1008" fill="none" stroke="#D6E0ED"/>
+    <text class="group" x="24" y="56">Facade</text>
+    <g id="SunWall" transform="translate(176 14)">
+      <rect width="202" height="44" rx="6" fill="#FFFDF5" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">SunWall</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#FFFDF5</text>
+    </g>
+    <g id="CoolPanel" transform="translate(386 14)">
+      <rect width="202" height="44" rx="6" fill="#E0E9F6" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">CoolPanel</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#E0E9F6</text>
+    </g>
+    <g id="Concrete" transform="translate(596 14)">
+      <rect width="202" height="44" rx="6" fill="#C0CFE0" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Concrete</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#C0CFE0</text>
+    </g>
+    <g id="Plinth" transform="translate(806 14)">
+      <rect width="202" height="44" rx="6" fill="#94A7BF" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Plinth</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#94A7BF</text>
+    </g>
+  </g>
+  <g transform="translate(0 167)">
+    <path d="M24 0H1008" fill="none" stroke="#D6E0ED"/>
+    <text class="group" x="24" y="56">Hardware</text>
+    <g id="StreetSteel" transform="translate(176 14)">
+      <rect width="202" height="44" rx="6" fill="#596D90" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">StreetSteel</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#596D90</text>
+    </g>
+    <g id="WindowFrame" transform="translate(386 14)">
+      <rect width="202" height="44" rx="6" fill="#33496A" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">WindowFrame</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#33496A</text>
+    </g>
+    <g id="DoorSeal" transform="translate(596 14)">
+      <rect width="202" height="44" rx="6" fill="#243349" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">DoorSeal</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#243349</text>
+    </g>
+    <g id="Tire" transform="translate(806 14)">
+      <rect width="202" height="44" rx="6" fill="#19253B" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Tire</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#19253B</text>
+    </g>
+  </g>
+  <g transform="translate(0 269)">
+    <path d="M24 0H1008" fill="none" stroke="#D6E0ED"/>
+    <text class="group" x="24" y="56">Glazing</text>
+    <g id="GlassHaze" transform="translate(176 14)">
+      <rect width="202" height="44" rx="6" fill="#BCDFF2" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">GlassHaze</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#BCDFF2</text>
+    </g>
+    <g id="GlassBlue" transform="translate(386 14)">
+      <rect width="202" height="44" rx="6" fill="#86B5CE" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">GlassBlue</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#86B5CE</text>
+    </g>
+    <g id="GlassDeep" transform="translate(596 14)">
+      <rect width="202" height="44" rx="6" fill="#6484A9" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">GlassDeep</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#6484A9</text>
+    </g>
+    <g id="DoorBlue" transform="translate(806 14)">
+      <rect width="202" height="44" rx="6" fill="#15548A" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">DoorBlue</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#15548A</text>
+    </g>
+  </g>
+  <g transform="translate(0 371)">
+    <path d="M24 0H1008" fill="none" stroke="#D6E0ED"/>
+    <text class="group" x="24" y="56">Signs</text>
+    <g id="Wayfinding" transform="translate(176 14)">
+      <rect width="202" height="44" rx="6" fill="#398BD6" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Wayfinding</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#398BD6</text>
+    </g>
+    <g id="MarketTeal" transform="translate(386 14)">
+      <rect width="202" height="44" rx="6" fill="#209A9A" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">MarketTeal</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#209A9A</text>
+    </g>
+    <g id="SodaRed" transform="translate(596 14)">
+      <rect width="202" height="44" rx="6" fill="#E45E50" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">SodaRed</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#E45E50</text>
+    </g>
+    <g id="CafeOrange" transform="translate(806 14)">
+      <rect width="202" height="44" rx="6" fill="#F18A48" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">CafeOrange</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#F18A48</text>
+    </g>
+  </g>
+  <g transform="translate(0 473)">
+    <path d="M24 0H1008" fill="none" stroke="#D6E0ED"/>
+    <text class="group" x="24" y="56">Shop fittings</text>
+    <g id="Canvas" transform="translate(176 14)">
+      <rect width="202" height="44" rx="6" fill="#F9E7C9" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Canvas</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#F9E7C9</text>
+    </g>
+    <g id="Ochre" transform="translate(386 14)">
+      <rect width="202" height="44" rx="6" fill="#F5B55C" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Ochre</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#F5B55C</text>
+    </g>
+    <g id="Cedar" transform="translate(596 14)">
+      <rect width="202" height="44" rx="6" fill="#CD8B65" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Cedar</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#CD8B65</text>
+    </g>
+    <g id="TimberEnd" transform="translate(806 14)">
+      <rect width="202" height="44" rx="6" fill="#82565B" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">TimberEnd</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#82565B</text>
+    </g>
+  </g>
+  <g transform="translate(0 575)">
+    <path d="M24 0H1008" fill="none" stroke="#D6E0ED"/>
+    <text class="group" x="24" y="56">Planting</text>
+    <g id="LeafTip" transform="translate(176 14)">
+      <rect width="202" height="44" rx="6" fill="#B4E294" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">LeafTip</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#B4E294</text>
+    </g>
+    <g id="Leaf" transform="translate(386 14)">
+      <rect width="202" height="44" rx="6" fill="#73C65A" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Leaf</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#73C65A</text>
+    </g>
+    <g id="Hedge" transform="translate(596 14)">
+      <rect width="202" height="44" rx="6" fill="#4AA663" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Hedge</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#4AA663</text>
+    </g>
+    <g id="Evergreen" transform="translate(806 14)">
+      <rect width="202" height="44" rx="6" fill="#247061" stroke="#243349" stroke-opacity=".14"/>
+      <text class="role" y="68">Evergreen</text>
+      <text class="hex" x="202" y="68" text-anchor="end">#247061</text>
+    </g>
+  </g>
+</svg>

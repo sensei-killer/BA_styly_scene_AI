@@ -1,0 +1,11 @@
+{
+  "kind": "extract",
+  "image": "build/palette-demo/tiles.png",
+  "alpha": "cutout",
+  "cutoff": 128,
+  "samples": [
+    {"role": "MarketTeal", "x": 0, "y": 0, "use": "Awning stripe"},
+    {"role": "SunWall", "x": 0, "y": 1, "use": "Plaster face"}
+  ],
+  "out": "build/palette-demo/samples"
+}

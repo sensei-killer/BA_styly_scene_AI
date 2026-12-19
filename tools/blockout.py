@@ -226,6 +226,8 @@ def create(brief, folder, width, capture):
                 space.region_3d.view_perspective = "CAMERA"
                 space.overlay.show_overlays = False
     bpy.context.view_layer.update()
+    # Avoid Blender desktop thumbnail writes outside the requested output.
+    bpy.context.preferences.filepaths.file_preview_type = "NONE"
     if bpy.ops.wm.save_as_mainfile(filepath=str(folder / "Blockout.blend"), compress=True) != {
         "FINISHED"
     }:

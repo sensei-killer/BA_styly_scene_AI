@@ -39,8 +39,11 @@ class Requests(unittest.TestCase):
     def test_catalog_and_examples(self):
         row = self.cli(["describe"])
         self.assertEqual(row["code"], "TOOL_CATALOG")
-        self.assertEqual(row, self.cli(["--help"]))
-        self.assertEqual(row, self.cli([]))
+        intro = self.cli(["start"])
+        self.assertEqual(intro["code"], "START_HERE")
+        self.assertLess(len(json.dumps(intro)), 3000)
+        self.assertEqual(intro, self.cli(["--help"]))
+        self.assertEqual(intro, self.cli([]))
         self.assertEqual({item["name"] for item in row["data"]["tools"]}, set(TOOLS))
         for op in ("entry", "plan", "blockout", "build", "audit", "verify"):
             r = example("brief" if op == "plan" else op)

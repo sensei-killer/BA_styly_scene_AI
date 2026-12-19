@@ -2,12 +2,23 @@
 
 Use this file as the starting point for a scene task. The artist's brief defines the project. The numbers in the example apply to one practice block. Keep this repository and its commit messages in English. Keep private reviews, source art, game assets, and generated builds out of Git.
 
-## Choose the tool for the current task
+## Start a new session
 
-Run `python tools/agent.py describe` from the repo root to get the operations, JSON input schemas, exit codes, and repair guidance. Call `python tools/agent.py TOOL REQUEST.json` or send one UTF-8 object to `python tools/agent.py TOOL -`. Specify a trusted installed Blender with `--blender` or `BLENDER_BIN`. Read the single JSON response. Use `status`, `code`, `data`, and `next` together.
+1. Run `python tools/agent.py` from the repo root for a compact menu. Run `python tools/agent.py doctor` for local prerequisites. Use `--blender` or `BLENDER_BIN` to select a trusted Blender 5.3 executable. No service, add-on, skill or game library is required.
+2. Read `python tools/agent.py describe TOOL`. For an individual operation use `describe edit instance`, `describe check portal`, `describe prototype wall` or `describe palette extract`. Use the large `describe` response only when you need the entire catalog.
+3. Send `python tools/agent.py TOOL REQUEST.json` or one UTF-8 object to `python tools/agent.py TOOL -`. Resolve paths from the calling directory. Read `status`, `code`, `data` and `next` together. Exit 2 means invalid input, 3 a failed measurement or stale data, 4 a runtime error and 5 a pending review.
+4. For a first run try `python tools/agent.py plan example/brief.json` and `python tools/agent.py palette example/palette-demo.json`. With Blender, run `python tools/agent.py practice example/practice.json`. Follow the returned `data.steps` in order. Expect the first `check` to fail with `RightSole` and `Walk`. For a complete original build and repair see [the example client](example/assemble.py).
+
+## Choose the tool for the current task
 
 | Task | Start with | What to return |
 |---|---|---|
+| Build a reusable mesh | [prototype](docs/prototypes.md), then `view` | Welded geometry, painted UV0, unbaked UV1, chart witnesses and append operation |
+| Study color | [tones](docs/tones.md) for a local scene library or [palette](docs/palette.md) for PNGs | Source scope, alpha policy, measured or illustrative profile and exclusions |
+| Modify a saved scene | [catalog, check and edit](docs/scene-tools.md) | Source digest, preview, new copy, readback and rerun of the affected tests |
+| Inspect a connection | `check` with named `contact`, `joint`, `assembly`, `overlap`, `portal` or `path` | Support faces, units, signed gaps, conflicts and unmeasured subjects |
+| Inspect painted color | `check` with a `color` test, then `view` | Actual UV0 texel, role, channel error and matched lit and unlit views |
+| Preview one AO mask | `ao` with explicit casters and mobile exclusions | Linear visibility, coverage and readback. Use a separate bake for other receivers |
 | Study references | `survey`, then examine representative meshes and renders | Source roles, measured ratios and uncertainty |
 | Lay out a site before modeling | `plan` with [study.json](example/study.json), then `blockout` | Land boundary, clear roads and plazas, massing and unresolved work |
 | Plan a detailed block | `plan` with a copy of [brief.json](example/brief.json) | Approved boundary, lot envelopes, frontage and camera assignments |
@@ -19,7 +30,7 @@ Run `python tools/agent.py describe` from the repo root to get the operations, J
 | Inspect an existing scene | `inventory`, mark the supports, then `audit` | Exact scope, measurements, failures and excluded work |
 | Check a reviewed block | `verify` with the audit directory | Stale evidence, outstanding visual decisions or a reviewed block |
 
-`blockout` turns your brief into editable study volumes. `build` creates the four-shop example. For original work, model the requested geometry in Blender or a project-specific generator. Use the same planning and review tools on the saved result. Read [the interface](docs/agent-workflow.md) for complete requests and [the building rules](docs/building-rules.md) before changing geometry.
+`blockout` turns your brief into editable study volumes. `build` creates the four-shop example. For new geometry, use a prototype recipe, Blender or a project-specific generator. Preview edits before applying. Set `apply` to true only with the matching `base_sha256` and a fresh `out`. Check how a change affects linked users. The local editor handles static objects and refuses unsupported hierarchies. Use the same planning and review tools on the saved result. Read [the interface](docs/agent-workflow.md) for complete requests and [the building rules](docs/building-rules.md) before changing geometry.
 
 ## Work in this order
 

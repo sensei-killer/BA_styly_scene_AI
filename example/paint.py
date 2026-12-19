@@ -250,7 +250,7 @@ def uv(key, u, v):
 def draw(p, key, brands, walls):
     if key in walls:
         finishes.finish(p, key)
-        # Preserve the recipe's joint colors while allowing custom wall tints.
+        # Shift the finish relative to its original recipe. Keep the painted variations.
         color, default = walls[key]
         p.data += (ink(color) - ink(default)) * 0.82
     elif finishes.finish(p, key):
@@ -364,21 +364,23 @@ def draw(p, key, brands, walls):
 
 
 WALLS = {"Cafe": "Porcelain", "Post": "BayTile", "Soda": "Stucco", "Mint": "MintTile"}
+# These are the authored neutral settings for the four finish recipes. Reading them
+# from an editable scene.json would cancel any wall tint changed in that file.
+WALL_BASE = {"Cafe": "fde3dc", "Post": "e0e9f6", "Soda": "f9e7c9", "Mint": "ebf6fd"}
 DISPLAYS = {"Cafe": "Bakery", "Post": "PostWindow", "Soda": "DrinkWindow", "Mint": "Retail"}
 
 
 def sheet(seed, shops=None):
     import json
 
-    defaults = json.loads(Path(__file__).with_name("scene.json").read_text(encoding="utf-8"))[
-        "shops"
-    ]
-    colors = {name: wall for name, _, wall, _ in defaults}
+    if shops is None:
+        path = Path(__file__).with_name("scene.json")
+        shops = json.loads(path.read_text(encoding="utf-8"))["shops"]
     brands = {"White": "fef7e8"}
     walls = {}
-    for name, color, wall, _ in shops or defaults:
+    for name, color, wall, _ in shops:
         brands[name] = color
-        walls[WALLS[name]] = (wall, colors[name])
+        walls[WALLS[name]] = (wall, WALL_BASE[name])
     atlas = np.full((SIZE, SIZE, 3), 41, dtype=np.uint8)
     for key, (x, y, w, h) in CELLS.items():
         # A new cell or different ordering must not move wear on unrelated props.

@@ -1,0 +1,5 @@
+{
+  "kind": "starter",
+  "roles": ["SunWall", "CoolPanel", "WindowFrame", "MarketTeal", "CafeOrange"],
+  "colors": ["E0E9F6", "304B68", "23989B", "F3914C"]
+}

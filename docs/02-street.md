@@ -30,9 +30,9 @@ Choose a corner with a setback and a change in grade. Finish one shop, a stretch
 
 Leave quiet stretches between busy groups. A crowded counter, an open patch under a tree, a clear corner, and a busy bus stop create a readable sequence. A handcart turned slightly away from a half-unloaded stack of crates hints at a person who just stepped inside.
 
-## A starter palette
+## Earlier city study
 
-These sRGB colors came from the city study. Check them under neutral lighting before adding a sunny sky. Give each district an accent color, a paving material, and a characteristic roof profile.
+This early six-color sketch predates the [measured street bands](tones.md) and the [role-based starter profile](palette.md). Check them under neutral lighting before adding a sunny sky. Give each district an accent color, a paving material, and a characteristic roof profile.
 
 | Wall | Coping | Shaded trim | Window frame | Wayfinding | Warm accent |
 |---|---|---|---|---|---|

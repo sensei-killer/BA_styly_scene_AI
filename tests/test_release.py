@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from check_release import validate
+from check_release import validate, without_comments
 
 
 class Publication(unittest.TestCase):
@@ -42,6 +42,20 @@ class Publication(unittest.TestCase):
         ]:
             with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, "English"):
                 self.check({filename: data})
+
+    def test_only_the_reviewed_native_source(self):
+        self.check({"tools/native/sections.cpp": b"// test"})
+        for name in ("tools/native/another.cpp", "tools/native/sections.dll", "tests/foreign.cpp"):
+            with self.assertRaises(ValueError):
+                self.check({name: b"test"})
+
+    def test_render_comments(self):
+        image = b"\xff\xd8\xff\xe0\x00\x04ok\xff\xda\x00\x08test\xff\xd9"
+        marked = image[:2] + b"\xff\xfe\x00\x06path" + image[2:]
+        self.assertEqual(without_comments(marked), image)
+        with self.assertRaises(ValueError):
+            without_comments(b"\xff\xd8\xff\xfe\xff\xffshort")
+        self.check({"docs/images/render.jpg": without_comments(marked)})
 
     def test_local_files_and_metadata(self):
         for filename, data in [

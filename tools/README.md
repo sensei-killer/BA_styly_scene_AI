@@ -2,7 +2,7 @@
 
 [Home](../README.md) / [Run Sunny Quay first](../example/README.md) / [Review and handoff](../docs/04-review.md)
 
-For a single JSON interface, start with [the agent workflow](../docs/agent-workflow.md). The commands below also work directly.
+Start with `python tools/agent.py` for a compact route to the tools. Use `doctor` to check prerequisites. See [the JSON contract](../docs/agent-workflow.md), [scene operations](../docs/scene-tools.md), [reusable prototypes](../docs/prototypes.md) and [color studies](../docs/tones.md). This page covers the lower-level block measurements and direct Blender scripts.
 
 Use [run.py](run.py) with a regular Python installation to build the demo. Run [survey.py](survey.py) and [review.py](review.py) inside Blender to inspect your own files. The commands below use PowerShell from the repo root. We tested them with Blender 5.3.0.
 

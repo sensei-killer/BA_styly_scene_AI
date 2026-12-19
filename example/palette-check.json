@@ -1,0 +1,7 @@
+{
+  "kind": "check",
+  "image": "build/palette-demo/tiles.png",
+  "profile": "build/palette-demo/samples/profile.json",
+  "alpha": "cutout",
+  "cutoff": 128
+}

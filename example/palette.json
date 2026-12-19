@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "space": "sRGB",
+  "provenance": "illustrative",
+  "swatches": [
+    {"role": "SunWall", "hex": "FFFDF5", "group": "Facade", "use": "Upper wall in warm plaster"},
+    {"role": "CoolPanel", "hex": "E0E9F6", "group": "Facade", "use": "Porcelain cladding or painted parapet"},
+    {"role": "Concrete", "hex": "C0CFE0", "group": "Facade", "use": "Window sill or precast return"},
+    {"role": "Plinth", "hex": "94A7BF", "group": "Facade", "use": "Splash course at the sidewalk"},
+    {"role": "StreetSteel", "hex": "596D90", "group": "Hardware", "use": "Handrail or equipment casing"},
+    {"role": "WindowFrame", "hex": "33496A", "group": "Hardware", "use": "Deep blue mullion"},
+    {"role": "DoorSeal", "hex": "243349", "group": "Hardware", "use": "Narrow weather strip"},
+    {"role": "Tire", "hex": "19253B", "group": "Hardware", "use": "Small rubber wheel or foot"},
+    {"role": "GlassHaze", "hex": "BCDFF2", "group": "Glazing", "use": "Pale frosted glass"},
+    {"role": "GlassBlue", "hex": "86B5CE", "group": "Glazing", "use": "Cool storefront pane"},
+    {"role": "GlassDeep", "hex": "6484A9", "group": "Glazing", "use": "Tinted lower pane"},
+    {"role": "DoorBlue", "hex": "15548A", "group": "Glazing", "use": "Entrance frame at the jamb"},
+    {"role": "Wayfinding", "hex": "398BD6", "group": "Signs", "use": "Transit stop and route numbers"},
+    {"role": "MarketTeal", "hex": "209A9A", "group": "Signs", "use": "Corner market awning"},
+    {"role": "SodaRed", "hex": "E45E50", "group": "Signs", "use": "Drink cabinet or shop emblem"},
+    {"role": "CafeOrange", "hex": "F18A48", "group": "Signs", "use": "Bakery sign or menu tab"},
+    {"role": "Canvas", "hex": "F9E7C9", "group": "Shop fittings", "use": "Unbleached awning stripe"},
+    {"role": "Ochre", "hex": "F5B55C", "group": "Shop fittings", "use": "Painted counter edge"},
+    {"role": "Cedar", "hex": "CD8B65", "group": "Shop fittings", "use": "Timber slat face"},
+    {"role": "TimberEnd", "hex": "82565B", "group": "Shop fittings", "use": "End grain or dark stain"},
+    {"role": "LeafTip", "hex": "B4E294", "group": "Planting", "use": "New growth at a hedge tip"},
+    {"role": "Leaf", "hex": "73C65A", "group": "Planting", "use": "Young street tree"},
+    {"role": "Hedge", "hex": "4AA663", "group": "Planting", "use": "Established planter shrub"},
+    {"role": "Evergreen", "hex": "247061", "group": "Planting", "use": "Mature canopy foliage"}
+  ]
+}

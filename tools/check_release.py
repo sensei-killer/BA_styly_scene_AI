@@ -20,6 +20,27 @@ IDEOGRAPHS = re.compile(
 )
 
 
+def without_comments(data):
+    """Drop render-time COM records from a newly produced JPEG. Keep the compressed scan intact."""
+    if data[:2] != b"\xff\xd8":
+        raise ValueError("Expected a JPEG")
+    i = 2
+    header = bytearray(data[:i])
+    while i + 4 < len(data) and data[i] == 255:
+        marker = data[i + 1]
+        if marker == 218:
+            output = bytes(header) + data[i:]
+            jpeg_check(output)
+            return output
+        n = int.from_bytes(data[i + 2 : i + 4], "big")
+        if n < 2 or i + 2 + n > len(data):
+            break
+        if marker != 254:
+            header.extend(data[i : i + 2 + n])
+        i += 2 + n
+    raise ValueError("Incomplete render header")
+
+
 def jpeg_check(data):
     """Reject EXIF, XMP and JPEG comments, including Blender stamp metadata."""
     if data[:2] != b"\xff\xd8" or data[-2:] != b"\xff\xd9":
@@ -73,9 +94,13 @@ def validate(files):
             except ValueError as exc:
                 raise ValueError(name + ": " + str(exc)) from exc
             continue
-        if name not in TOP_LEVEL and (
-            path.suffix not in TEXT
-            or path.parts[0] not in {"example", "docs", "tests", "templates", "tools"}
+        if (
+            name not in TOP_LEVEL
+            and name != "tools/native/sections.cpp"
+            and (
+                path.suffix not in TEXT
+                or path.parts[0] not in {"example", "docs", "tests", "templates", "tools"}
+            )
         ):
             raise ValueError("Review file outside publication scope: " + name)
         content = data.decode("utf-8")

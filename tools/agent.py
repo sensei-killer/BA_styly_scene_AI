@@ -10,12 +10,15 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from architecture import bind_entries, entry, plan
+import discovery
+from palette_schema import profile_schema
 from contract import (
     BRIEF,
     STUDY,
     CHECKS,
     SETTINGS,
     TOOLS,
+    STUDIO,
     check_config,
     check_settings,
     parse,
@@ -83,7 +86,13 @@ def describe():
             {"name": key, "description": desc, "inputSchema": schema}
             for key, (desc, schema) in TOOLS.items()
         ],
-        "file_schemas": {"study": STUDY, "brief": BRIEF, "checks": CHECKS, "settings": SETTINGS},
+        "file_schemas": {
+            "study": STUDY,
+            "brief": BRIEF,
+            "checks": CHECKS,
+            "settings": SETTINGS,
+            "palette": profile_schema(),
+        },
         "schema_dialect": "JSON Schema 2020-12",
         "transport": "python tools/agent.py TOOL REQUEST.json [--blender EXECUTABLE]. Use - for UTF-8 JSON on stdin.",
         "paths": "Resolve request paths from the caller's working directory. Use new output directories.",
@@ -268,10 +277,6 @@ def preflight(r):
 
 def scan(r, exe, out, inventory):
     model = check_file(r["scene"], ".blend")
-    if not inventory:
-        stop = preflight(r)
-        if stop:
-            return stop
     sources = inputs(r)
     target = out / "report.json"
     log = out / "blender.log"
@@ -351,14 +356,52 @@ def scan(r, exe, out, inventory):
     )
 
 
-def call(tool, request, blender_path=None):
+def call(tool, request, blender_path=None, native=False):
     if tool == "describe":
+        if request:
+            if (
+                not isinstance(request, dict)
+                or "name" not in request
+                or set(request) - {"name", "variant"}
+            ):
+                raise ValueError("Use describe, describe TOOL, or describe TOOL VARIANT.")
+            info = discovery.describe_one(request["name"], request.get("variant"))
+            return result(
+                "TOOL_DESCRIPTION",
+                info,
+                next_step="Check prerequisites and use a fresh output directory.",
+            )
         if request != {}:
-            raise ValueError("describe takes no input")
+            raise ValueError("Expected an empty object or an operation name.")
         return describe()
     if tool not in TOOLS:
         raise ValueError("Unknown tool. Run describe for the catalog.")
     r = validate(request, TOOLS[tool][1])
+    if native and tool not in ("check", "edit"):
+        raise ValueError("--native is available for overlap checks in check or edit")
+    if tool == "start":
+        return result(
+            "START_HERE",
+            discovery.start(),
+            next_step="Run doctor, then describe the operation for your task.",
+        )
+    if tool == "doctor":
+        facts = discovery.doctor(blender_path)
+        return result(
+            "RUNTIME_INVENTORY",
+            facts,
+            next_step="Use a trusted Blender executable for scene work."
+            if not facts["blender"]["path"]
+            else "Run practice or inspect a trusted scene with catalog.",
+        )
+    if tool == "palette":
+        from palette import run
+
+        return run(r)
+    if tool in STUDIO:
+        from studio_launch import launch
+
+        return launch(tool, r, blender_path, native, run_process, blender, run_error, result)
     if tool == "entry":
         data = entry(r)
         step = data.pop("next")
@@ -401,6 +444,12 @@ def call(tool, request, blender_path=None):
     out = Path(r["out"]).absolute().resolve()
     if out.exists():
         raise ValueError("Output already exists. Choose a new folder.")
+    if tool == "audit":
+        stop = preflight(r)
+        if stop:
+            return stop
+    if tool == "inventory":
+        check_file(r["scene"], ".blend")
     exe = executable(blender_path or os.environ.get("BLENDER_BIN") or "blender")
     if tool == "blockout":
         return blockout(r, exe, out)
@@ -415,20 +464,32 @@ def main():
     tool = None
     try:
         parser = RequestParser(add_help=False, allow_abbrev=False)
-        parser.add_argument("tool", nargs="?", default="describe")
+        parser.add_argument("tool", nargs="?", default="start")
         parser.add_argument("request", nargs="?")
+        parser.add_argument("variant", nargs="?")
         parser.add_argument("--blender")
-        args = parser.parse_args(["describe"] if sys.argv[1:] in (["--help"], ["-h"]) else None)
+        parser.add_argument("--native", action="store_true")
+        args = parser.parse_args(["start"] if sys.argv[1:] in (["--help"], ["-h"]) else None)
         tool = args.tool
-        if tool == "describe" and args.request is None:
+        if args.variant and (tool != "describe" or args.request in ("-", None)):
+            raise ValueError("A variant follows describe TOOL only.")
+        if tool in ("describe", "start", "doctor") and args.request is None:
             data = {}
+        elif (
+            tool == "describe"
+            and args.request != "-"
+            and not args.request.lower().endswith(".json")
+        ):
+            data = {"name": args.request}
+            if args.variant:
+                data["variant"] = args.variant
         elif args.request == "-":
             data = parse(sys.stdin.buffer.read().decode("utf-8-sig"))
         elif args.request:
             data = read(args.request)
         else:
             raise ValueError("Pass a JSON file or - for stdin.")
-        answer = call(tool, data, args.blender)
+        answer = call(tool, data, args.blender, args.native)
         reply = json.dumps(
             {"version": PROTOCOL, "tool": tool, **answer}, ensure_ascii=True, allow_nan=False
         )
@@ -445,7 +506,9 @@ def main():
             "INVALID_REQUEST",
             {"message": str(exc)},
             "invalid",
-            "Check the JSON arguments and file paths against describe.",
+            f"Check the arguments with python tools/agent.py describe {tool}."
+            if tool in TOOLS
+            else "Run python tools/agent.py start.",
         )
         reply = json.dumps({"version": PROTOCOL, "tool": tool, **answer})
     except Exception as exc:

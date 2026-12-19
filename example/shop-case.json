@@ -1,0 +1,101 @@
+{
+  "kind": "shell",
+  "name": "Quay_Locker",
+  "out": "build/shop-case",
+  "finishes": [
+    {
+      "id": "Door",
+      "role": "CoolPanel",
+      "style": "access",
+      "ink": "DoorSeal",
+      "accent": "Wayfinding",
+      "label": "PARCEL 04"
+    },
+    {
+      "id": "Side",
+      "role": "Concrete",
+      "style": "vent"
+    },
+    {
+      "id": "Rim",
+      "role": "SunWall",
+      "style": "enamel"
+    },
+    {
+      "id": "Plinth",
+      "role": "WindowFrame",
+      "style": "enamel"
+    },
+    {
+      "id": "Sign",
+      "role": "Wayfinding",
+      "style": "sign",
+      "label": "PICKUP",
+      "ink": "SunWall",
+      "accent": "CafeOrange"
+    }
+  ],
+  "rings": [
+    {
+      "z_m": 0,
+      "width_m": 0.59,
+      "depth_m": 0.397,
+      "bevel_m": 0.033
+    },
+    {
+      "z_m": 0.08,
+      "width_m": 0.59,
+      "depth_m": 0.397,
+      "bevel_m": 0.033
+    },
+    {
+      "z_m": 0.1,
+      "width_m": 0.63,
+      "depth_m": 0.43,
+      "bevel_m": 0.041
+    },
+    {
+      "z_m": 1.0,
+      "width_m": 0.63,
+      "depth_m": 0.43,
+      "bevel_m": 0.041
+    },
+    {
+      "z_m": 1.13,
+      "width_m": 0.63,
+      "depth_m": 0.43,
+      "bevel_m": 0.041
+    },
+    {
+      "z_m": 1.155,
+      "width_m": 0.59,
+      "depth_m": 0.39,
+      "bevel_m": 0.025
+    }
+  ],
+  "bands": [
+    {
+      "front": "Plinth",
+      "side": "Plinth"
+    },
+    {
+      "front": "Rim",
+      "side": "Rim"
+    },
+    {
+      "front": "Door",
+      "side": "Side",
+      "edge": "Rim"
+    },
+    {
+      "front": "Sign",
+      "side": "Rim"
+    },
+    {
+      "front": "Rim",
+      "side": "Rim"
+    }
+  ],
+  "top": "Rim",
+  "bottom": "Plinth"
+}

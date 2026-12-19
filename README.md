@@ -1,29 +1,72 @@
 # Blue Archive-inspired environments for Blender agents
 
-Give a modeling agent a block brief, measurable building constraints, and a repeatable way to check its own work. The local tools accept JSON, measure real Blender scenes, and keep visual review separate from geometry tests.
+Plan a street, build reusable low-poly parts, paint their surfaces and inspect a saved Blender scene. The local JSON interface brings SceneDesk's placement and editing tools into the original Sunny Quay art workflow. The examples build from source. No game files, background server, AI account or Blender add-on are required.
 
-**[Agent instructions](AGENTS.md)** / [Tool calls and responses](docs/agent-workflow.md) / [Building rules](docs/building-rules.md) / [Painted surfaces](docs/paint-workflow.md) / [Block brief](example/brief.json)
+**[Agent instructions](AGENTS.md)** / [Edit and repair a scene](docs/scene-tools.md) / [Make a prototype](docs/prototypes.md) / [Street colors](docs/tones.md) / [Building rules](docs/building-rules.md)
 
-## Start with the agent interface
+![Coral Quay. A ticket machine and a parcel locker flank a walk between yellow rails. The glazed wall has an open doorway.](docs/images/arcade-day.jpg)
 
-From the repository root, run these commands with Python 3.9 or newer. The first three work without Blender or third-party packages.
+## Start in a new session
+
+Use Python 3.9 or newer from the repository root. These commands work with the standard library alone.
 
 ```sh
-python tools/agent.py describe
+python tools/agent.py
+python tools/agent.py doctor
+python tools/agent.py describe edit instance
 python tools/agent.py plan example/brief.json
-python tools/agent.py entry example/entry.json
+python tools/agent.py palette example/palette-demo.json
 ```
 
-With Blender 5.3 on your PATH, make a massing study, build the practice block, measure the saved scene, and check the outstanding review. If needed, add `--blender "path/to/blender"` to the commands that launch Blender.
+The first command returns a compact task menu. `describe TOOL` gives the input schema for one operation. `describe TOOL VARIANT` narrows it to one kind of edit, check, prototype or palette task. `describe` still returns the complete catalog. Pass a JSON file or `-` for UTF-8 stdin. Each request returns **one JSON object**. Paths resolve from the caller's working directory.
+
+For scene work, choose a trusted Blender installation. We tested Blender 5.3. Use `--blender "path/to/blender"`, set `BLENDER_BIN`, or put `blender` on PATH. `doctor` lists candidates without executing them. Pillow is optional for PNG palette operations. A C++17 compiler is optional for accelerated surface checks.
+
+## Try an actual repair
 
 ```sh
+python tools/agent.py practice example/practice.json
+python tools/agent.py check build/practice/broken.json
+```
+
+**Expect exit 3 on the second command.** The right machine floats by 11 mm. An 18 mm sign cuts through the walking strip between floor probes. The generated requests include a preview and a source-pinned repair.
+
+```sh
+python tools/agent.py edit build/practice/preview.json
+python tools/agent.py edit build/practice/apply.json
+python tools/agent.py check build/practice/recheck.json
+python tools/agent.py view build/practice/view.json
+```
+
+Expect `EDIT_PREVIEW`, `EDIT_SAVED`, `CHECK_PASSED` and `VIEWS_RENDERED`. Open `build/practice/fixed/Scene.blend`. The source stays unchanged. The [repair guide](docs/scene-tools.md) explains the measurements, AO and limitations. For a second run, change `out` in a copy of the initial request and use the returned `data.steps`.
+
+## Build the storefront shown above
+
+```sh
+python example/assemble.py --out build/arcade
+```
+
+This [example client](example/assemble.py) calls the same JSON tools. It repairs the gate, builds a [wall](example/shop-wall.json), a [parcel cabinet](example/shop-case.json) and a [return rail](example/shop-rail.json), places linked copies and measures the result. Inspect `build/arcade/joined/Scene.blend` and both images in `build/arcade/views/`. All requests and replies stay in the new output folder. Add `--no-render` to skip images.
+
+| Task | First action |
+|---|---|
+| Author a new object | [Change a prototype recipe](docs/prototypes.md), check the painted faces, then insert its `append_op` into an edit |
+| Inspect a real street | [Catalog nearby meshes](docs/scene-tools.md), declare supports and roads, preview edits and check a new copy |
+| Study a game-inspired palette | Compare [24 measured color bands](docs/tones.md) with [24 original design colors](docs/palette.md), or measure authorized local sources |
+| Bake AO | [Preview one receiver](docs/scene-tools.md#bake-a-receiver) or [rebuild the Sunny Quay pages](docs/ambient-occlusion.md) |
+| Plan and review a larger project | Follow the [full agent workflow](docs/agent-workflow.md) and [surface guidance](docs/paint-workflow.md) |
+
+## Review a complete block
+
+```sh
+python tools/agent.py entry example/entry.json
 python tools/agent.py blockout example/blockout.json
 python tools/agent.py build example/build.json
 python tools/agent.py audit example/audit.json
 python tools/agent.py verify example/verify.json
 ```
 
-Expect `BLOCK_MEASURED` from the audit. The first verification returns `REVIEW_PENDING` with exit code 5. Inspect the four site images and the matched pair of close-ups in `build/review/views/`. Record five decisions in `build/review/review.json`. Verify again. A changed scene or stale image invalidates the review.
+Expect `BLOCK_MEASURED` from the audit. The first verification returns `REVIEW_PENDING` with exit 5. Inspect the four site images and the matched pair of close-ups in `build/review/views/`. Record five decisions in `build/review/review.json`. Verify again. A changed scene or stale image invalidates the review.
 
 **Starting a new design before you have meshes?** Copy [the Harbor Campus study](example/study.json). Set the boundary, building uses, height ranges and space reserved for streets and plazas. These two commands create a numbered site plan and editable massing study without inventing door or prop names.
 
@@ -38,7 +81,7 @@ python tools/agent.py blockout example/study-build.json
 
 Open `build/campus/Blockout.blend`. Author one real corner in a separate scene. Use the full [block brief](example/brief.json) once you can measure the doors. The `build` command generates the fixed Sunny Quay exercise.
 
-**For an existing project**, start with `inventory`. Adapt the [example checks](example/checks.json) and brief to the actual objects, cameras and site. Run `audit` with just the checks for a targeted inspection or add a brief for a full block review.
+**For an existing project**, use `catalog` for linked users and source identity. Use `inventory` to count objects and inspect selected quads. Adapt the [example checks](example/checks.json) and brief to the actual objects, cameras and site. Run `audit` with just the checks for a targeted inspection or add a brief for a full block review.
 
 ## The practice block
 

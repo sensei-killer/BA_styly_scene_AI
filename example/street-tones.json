@@ -1,0 +1,127 @@
+{
+  "version": "1.0",
+  "space": "sRGB",
+  "provenance": "measured",
+  "swatches": [
+    {
+      "role": "BuildingTop_Shade",
+      "group": "BuildingTop",
+      "hex": "383030"
+    },
+    {
+      "role": "BuildingTop_Body",
+      "group": "BuildingTop",
+      "hex": "888078"
+    },
+    {
+      "role": "BuildingTop_Light",
+      "group": "BuildingTop",
+      "hex": "C0C8C0"
+    },
+    {
+      "role": "BuildingVertical_Shade",
+      "group": "BuildingVertical",
+      "hex": "302828"
+    },
+    {
+      "role": "BuildingVertical_Body",
+      "group": "BuildingVertical",
+      "hex": "605858"
+    },
+    {
+      "role": "BuildingVertical_Light",
+      "group": "BuildingVertical",
+      "hex": "B8B0A0"
+    },
+    {
+      "role": "BuildingUnderside_Shade",
+      "group": "BuildingUnderside",
+      "hex": "302018"
+    },
+    {
+      "role": "BuildingUnderside_Body",
+      "group": "BuildingUnderside",
+      "hex": "484848"
+    },
+    {
+      "role": "BuildingUnderside_Light",
+      "group": "BuildingUnderside",
+      "hex": "A0A098"
+    },
+    {
+      "role": "ReflectiveVertical_Shade",
+      "group": "ReflectiveVertical",
+      "hex": "302828"
+    },
+    {
+      "role": "ReflectiveVertical_Body",
+      "group": "ReflectiveVertical",
+      "hex": "285080"
+    },
+    {
+      "role": "ReflectiveVertical_Light",
+      "group": "ReflectiveVertical",
+      "hex": "909090"
+    },
+    {
+      "role": "StreetProps_Shade",
+      "group": "StreetProps",
+      "hex": "301818"
+    },
+    {
+      "role": "StreetProps_Body",
+      "group": "StreetProps",
+      "hex": "685048"
+    },
+    {
+      "role": "StreetProps_Light",
+      "group": "StreetProps",
+      "hex": "C8C0A8"
+    },
+    {
+      "role": "GroundTop_Shade",
+      "group": "GroundTop",
+      "hex": "484048"
+    },
+    {
+      "role": "GroundTop_Body",
+      "group": "GroundTop",
+      "hex": "A8A8B8"
+    },
+    {
+      "role": "GroundTop_Light",
+      "group": "GroundTop",
+      "hex": "D0C8D0"
+    },
+    {
+      "role": "Banner_Shade",
+      "group": "Banner",
+      "hex": "582848"
+    },
+    {
+      "role": "Banner_Body",
+      "group": "Banner",
+      "hex": "384870"
+    },
+    {
+      "role": "Banner_Light",
+      "group": "Banner",
+      "hex": "687888"
+    },
+    {
+      "role": "Sign_Shade",
+      "group": "Sign",
+      "hex": "081018"
+    },
+    {
+      "role": "Sign_Body",
+      "group": "Sign",
+      "hex": "203840"
+    },
+    {
+      "role": "Sign_Light",
+      "group": "Sign",
+      "hex": "606868"
+    }
+  ]
+}

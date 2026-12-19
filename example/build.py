@@ -138,6 +138,8 @@ def create(settings, out, broken):
                 area.spaces.active.region_3d.view_perspective = "CAMERA"
                 area.spaces.active.overlay.show_overlays = False
                 area.spaces.active.shading.color_type = "TEXTURE"
+    # Avoid Blender desktop thumbnail writes outside the requested output.
+    bpy.context.preferences.filepaths.file_preview_type = "NONE"
     bpy.ops.wm.save_as_mainfile(
         filepath=str(out / "SunnyQuay.blend"), relative_remap=False, compress=True
     )

@@ -4,10 +4,17 @@
 
 The interface is a local command. A caller needs to launch a process, read JSON, and open local files. Python 3.9 or later runs the CLI without packages. Blender 5.3 runs the scene operations. No service or installation inside Blender is required.
 
+## Start without prior context
+
+Run `python tools/agent.py` for the short task menu, then `python tools/agent.py doctor`. For a small schema request try `python tools/agent.py describe check path`. The original full `describe` catalog remains available. Read [the scene guide](scene-tools.md) for the generated repair exercise and [the prototype guide](prototypes.md) to author a new part. All command families share the JSON response below.
+
 ## Pick the shortest route
 
 | Assignment | Calls in order | Stop and review |
 |---|---|---|
+| Repair an existing placement | `catalog`, `check`, preview `edit`, apply `edit`, `check`, `view` | Check linked users, stale AO and unaffected neighbors |
+| Author a mesh | `prototype`, `view`, `edit`, `check`, `ao` | Confirm source units, bearing surfaces, printed charts and UV1 |
+| Derive a local color profile | [tones](tones.md) for scenes or [palette](palette.md) for PNGs | Confirm UV0, coverage, alpha use, sampling bias and role selection |
 | Learn from a reference library | `survey`, then inspect a representative set | Record proportions, shading and source limitations |
 | Build a new street | `plan`, `blockout`, author a corner, `audit`, `verify` | Check the site before detailing. Check the pilot before repeating it |
 | Fix a floating entrance | `inventory`, `entry`, edit a copy, `audit` | Stop for a section if evidence is missing |
@@ -72,7 +79,7 @@ if code == 5:
     print(answer["next"])
 ```
 
-`describe` returns `data.tools` with each name, description and `inputSchema`. `data.file_schemas` describes the early study, detailed brief, check configuration and practice settings. These use JSON Schema 2020-12. Semantic checks such as distinct IDs, measured ranges and matched door rules also run in Python. Reject unsupported protocol versions and avoid treating an empty result as a pass.
+`describe TOOL` returns one input schema, prerequisites and a guide. `describe TOOL VARIANT` gives a focused subset for a single kind of prototype, edit, check or palette operation. `describe` returns `data.tools` with each name, description and `inputSchema`. `data.file_schemas` describes the early study, detailed brief, check configuration, palette profile and practice settings. These use JSON Schema 2020-12. Semantic checks such as distinct IDs, measured ranges and matched door rules also run in Python. Reject unsupported protocol versions and avoid treating an empty result as a pass.
 
 A compact response to a request for an unknown section looks like this.
 
