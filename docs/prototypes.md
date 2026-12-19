@@ -16,6 +16,7 @@ From the repository root with Blender 5.3 on PATH or selected through `BLENDER_B
 python tools/agent.py describe prototype shell
 python tools/agent.py prototype example/shop-case.json
 python tools/agent.py check build/shop-case/check.json
+python tools/agent.py textures build/shop-case/measure.json
 python tools/agent.py view build/shop-case/view.json
 ```
 
@@ -26,11 +27,20 @@ The first build creates a new `build/shop-case/`. For another attempt change `ou
 | `Prototype.blend` | Editable mesh with welded corners, per-loop normals, UV0, separate UV1, packed paint and a review camera |
 | `Textures/BC_*.png` | Original sRGB artwork. A packed copy travels with the mesh |
 | `charts.json` | Role, recipe, body tint, padded chart rectangle, measured witness, image digest and AO chart layout |
+| `measure.json` | A `textures` request pinned to this saved prototype. It checks density and the maximum page side |
 | `check.json` | One actual printed texel per finish. The tool verifies these again after reopening |
 | `view.json` | Matched lit and unlit proof request |
 | `append-op.json` | One operation for the `ops` array of a destination `edit` request |
 
 The local pivot stays at the recipe origin. Dimensions use meters, Z is up and the default front is -Y. Read `bounds_m` before placing a prototype. UV1 holds the unwrap. Bake AO separately once the placement and occluders are known.
+
+## Set the texture budget
+
+Use `texture_budget` on any recipe. The default target is 120 pixels per meter with a four-pixel gutter and a maximum page side of 2048. For example, [the book return](../example/book-return.json) limits both sides to 512 and fits a 256 by 512 page. The [arcade wall](../example/shop-wall.json) fits 512 by 1024. Read `texture_size` in the response and `width` and `height` for each entry in `charts.json`.
+
+Read `coverage.px_m` for the measured density of the saved mesh and `charts.json` for each finish. The generated check uses an initial median range of 0.5 to 1.75 times the target. Adjust it for the intended use and a suitable reference.
+
+The builder sizes charts from the face dimensions. Plain returns may rotate or crop a shared finish. Signs, access panels and vents reserve space for the drawing. Each source painting has at most 496 pixels per axis. Split a long facade into modules if a single chart falls below the intended density. Use [textures measure](textures.md) on the placed copy. Scaling an instance changes its actual coverage.
 
 ## Choose the geometry
 

@@ -3,7 +3,7 @@
 ## Start a new session
 
 1. Run `python tools/agent.py` from the repo root for a compact menu. Run `python tools/agent.py doctor` for local prerequisites. Use `--blender` or `BLENDER_BIN` to select a trusted Blender 5.3 executable. No service, add-on, skill or game library is required.
-2. Read `python tools/agent.py describe TOOL`. For an individual operation use `describe edit instance`, `describe check portal`, `describe prototype wall` or `describe palette extract`. Use the large `describe` response only when you need the entire catalog.
+2. Read `python tools/agent.py describe TOOL`. For an individual operation use `describe edit instance`, `describe check portal`, `describe prototype wall`, `describe textures measure` or `describe palette extract`. Use the large `describe` response only when you need the entire catalog.
 3. Send `python tools/agent.py TOOL REQUEST.json` or one UTF-8 object to `python tools/agent.py TOOL -`. Resolve paths from the calling directory. Read `status`, `code`, `data` and `next` together. Exit 2 means invalid input, 3 a failed measurement or stale data, 4 a runtime error and 5 a pending review.
 4. Choose a first run from the table below.
 
@@ -12,6 +12,7 @@
 | Try the CLI without Blender | `python tools/agent.py plan example/brief.json` | `PLAN_CHECKED` |
 | Inspect the station arcade | `python tools/agent.py check example/arcade-check.json` | 21 checks pass |
 | Inspect the station with a book return | `python tools/agent.py check example/book-return-check.json` | 19 checks pass |
+| Check texture scale | `python tools/agent.py textures example/texture-measure.json` | Measured UV0 density, color and local contrast by role |
 | Rebuild the cabinet | `python tools/agent.py prototype example/book-return.json` | A new asset under `build/book-drop/` |
 | Practice a repair | `python tools/agent.py practice example/practice.json` | Follow `data.steps`. The first check should flag `RightSole` and `Walk` |
 
@@ -22,6 +23,7 @@ See [the example client](example/assemble.py) for a complete build and repair.
 | Task | Start with | What to return |
 |---|---|---|
 | Build a reusable mesh | [prototype](docs/prototypes.md), then `view` | Welded geometry, painted UV0, unbaked UV1, chart witnesses and append operation |
+| Match texture density and detail | [textures](docs/textures.md) with `measure` and a reference report, then `fit` | Compare roles, pin the preview and remeasure the saved scenes at matching scale |
 | Study color | [tones](docs/tones.md) for a local scene library or [palette](docs/palette.md) for PNGs | Source scope, alpha policy, measured or illustrative profile and exclusions |
 | Modify a saved scene | [catalog, check and edit](docs/scene-tools.md) | Source digest, preview, new copy, readback and rerun of the affected tests |
 | Inspect a connection | `check` with named `contact`, `joint`, `assembly`, `overlap`, `portal` or `path` | Support faces, units, signed gaps, conflicts and unmeasured subjects |
@@ -52,7 +54,7 @@ See [the example client](example/assemble.py) for a complete build and repair.
 
 ## Before repeating a storefront
 
-Follow the [paint workflow](docs/paint-workflow.md) on one corner first. Inspect at least one reference mesh, its UVs, and its base color in isolation. Write down what the viewer should see across the road, at the curb, and at arm's length. Budget dedicated UV space for the visible face, its exposed side and any part a person operates. Keep palette swatches for caps and small accents.
+Follow the [paint workflow](docs/paint-workflow.md) on one corner first. Set the [pixel budget](docs/textures.md) in world meters. Compare detail against similar surfaces at the intended camera distance. Fine wear should fade before panel divisions and large lettering. Inspect at least one reference mesh, its UVs, and its base color in isolation. Write down what the viewer should see across the road, at the curb, and at arm's length. Budget dedicated UV space for the visible face, its exposed side and any part a person operates. Keep palette swatches for caps and small accents.
 
 - Paint material and construction before distressing the surface. Match joints to the mesh, fasteners to supports and printed information to the shop. Vary the contents of windows and keep text upright on both sides.
 - Compare the assigned UV corners with the intended art before duplicating anything with a front and back. An intact grille mapped onto a tailgate can score well on a detail test. Inspect the four vehicle views and scan repeated windows, paving and street markings from above for identical damage.

@@ -1,6 +1,6 @@
 {
   "scene": "scenes/CoralQuay_Arcade.blend",
-  "base_sha256": "c206ee623c5d616043db8242daa9c73e68d7e7461a0cd7cdc4de2d601eb95402",
+  "base_sha256": "c207d70a3d2f11096be7a973173c327a6d6947128bb1ea4b2b6f0ccc25bdeb2a",
   "tests": [
     {
       "id": "LeftSole",
@@ -56,7 +56,7 @@
         -0.0
       ],
       "image": "BC_Quay_Arcade.png",
-      "hex": "E0E9F6",
+      "hex": "E1EAF7",
       "alpha": "opaque"
     },
     {
@@ -74,7 +74,7 @@
         -1.0
       ],
       "image": "BC_Quay_Arcade.png",
-      "hex": "33496A",
+      "hex": "314768",
       "alpha": "opaque"
     },
     {
@@ -110,7 +110,7 @@
         -0.0
       ],
       "image": "BC_Quay_Arcade.png",
-      "hex": "679ABC",
+      "hex": "679ABB",
       "alpha": "opaque"
     },
     {
@@ -128,7 +128,7 @@
         -0.0
       ],
       "image": "BC_Quay_Locker.png",
-      "hex": "3A8CD7",
+      "hex": "5598DB",
       "alpha": "opaque"
     },
     {
@@ -146,7 +146,7 @@
         0.0
       ],
       "image": "BC_Quay_Locker.png",
-      "hex": "C3CCD7",
+      "hex": "C7D0DB",
       "alpha": "opaque"
     },
     {
@@ -164,7 +164,7 @@
         0.9999999403953552
       ],
       "image": "BC_Quay_Locker.png",
-      "hex": "FDFBF3",
+      "hex": "FEFCF4",
       "alpha": "opaque"
     },
     {
@@ -182,7 +182,7 @@
         -1.0
       ],
       "image": "BC_Quay_Locker.png",
-      "hex": "3D5374",
+      "hex": "3C5273",
       "alpha": "opaque"
     },
     {
@@ -200,7 +200,7 @@
         -0.0
       ],
       "image": "BC_Quay_Locker.png",
-      "hex": "FFFFF8",
+      "hex": "F9FAF5",
       "alpha": "opaque"
     },
     {
@@ -208,9 +208,9 @@
       "id": "Paint_12",
       "object": "Quay_ReturnRail",
       "point": [
-        0.006635491982102394,
-        0.13878054147958757,
-        0.5502514743804932
+        0.005122990133240819,
+        0.255482723236084,
+        0.5508779704570771
       ],
       "normal": [
         0.3826819658279419,
@@ -218,7 +218,7 @@
         0.9238800406455994
       ],
       "image": "BC_Quay_ReturnRail.png",
-      "hex": "FBBB62",
+      "hex": "FCBC63",
       "alpha": "opaque"
     },
     {

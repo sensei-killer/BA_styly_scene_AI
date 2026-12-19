@@ -17,8 +17,8 @@ PRIVATE_PATH = re.compile(
 )
 # Only the two inspected, self-contained scene snapshots bypass the text size limit.
 SCENES = {
-    "scenes/CoralQuay_Arcade.blend": "c206ee623c5d616043db8242daa9c73e68d7e7461a0cd7cdc4de2d601eb95402",
-    "scenes/CoralQuay_BookReturn.blend": "3e8e5197133df53baf11928c7a81d955e5927e885335fd53decfef902c1cb6d8",
+    "scenes/CoralQuay_Arcade.blend": "c207d70a3d2f11096be7a973173c327a6d6947128bb1ea4b2b6f0ccc25bdeb2a",
+    "scenes/CoralQuay_BookReturn.blend": "7c87e7e955e50e10e99b09f85bd6b9880fc1a3c997f4379ce2286d064b3f8d06",
 }
 
 

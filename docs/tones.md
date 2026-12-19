@@ -8,6 +8,8 @@ A color family is useful when you know **where it came from**. A sunny render mi
 
 The [street profile](../example/street-tones.json) contains all 24 rounded band means. This unofficial study describes a limited set of street surfaces. It cannot establish an official palette for the game. The [Sunny Quay profile](../example/palette.json) offers 24 separately authored colors for signs, light walls, glazing, hardware and planting.
 
+For sizing and detail, use [the separate texture study](textures.md). Its measurements weight surfaces by area. The color families below give each contributing scene equal weight.
+
 ## Choose a color for a real surface
 
 - **A pale wall.** Start near `BuildingVertical_Light`. Put the dark return inside a recess, then use a small bright stroke along the exposed corner. The vertical group includes dark painted trim. Using its middle value over the entire facade can make a sunny street look dull.

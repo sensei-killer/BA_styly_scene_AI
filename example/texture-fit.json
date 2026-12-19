@@ -1,0 +1,32 @@
+{
+  "kind": "fit",
+  "scene": "scenes/CoralQuay_Arcade.blend",
+  "base_sha256": "c207d70a3d2f11096be7a973173c327a6d6947128bb1ea4b2b6f0ccc25bdeb2a",
+  "out": "build/rail-preview",
+  "apply": false,
+  "paints": [
+    {
+      "id": "WarmEnamel",
+      "ramp": [
+        "282534",
+        "594451",
+        "AA7370",
+        "E4A063",
+        "FFF1CF"
+      ],
+      "mix": 0.27,
+      "retain_chroma": 0.28
+    }
+  ],
+  "pages": [
+    {
+      "image": "BC_Quay_ReturnRail.png",
+      "sha256": "29e7c7c15f915c366fe7def88eb439e3b7659cc5927f14032f467a0970485149",
+      "paint": "WarmEnamel",
+      "size": [
+        24,
+        380
+      ]
+    }
+  ]
+}

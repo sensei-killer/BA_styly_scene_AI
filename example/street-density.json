@@ -1,0 +1,132 @@
+{
+  "scope": "Unofficial daytime UV0 study. StreetFacade covers two main street scenes. Other rows pool matching roles across a set of thirteen urban scenes. Numbers are rounded and area weighted.",
+  "instances": "unique",
+  "roles": {
+    "StreetFacade": {
+      "px_m": [
+        74.5,
+        117.2,
+        146.3
+      ],
+      "detail_mean": 11.7,
+      "blue_minus_red": [
+        -23.8,
+        0.0,
+        27.5
+      ],
+      "luma": [
+        52.8,
+        119.5,
+        203.2
+      ]
+    },
+    "Wall": {
+      "px_m": [
+        55.2,
+        113.0,
+        205.1
+      ],
+      "detail_mean": 5.5,
+      "blue_minus_red": [
+        -66.0,
+        -15.4,
+        17.0
+      ],
+      "luma": [
+        50.5,
+        84.5,
+        174.0
+      ]
+    },
+    "ReflectiveFacade": {
+      "px_m": [
+        74.5,
+        117.1,
+        147.5
+      ],
+      "detail_mean": 11.3,
+      "blue_minus_red": [
+        -23.6,
+        0.9,
+        80.2
+      ],
+      "luma": [
+        52.4,
+        105.6,
+        202.6
+      ]
+    },
+    "StreetProps": {
+      "px_m": [
+        55.4,
+        118.9,
+        209.4
+      ],
+      "detail_mean": 8.5,
+      "blue_minus_red": [
+        -87.2,
+        -16.0,
+        25.4
+      ],
+      "luma": [
+        44.0,
+        101.1,
+        224.5
+      ]
+    },
+    "Roof": {
+      "px_m": [
+        14.8,
+        80.0,
+        145.5
+      ],
+      "detail_mean": 3.2,
+      "blue_minus_red": [
+        -61.3,
+        -16.0,
+        8.0
+      ],
+      "luma": [
+        57.2,
+        106.4,
+        178.3
+      ]
+    },
+    "Sign": {
+      "px_m": [
+        14.3,
+        96.3,
+        124.9
+      ],
+      "detail_mean": 10.2,
+      "blue_minus_red": [
+        -3.2,
+        41.8,
+        64.0
+      ],
+      "luma": [
+        36.5,
+        56.0,
+        151.9
+      ]
+    },
+    "Ground": {
+      "px_m": [
+        33.1,
+        54.0,
+        82.9
+      ],
+      "detail_mean": 4.9,
+      "blue_minus_red": [
+        -66.0,
+        -24.6,
+        12.4
+      ],
+      "luma": [
+        66.0,
+        145.7,
+        200.6
+      ]
+    }
+  }
+}

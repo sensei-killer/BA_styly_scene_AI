@@ -2,6 +2,10 @@
 
 [Home](../README.md) / [Sunny Quay](../example/README.md) / [Tool coverage](../tools/README.md)
 
+## Test texture scale
+
+Run `python tests/texture_smoke.py --blender blender` for the [texture workflow](textures.md). The test compares the bundled arcade against a reference, exercises numerical failures and missing roles, fits a synthetic grid and verifies the reopened result, including a second UV set and linked objects.
+
 ## Test the agent interface
 
 The [CLI](agent-workflow.md) uses Blender for the survey, massing study, example build, inventory and scene audit. The planner, entry calculation and record verification use standard Python.

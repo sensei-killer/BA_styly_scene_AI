@@ -155,7 +155,11 @@ def prepare(tool, r, pins):
             raise ValueError("The receiver is already included. List other casters only.")
         if not set(r.get("mobile", [])) <= set(r["casters"] + [r["object"]]):
             raise ValueError("Identify movable objects among the receiver and named casters")
-    if tool == "tones":
+    if tool == "textures" and r["kind"] == "fit":
+        from texture_schema import check_fit
+
+        check_fit(r)
+    if tool == "tones" or (tool == "textures" and r["kind"] == "measure"):
         source = Path(r["source"]).resolve()
         if source in out.parents:
             raise ValueError("Keep results outside the reference directory")
@@ -169,8 +173,20 @@ def prepare(tool, r, pins):
         files = sorted(source.rglob(pattern)) if source.is_dir() else [source]
         if not files:
             raise ValueError("No matching Blender files")
-        unique((s["role"].lower() for s in r["roles"]), "tone role")
-        if any(len(s["role"]) > 54 for s in r["roles"]):
+        if tool == "tones":
+            unique((s["role"].lower() for s in r["roles"]), "tone role")
+        else:
+            from texture_schema import check_measure, targets
+
+            check_measure(r)
+            if "source_sha256" in r:
+                if source.is_dir():
+                    raise ValueError("Use source_sha256 with one scene")
+                pin(source, ".blend", r["source_sha256"])
+            if "reference" in r:
+                profile = pin(r["reference"], ".json", r["reference_sha256"])
+                r["targets"] = targets(r, read(profile))
+        if tool == "tones" and any(len(s["role"]) > 54 for s in r["roles"]):
             raise ValueError("Leave room for tone suffixes in role names")
         r["sources"] = [{"path": pin(f, ".blend"), "sha256": pins[f.resolve()]} for f in files]
     if "scene" in r:
@@ -267,7 +283,9 @@ def launch(tool, request, blender_path, native, run_process, blender, run_error,
             )
         if "out" in r:
             data["out"] = str(folder)
-            if tool == "edit" and answer["status"] == "ok":
+            if (tool == "edit" or (tool == "textures" and data.get("saved"))) and answer[
+                "status"
+            ] == "ok":
                 target = folder / "Scene.blend"
                 stage = folder / "Pending.blend"
                 if target.exists() or not data.get("readback"):

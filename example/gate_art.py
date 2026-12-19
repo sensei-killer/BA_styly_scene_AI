@@ -124,7 +124,9 @@ def paving():
 
 
 def atlas(folder):
-    art = np.zeros((1024, 1024, 3), np.uint8)
+    from texture_paint import filter_chart
+
+    art = np.zeros((512, 512, 3), np.uint8)
     charts = {}
 
     def place(key, x, y, rgba):
@@ -134,12 +136,12 @@ def atlas(folder):
         )
         charts[key] = (x, y, w, h)
 
-    place("ticket", 8, 8, cabinet())
-    place("side", 276, 8, side())
-    place("paving", 512, 8, paving())
-    place("board", 8, 536, board())
+    place("ticket", 8, 8, filter_chart(cabinet(), 84, 176))
+    place("side", 8, 200, filter_chart(side(), 64, 176))
+    place("paving", 104, 8, filter_chart(paving(), 400, 400))
+    place("board", 8, 420, filter_chart(board(), 352, 48))
     for i, key in enumerate((INK, STEEL, IVORY, "94A7BF", "E0E9F6", BLUE)):
-        place(key, 8 + 42 * i, 696, np.full((24, 24, 3), list(bytes.fromhex(key)), np.uint8))
+        place(key, 8 + 24 * i, 484, np.full((8, 8, 3), list(bytes.fromhex(key)), np.uint8))
     folder.mkdir()
     path = Path(folder) / "CoralGate.png"
     png(path, art)
@@ -168,7 +170,7 @@ def case(charts, name, w, d, h, b, front, side, top, edge):
             coords,
             key,
             uvs=[
-                ((a + 0.5 + u * (dx - 1)) / 1024, 1 - (bp + 0.5 + (1 - v) * (dy - 1)) / 1024)
+                ((a + 0.5 + u * (dx - 1)) / 512, 1 - (bp + 0.5 + (1 - v) * (dy - 1)) / 512)
                 for u, v in uv
             ],
         )

@@ -134,29 +134,18 @@ def face_paint(spec, swatches, rng):
     return c.finish()
 
 
-def atlas(folder, specs, colors, seed, name):
-    width = 1024 if len(specs) <= 4 else 2048
-    side = width // 512
-    data = np.zeros((width, width, 3), np.uint8)
-    charts = {}
-    for i, style in enumerate(specs):
-        rng = np.random.default_rng(seed + i)
-        cell = face_paint(style, colors, rng)
-        x, y = (i % side) * 512, (i // side) * 512
-        data[y : y + 512, x : x + 512] = np.pad(cell, ((8, 8), (8, 8), (0, 0)), mode="edge")
-        charts[style["id"]] = {
-            "x": x + 8,
-            "y": y + 8,
-            "role": style["role"],
-            "style": style["style"],
-            "base_hex": colors[style["role"]],
-            "size": 496,
-            "pad": 8,
-        }
+def atlas(folder, specs, colors, seed, name, skin, budget):
+    from prototype_atlas import allocate
+
+    data, charts = allocate(skin, specs, colors, seed, face_paint, budget)
     target = folder / ("BC_" + name + ".png")
     png(target, data)
     return data, charts, target
 
 
-def project(chart, u, v, width):
-    return ((chart["x"] + 0.5 + 495 * u) / width, 1 - (chart["y"] + 0.5 + 495 * (1 - v)) / width)
+def project(chart, u, v, dimensions):
+    width, height = dimensions
+    return (
+        (chart["x"] + 0.5 + (chart["width"] - 1) * u) / width,
+        1 - (chart["y"] + 0.5 + (chart["height"] - 1) * (1 - v)) / height,
+    )

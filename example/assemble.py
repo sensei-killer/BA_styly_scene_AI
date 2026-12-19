@@ -104,6 +104,14 @@ def run(out, blender=None, render=True):
     result = call("apply", "edit", dict(request, apply=True, out=str(out / "joined")), "EDIT_SAVED")
     base = dict(scene=result["scene"], base_sha256=result["scene_sha256"])
     call("recheck", "check", dict(base, tests=tests), "CHECK_PASSED")
+    measurement = read(ROOT / "example/texture-measure.json")
+    measurement.update(
+        source=base["scene"],
+        source_sha256=base["base_sha256"],
+        out=str(out / "density"),
+        reference=str(ROOT / measurement["reference"]),
+    )
+    call("measure", "textures", measurement, "TEXTURES_MEASURED")
     if render:
         call(
             "view",

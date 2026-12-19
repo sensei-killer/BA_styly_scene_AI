@@ -3,6 +3,7 @@
 
 def schemas():
     from prototype_schema import schema as prototype_schema
+    from texture_schema import schema as texture_schema
     from contract import ID, XYZ, POSITIVE, TEXT, BLEND, FLAG, OUT, NUMBER, array, obj, enum
 
     sha = {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64}
@@ -201,6 +202,10 @@ def schemas():
     shared = {"scene": BLEND, "base_sha256": sha}
     batch = array(tests, 1, 512)
     return {
+        "textures": (
+            "Measure UV0 density by role or fit opaque base pages and verify the saved copy.",
+            texture_schema(sha),
+        ),
         "prototype": (
             "Build one welded shell, architectural wall or swept rail with painted UV0 and separate UV1.",
             prototype_schema(sha),

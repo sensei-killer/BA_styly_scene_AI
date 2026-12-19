@@ -28,6 +28,15 @@ def run(job):
         from studio_practice import practice
 
         return practice(Path(r["out"]))
+    if tool == "textures":
+        if r["kind"] == "fit":
+            from studio_fit import fit
+
+            open_scene(r["scene"])
+            return fit(r, open_scene)
+        from studio_textures import measure
+
+        return measure(r, open_scene)
     if tool == "tones":
         from studio_color import study
 

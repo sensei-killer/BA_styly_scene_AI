@@ -3,6 +3,11 @@
   "name": "Coral_P04_BookDrop",
   "out": "build/book-drop",
   "seed": 1704,
+  "texture_budget": {
+    "px_m": 120,
+    "max_side": 512,
+    "padding": 4
+  },
   "profile": "example/street-tones.json",
   "profile_sha256": "481fc2a1f4c380087c307b4d834f13520d53f4a6ac5e086f1d42967263623bd4",
   "finishes": [

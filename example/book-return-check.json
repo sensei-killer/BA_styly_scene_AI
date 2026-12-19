@@ -1,6 +1,6 @@
 {
   "scene": "scenes/CoralQuay_BookReturn.blend",
-  "base_sha256": "3e8e5197133df53baf11928c7a81d955e5927e885335fd53decfef902c1cb6d8",
+  "base_sha256": "7c87e7e955e50e10e99b09f85bd6b9880fc1a3c997f4379ce2286d064b3f8d06",
   "tests": [
     {
       "id": "LeftSole",
@@ -170,7 +170,7 @@
         -0.0
       ],
       "image": "BC_Coral_P04_BookDrop.png",
-      "hex": "2B5282",
+      "hex": "416089",
       "alpha": "opaque"
     },
     {
@@ -188,7 +188,7 @@
         0.0
       ],
       "image": "BC_Coral_P04_BookDrop.png",
-      "hex": "72859A",
+      "hex": "5D6C7E",
       "alpha": "opaque"
     },
     {
@@ -224,7 +224,7 @@
         0.9999999403953552
       ],
       "image": "BC_Coral_P04_BookDrop.png",
-      "hex": "254D7D",
+      "hex": "264E7E",
       "alpha": "opaque"
     },
     {
@@ -242,7 +242,7 @@
         -1.0
       ],
       "image": "BC_Coral_P04_BookDrop.png",
-      "hex": "284048",
+      "hex": "2A424A",
       "alpha": "opaque"
     },
     {
@@ -296,7 +296,7 @@
         0.0
       ],
       "image": "BC_Coral_P04_BookDrop.png",
-      "hex": "C5BDA5",
+      "hex": "878678",
       "alpha": "opaque"
     }
   ]

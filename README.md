@@ -25,8 +25,9 @@ With Blender on PATH or `BLENDER_BIN` set to its executable, run the checks on e
 ```sh
 python tools/agent.py check example/arcade-check.json
 python tools/agent.py check example/book-return-check.json
+python tools/agent.py textures example/texture-measure.json
 ```
 
 Each call returns one JSON object. To rebuild the [book return](example/book-return.json) in `build/book-drop/`, run `python tools/agent.py prototype example/book-return.json`.
 
-[Agent guide](AGENTS.md) · [Modeling](docs/prototypes.md) · [Scene editing](docs/scene-tools.md) · [Street colors](docs/tones.md) · [Workflow](docs/agent-workflow.md)
+[Agent guide](AGENTS.md) · [Modeling](docs/prototypes.md) · [Scene editing](docs/scene-tools.md) · [Street colors](docs/tones.md) · [Texture budgets](docs/textures.md) · [Workflow](docs/agent-workflow.md)

@@ -1,0 +1,79 @@
+{
+  "kind": "measure",
+  "source": "scenes/CoralQuay_Arcade.blend",
+  "source_sha256": "c207d70a3d2f11096be7a973173c327a6d6947128bb1ea4b2b6f0ccc25bdeb2a",
+  "out": "build/arcade-density",
+  "alpha": "opaque",
+  "require_complete": true,
+  "reference": "example/street-density.json",
+  "reference_sha256": "bfab4b5bc35d376767137cf7a188ea7348f83b2a15483358ca1fb96e4468f9d5",
+  "max_page_side": 1024,
+  "max_texels": 900000,
+  "roles": [
+    {
+      "role": "Storefront",
+      "object": "Quay_Arcade",
+      "surface": "wall",
+      "like": "StreetFacade",
+      "range_density_ratio": [
+        0.75,
+        1.4
+      ],
+      "range_detail": [
+        1.5,
+        8
+      ],
+      "max_bias_delta": 30,
+      "max_p90_px_m": 190,
+      "min_thin_px_m": 70,
+      "max_stretched": 0.05,
+      "max_collapsed": 0.01
+    },
+    {
+      "role": "Locker",
+      "object": "Quay_Locker",
+      "like": "StreetProps",
+      "range_density_ratio": [
+        0.7,
+        1.6
+      ],
+      "range_detail_ratio": [
+        0.9,
+        2.5
+      ]
+    },
+    {
+      "role": "Rail",
+      "object": "*Rail*",
+      "range_px_m": [
+        95,
+        165
+      ],
+      "max_p90_px_m": 190
+    },
+    {
+      "role": "Machines",
+      "object": "Ticket*",
+      "range_px_m": [
+        90,
+        220
+      ]
+    },
+    {
+      "role": "Board",
+      "object": "PierBoard",
+      "range_px_m": [
+        100,
+        245
+      ]
+    },
+    {
+      "role": "Paving",
+      "object": "Plaza"
+    },
+    {
+      "role": "Remainder",
+      "object": "*"
+    }
+  ]
+}

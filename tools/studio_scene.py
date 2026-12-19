@@ -310,6 +310,10 @@ def fingerprint():
         record(key, owner, prop, len(rows))
         groups[key].update(values.tobytes())
 
+    memberships = defaultdict(list)
+    for container in list(bpy.data.collections) + [sc.collection for sc in bpy.data.scenes]:
+        for item in container.objects:
+            memberships[item].append(container.name)
     record("layout", scene.name, scene.unit_settings.scale_length)
     for col in sorted(
         [scene.collection, *scene.collection.children_recursive], key=lambda c: c.name
@@ -321,7 +325,7 @@ def fingerprint():
             o.name,
             o.data.name,
             [list(row) for row in o.matrix_world],
-            sorted(c.name for c in o.users_collection),
+            sorted(memberships[o]),
             [(s.link, s.name) for s in o.material_slots],
             o.hide_render,
             o.hide_viewport,

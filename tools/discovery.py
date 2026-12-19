@@ -22,6 +22,7 @@ SAMPLES = {
     "check": (SCENE_CHECKS[0], "CHECK_PASSED"),
     "prototype": ("shop-wall", "PROTOTYPE_BUILT"),
     "palette": ("palette-demo", "PALETTE_READY"),
+    "textures": ("texture-measure", "TEXTURES_MEASURED"),
 }
 PRACTICE = {
     "catalog": ("catalog", "CATALOG_READ"),
@@ -35,6 +36,7 @@ PRACTICE = {
 PYTHON_ONLY = {"plan", "entry", "verify", "start", "doctor", "palette"}
 DOCS = {
     "palette": "docs/palette.md",
+    "textures": "docs/textures.md",
     "tones": "docs/tones.md",
     "prototype": "docs/prototypes.md",
     **{k: "docs/scene-tools.md" for k in ("practice", "catalog", "edit", "check", "ao", "view")},
@@ -56,6 +58,7 @@ def start():
             "repair a saved scene": ["catalog", "check", "edit", "check", "view"],
             "entrance height": ["inventory", "entry", "check"],
             "sample reference paint": ["survey", "tones", "palette", "check"],
+            "match texture scale and color": ["textures", "view"],
             "rehearse a repair": ["practice", "check", "edit", "check", "ao", "view"],
             "build Sunny Quay": ["build", "audit", "verify"],
         },
@@ -64,6 +67,8 @@ def start():
             CLI + "describe check path",
             CLI + "describe edit instance",
             CLI + "describe prototype wall",
+            CLI + "describe textures measure",
+            CLI + "describe textures fit",
         ],
         "send": CLI + "TOOL REQUEST.json or TOOL - for one UTF-8 JSON object on stdin",
         "practice": CLI + "practice example/practice.json",
@@ -75,6 +80,7 @@ def start():
             "docs/scene-tools.md",
             "docs/prototypes.md",
             "docs/tones.md",
+            "docs/textures.md",
         ],
     }
 
@@ -172,7 +178,7 @@ def describe_one(tool, variant=None):
             row["prepare"] += " and apply the generated repair first"
         if tool in ("audit", "verify"):
             row["prepare"] = "Build Sunny Quay first. Verification also requires a block audit."
-    if tool in ("check", "edit", "palette", "prototype"):
+    if tool in ("check", "edit", "palette", "prototype", "textures"):
         field = {"edit": "ops", "check": "tests"}.get(tool)
         union = schema["properties"][field]["items"] if field else schema
         variants = {v["properties"]["kind"]["enum"][0]: v for v in union["oneOf"]}
@@ -194,6 +200,11 @@ def describe_one(tool, variant=None):
                 schema = variants[variant]
             row.pop("example", None)
             row.pop("expected", None)
+            if tool == "textures":
+                row.update(
+                    example=CLI + "textures example/texture-" + variant + ".json",
+                    expected="TEXTURES_MEASURED" if variant == "measure" else "TEXTURES_PREVIEW",
+                )
             if tool == "prototype":
                 file = {"wall": "shop-wall", "shell": "shop-case", "sweep": "shop-rail"}[variant]
                 row.update(

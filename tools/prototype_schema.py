@@ -29,9 +29,17 @@ def schema(sha):
         "profile": TEXT,
         "profile_sha256": sha,
         "finishes": array(finish, 1, 16),
+        "texture_budget": obj(
+            {
+                "px_m": {"type": "integer", "minimum": 16, "maximum": 1024},
+                "max_side": {"type": "integer", "minimum": 64, "maximum": 2048},
+                "padding": {"type": "integer", "minimum": 2, "maximum": 16},
+            },
+            ("px_m", "max_side", "padding"),
+        ),
         "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     }
-    optional = ("profile", "profile_sha256", "seed")
+    optional = ("profile", "profile_sha256", "seed", "texture_budget")
     ring = obj(
         {"z_m": NUMBER, "width_m": size, "depth_m": size, "bevel_m": size, "center_m": PAIR},
         ("center_m",),

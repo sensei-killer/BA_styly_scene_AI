@@ -43,7 +43,7 @@ def probes(mesh, obj, skin, atlas_rgb, charts, filename):
         t = max(faces, key=lambda tri: tri.area)
         uv = [tuple(mesh.uv_layers[0].uv[i].vector) for i in t.loops]
         for factor in ((0.227, 0.315, 0.458), (0.351, 0.408, 0.241), (0.482, 0.267, 0.251)):
-            u, v = np.dot(factor, uv) * len(atlas_rgb)
+            u, v = np.dot(factor, uv) * atlas_rgb.shape[1::-1]
             if min(abs(u - round(u)), abs(v - round(v))) > 0.01:
                 break
         x, y = int(u), len(atlas_rgb) - 1 - int(v)
@@ -65,6 +65,23 @@ def probes(mesh, obj, skin, atlas_rgb, charts, filename):
     return tests
 
 
+def measure_paint(obj, skin, charts):
+    """Report actual UV0 coverage per finish after reopening, including narrow returns."""
+    from studio_textures import geometry, read_buffer
+    from texture_metrics import footprint, coverage
+    from paint_checks import source
+
+    mesh = obj.data
+    image = source(obj.material_slots[0].material, mesh.uv_layers[0].name).image
+    xyz, uv, _ = geometry(obj, bpy.context.scene.unit_settings.scale_length)
+    rows = footprint(xyz, uv * np.asarray(image.size))
+    polygons = read_buffer(mesh.loop_triangles, "polygon_index", 1, np.int32).ravel()
+    names = np.array([name for name, coords in skin.charts])[polygons]
+    for key, chart in charts.items():
+        chart["coverage"] = coverage(rows[names == key])
+    return coverage(rows)
+
+
 def build(r, open_scene):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     folder = Path(r["out"])
@@ -74,7 +91,10 @@ def build(r, open_scene):
     colors = {
         s["role"]: s["hex"] for s in load_profile(r["profile"], r["profile_sha256"])["swatches"]
     }
-    data, charts, path = atlas(tex, r["finishes"], colors, r.get("seed", 482), r["name"])
+    budget = r.get("texture_budget", {})
+    data, charts, path = atlas(
+        tex, r["finishes"], colors, r.get("seed", 482), r["name"], skin, budget
+    )
     mat = image_material("M_" + r["name"], path)
     mesh = bpy.data.meshes.new("SM_" + r["name"])
     mesh.from_pydata(skin.vertices, [], skin.faces, shade_flat=False)
@@ -83,7 +103,9 @@ def build(r, open_scene):
     mesh.materials.append(mat)
     uv = mesh.uv_layers.new(name="UVMap")
     corners = [
-        project(charts[name], u, v, len(data)) for name, coords in skin.charts for u, v in coords
+        project(charts[name], u, v, data.shape[1::-1])
+        for name, coords in skin.charts
+        for u, v in coords
     ]
     uv.uv.foreach_set("vector", np.asarray(corners, np.float32).ravel())
     mesh.update()
@@ -100,6 +122,7 @@ def build(r, open_scene):
     tests = probes(mesh, obj, skin, data, charts, path.name)
     target = folder / "Prototype.blend"
     readback = save_copy(target, open_scene)
+    actual = measure_paint(bpy.context.scene.objects[r["name"]], skin, charts)
     report = verify(tests, None)
     if report["failed"]:
         raise RuntimeError(
@@ -108,6 +131,22 @@ def build(r, open_scene):
     key = digest(target)
     base = {"scene": str(target), "base_sha256": key}
     save(folder / "check.json", {**base, "tests": tests})
+    density = budget.get("px_m", 120)
+    save(
+        folder / "measure.json",
+        dict(
+            kind="measure",
+            source=str(target),
+            source_sha256=key,
+            out=str(folder / "density"),
+            alpha="opaque",
+            require_complete=True,
+            max_page_side=budget.get("max_side", 2048),
+            roles=[
+                dict(role="Prototype", object=r["name"], range_px_m=[density * 0.5, density * 1.75])
+            ],
+        ),
+    )
     save(
         folder / "view.json",
         {**base, "camera": "PrototypeView", "base_color": True, "out": str(folder / "views")},
@@ -127,6 +166,9 @@ def build(r, open_scene):
         {
             "profile_sha256": r["profile_sha256"],
             "charts": charts,
+            "texture_size": list(data.shape[1::-1]),
+            "target_px_m": density,
+            "coverage": actual,
             "atlas_sha256": digest(path),
             "ao_unwrap": layout,
         },
@@ -143,6 +185,10 @@ def build(r, open_scene):
         front_local=profile["front"],
         material="M_" + r["name"],
         atlas=str(path),
+        texture_size=list(data.shape[1::-1]),
+        target_px_m=density,
+        coverage=actual,
+        measure_request=str(folder / "measure.json"),
         charts=str(folder / "charts.json"),
         profile_sha256=r["profile_sha256"],
         check_request=str(folder / "check.json"),
@@ -162,5 +208,5 @@ def build(r, open_scene):
         status="ok",
         code="PROTOTYPE_BUILT",
         data=detail,
-        next="Render view_request. Set append_op.at_m in an edit preview, then check the actual site and bake AO.",
+        next="Review coverage or run textures with measure_request. Render view_request. Set append_op.at_m in an edit preview, then check the actual site and bake AO.",
     )

@@ -4,6 +4,8 @@
 
 The SceneDesk operations run in a fresh background Blender process. They share the planning tools' JSON interface. No private library, saved worker state or compiled binaries are needed. The regular checker uses Blender and its bundled NumPy. The optional C++ scanner accelerates large triangle batches.
 
+For a painted scene, [measure the UV0 pixel budget](textures.md) before changing image dimensions or matching a facade to its neighbors. The `textures` tool can also preview a new layout and save a checked copy.
+
 ## Inspect a finished scene
 
 Open the [station arcade](../scenes/CoralQuay_Arcade.blend) or the [book return scene](../scenes/CoralQuay_BookReturn.blend) directly in Blender 5.3. Run either check from the repository root.

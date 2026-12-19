@@ -78,6 +78,15 @@ def exercise(folder, blender, native, render):
     recipe["profile"] = str(ROOT / recipe["profile"])
     cabinet = call("prototype", recipe, "PROTOTYPE_BUILT")
     call("check", read(cabinet["check_request"]), "CHECK_PASSED")
+    require(cabinet["texture_size"] == [256, 512], cabinet)
+    density = call("textures", read(cabinet["measure_request"]), "TEXTURES_MEASURED")
+    require(
+        abs(density["roles"]["Prototype"]["px_m"][1] - cabinet["coverage"]["px_m"][1]) < 0.01,
+        "UV density readback",
+    )
+    require(
+        all("coverage" in c for c in read(cabinet["charts"])["charts"].values()), "Missing coverage"
+    )
 
     demo = folder / "demo"
     assembled = run(demo, blender, render)
