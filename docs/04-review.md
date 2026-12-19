@@ -8,13 +8,13 @@
 |---|---|---|---|
 | References | Asset sources, framing, fixed landmarks | Brief, scale guide, conflicting references | Layout decisions |
 | Blockout | Editable boundaries, roads, and massing | Plan, panorama, walking view | Blocks and sight lines |
-| Test block | A storefront and a change in grade | Prototype sheet, palette, texture and normal samples | The prototype before duplicating it |
+| Test block | A storefront and a change in grade | Mesh catalog, palette, texture and normal samples | The prototype before duplicating it |
 | Expansion | A test block that survived export and reimport | Shared instances, collections, stable IDs | Distribution or prototype geometry |
 | Ground contact | Final pavement, slopes, and steps | Reports for entrances, posts, foundations, roots, and overlaps | Placement versus intentional elevation |
 | Export | Approved geometry | Editable copy, base color copy, separate AO, image list, object index | Affected atlases and instances |
 | Delivery | A clean copy of the inputs | Independent import results, matching views, open issues | The specific object and slot in the report |
 
-Use the [review checklist](../templates/review.csv). Keep `NOT_RUN`, `PASS`, `FAIL`, and `N/A` distinct. Give a reason for every `N/A`. A pass needs a count, a camera, and evidence. If you sampled four lighthouses, that's the scope of the result.
+Use the [audit report and visual record](agent-workflow.md) to track the evidence for each decision. Keep `NOT_RUN`, `PASS`, `FAIL`, and `N/A` distinct. Give a reason for every `N/A`. A pass needs a count, a camera, and evidence. If you sampled four lighthouses, that's the scope of the result.
 
 ## Connect the tools to a new project
 

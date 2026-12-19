@@ -180,6 +180,10 @@ class Requests(unittest.TestCase):
                     agent.preflight(data)
             f.write_text(json.dumps(example("checks")), encoding="utf-8")
             self.assertIsNone(agent.preflight(data))
+            settings = example("checks")
+            del settings["require_english_ids"]
+            f.write_text(json.dumps(settings), encoding="utf-8")
+            self.assertIsNone(agent.preflight(data))
             for patch in ({"capture": True}, {"width": 640}):
                 with self.assertRaises(ValueError):
                     agent.preflight({"checks": str(f), **patch})

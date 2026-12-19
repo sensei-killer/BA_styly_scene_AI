@@ -1,6 +1,6 @@
 """Inspect only the staged Git tree, never local untracked references or build logs."""
 import csv
-from html import unescape
+import hashlib
 import io
 import json
 from pathlib import Path, PurePosixPath
@@ -15,9 +15,11 @@ TOP_LEVEL = {"README.md", "AGENTS.md", ".gitignore", ".gitattributes"}
 PRIVATE_PATH = re.compile(
     rb"(?i)(?:[a-z]:[\\/](?:users|projects?|temp|documents)[\\/]|/(?:users|home)/[^/\s]+/)"
 )
-IDEOGRAPHS = re.compile(
-    r"[\u3007\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0002ffff\U00030000-\U000323af]"
-)
+# Only the two inspected, self-contained scene snapshots bypass the text size limit.
+SCENES = {
+    "scenes/CoralQuay_Arcade.blend": "c206ee623c5d616043db8242daa9c73e68d7e7461a0cd7cdc4de2d601eb95402",
+    "scenes/CoralQuay_BookReturn.blend": "3e8e5197133df53baf11928c7a81d955e5927e885335fd53decfef902c1cb6d8",
+}
 
 
 def without_comments(data):
@@ -83,9 +85,13 @@ def validate(files):
         raise ValueError("Run from a staged or cloned repository")
     links = 0
     for name, data in files.items():
-        if not name.isascii():
-            raise ValueError("Use an English file name: " + name)
         path = PurePosixPath(name)
+        if path.is_absolute() or ".." in path.parts or any(ord(c) < 32 for c in name):
+            raise ValueError("Invalid repository path: " + name)
+        if name in SCENES:
+            if not data.startswith(b"BLENDER") or hashlib.sha256(data).hexdigest() != SCENES[name]:
+                raise ValueError("Unexpected Blender snapshot: " + name)
+            continue
         if len(data) > 1024 * 1024 or PRIVATE_PATH.search(data) or b"Blender:" + b"File:" in data:
             raise ValueError("Check size or local path metadata in " + name)
         if path.suffix == ".jpg" and path.parent.as_posix() == "docs/images":
@@ -99,18 +105,15 @@ def validate(files):
             and name != "tools/native/sections.cpp"
             and (
                 path.suffix not in TEXT
-                or path.parts[0] not in {"example", "docs", "tests", "templates", "tools"}
+                or path.parts[0] not in {"example", "docs", "tests", "tools"}
             )
         ):
             raise ValueError("Review file outside publication scope: " + name)
         content = data.decode("utf-8")
         if "\0" in content:
             raise ValueError("Binary in text file: " + name)
-        visible = unescape(content) if path.suffix in {".html", ".md", ".svg"} else content
         if path.suffix == ".json":
-            visible = json.dumps(json.loads(content), ensure_ascii=False)
-        if IDEOGRAPHS.search(content) or IDEOGRAPHS.search(visible):
-            raise ValueError("Use English text in " + name)
+            json.loads(content)
         if path.suffix == ".svg":
             ET.fromstring(data)
         elif path.suffix == ".py":

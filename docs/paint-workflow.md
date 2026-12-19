@@ -14,7 +14,7 @@ The revised cabinet uses **48 quads**. Products, slots, lettering, fasteners, sc
 
 ## 1. Read a reference at three distances
 
-Use a storefront, a prop and a piece of paving from the project's own references. Inspect the actual mesh in wireframe, the UV islands and the base color alone. Measure the intended view on screen. Save a local crop and notes for each decision in the [surface worksheet](../templates/surfaces.csv). Keep the source material private.
+Use a storefront, a prop and a piece of paving from the project's own references. Inspect the actual mesh in wireframe, the UV islands and the base color alone. Measure the intended view on screen. Save a local crop and notes alongside the [surface measurements](../tools/README.md#inspect-a-painted-face). Keep the source material private.
 
 | At this distance | Ask | Example |
 |---|---|---|

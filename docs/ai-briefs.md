@@ -1,12 +1,12 @@
 # Task briefs for an AI-assisted scene
 
-[Home](../README.md) / [Project brief](../templates/brief.md) / [Postmortem](lessons.md)
+[Home](../README.md) / [Site planning](01-layout.md) / [Postmortem](lessons.md)
 
 Replace the bracketed fields and use one prompt at a time. Match the task to the assistant's access to files, images, and Blender. Confirm which references you can share before sending anything to an external service. Keep private scene files local.
 
 ## 1. Read the references and list decisions
 
-> I'm building an original coastal school district on a clear summer day. Reference A sets the panorama. B sets the road network and shore. C is a street model I have permission to use. D is the height guide. List the landmarks that A and B agree on, the contradictions, and the areas neither image shows. Measure at least three examples of doors, windows, and street furniture in C against body height H from D. Identify each sample and its units. Separate measurements, inferences, and open decisions. Deliver a project brief and prototype sheet. Keep the existing layout.
+> I'm building an original coastal school district on a clear summer day. Reference A sets the panorama. B sets the road network and shore. C is a street model I have permission to use. D is the height guide. List the landmarks that A and B agree on, the contradictions, and the areas neither image shows. Measure at least three examples of doors, windows, and street furniture in C against body height H from D. Identify each sample and its units. Separate measurements, inferences, and open decisions. Deliver a project brief and a catalog of the measured prototypes. Keep the existing layout.
 
 Spot-check one door. Did the measurement come from its threshold? If the assistant couldn't access the file or didn't actually measure the mesh, the result should say "unknown."
 
@@ -22,11 +22,11 @@ Overlay the three landmarks and intersections before choosing a version. If an u
 
 ## 3. Finish one corner before expanding
 
-> Work only on [lot ID]. Preserve the curb line and approved entrance elevations. Separate the shelf layer, window layer, and sidewalk props. Give signs, awnings, door recesses, and seating low-poly geometry. Paint window dividers, price tags, packages, and paving detail into an atlas. Explain the use of each prop cluster. Keep doors, tactile strips, and boarding areas clear. Instance tree prototypes with visible gaps in the canopy. Give each vehicle a distinct windshield, rear window, and side windows. Return a local inventory with English IDs, shared mesh counts, matching before-and-after cameras, and items still needing visual review. Work on a copy.
+> Work only on [lot ID]. Preserve the curb line and approved entrance elevations. Separate the shelf layer, window layer, and sidewalk props. Give signs, awnings, door recesses, and seating low-poly geometry. Paint window dividers, price tags, packages, and paving detail into an atlas. Explain the use of each prop cluster. Keep doors, tactile strips, and boarding areas clear. Instance tree prototypes with visible gaps in the canopy. Give each vehicle a distinct windshield, rear window, and side windows. Return a local inventory with descriptive IDs, shared mesh counts, matching before-and-after cameras, and items still needing visual review. Work on a copy.
 
 ### Request a surface pass
 
-> Choose one shop, a prop its customers use and the pavement in front. Inspect the reference mesh and its base color separately. Record material, construction, wear locations and deliberate clean space on the [surface worksheet](../templates/surfaces.csv). Budget UV space using each face's aspect ratio and nearest camera. Paint the exposed side as carefully as the front. Connect controls to product slots and fasteners to real supports. Show the same area in daylight and with base color alone. Use the [surface checks](../tools/README.md#inspect-a-painted-face) on identified faces and report what still requires judgment. Revise any prop that reads only as a colored block.
+> Choose one shop, a prop its customers use and the pavement in front. Inspect the reference mesh and its base color separately. Record material, construction, wear locations and deliberate clean space for each visible face. Budget UV space using each face's aspect ratio and nearest camera. Paint the exposed side as carefully as the front. Connect controls to product slots and fasteners to real supports. Show the same area in daylight and with base color alone. Use the [surface checks](../tools/README.md#inspect-a-painted-face) on identified faces and report what still requires judgment. Revise any prop that reads only as a colored block.
 
 ## 4. Inspect independently, then export
 

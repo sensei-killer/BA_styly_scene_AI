@@ -113,4 +113,4 @@ The scripts draw the base color maps directly into PNGs. The [occlusion workflow
 
 The Blender 5.3 exporter logged `Cannot register a valid material index` for 46 additional instances of shared single-slot meshes. We kept the warnings and checked each imported slot and base color reference. All matched in this example. Expand the checks if you add modifiers or multiple material slots.
 
-The round trip runs on one machine. We haven't tested Unity or automatic material setup in other engines. Generated Blender files, FBX files, and logs can contain local paths. Inspect them before sharing. This repository contains source files, documentation, templates, and selected renders.
+The round trip runs on one machine. We haven't tested Unity or automatic material setup in other engines. Generated Blender files, FBX files, and logs can contain local paths. Inspect them before sharing.

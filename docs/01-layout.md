@@ -16,7 +16,7 @@ Use [the agent workflow](agent-workflow.md) to check a brief and generate a leve
 | Height guide | How a door, countertop, railing, or car seat reads against the same body | Accessories, weapons, and halos that extend beyond the body |
 | AI-generated variations | Options for hidden facades, displays, and colors | New landmarks, moved intersections, a different shoreline, or traffic rules |
 
-Assign each reference an ID in the [project brief](../templates/brief.md). Record its source, the decisions it can inform, and where you can use it. When two images disagree, put both claims on one line and record the decision.
+Give each reference an ID in your project notes. Record its source, the decisions it can inform, and where you can use it. When two images disagree, put both claims on one line and record the decision.
 
 On the island project, the city had to stay on the island, and the SCHALE office had to be near the Sanctum Tower. Those were art direction decisions for this build. A generated bridge to a new district across the water didn't change them.
 

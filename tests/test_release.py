@@ -1,5 +1,6 @@
 """Check the publication rules with small in-memory fixtures."""
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -7,7 +8,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from check_release import validate, without_comments
+from check_release import SCENES, validate, without_comments
 
 
 class Publication(unittest.TestCase):
@@ -32,16 +33,33 @@ class Publication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing link"):
             self.check({"README.md": b"[Missing](docs/draft.md)"})
 
-    def test_public_text_and_names(self):
-        marker = chr(0x4E00)
-        for filename, data in [
-            ("docs/" + marker + ".md", b"Draft"),
-            ("templates/brief.md", marker.encode()),
-            ("example/scene.json", json.dumps({"title": marker}).encode()),
-            ("tools/entry.html", ("<p>&#%d;</p>" % ord(marker)).encode()),
-        ]:
-            with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, "English"):
-                self.check({filename: data})
+    def test_localized_project_notes(self):
+        label = chr(0x4E00)
+        self.check({"docs/" + label + ".md": label.encode("utf8")})
+        self.check({"example/scene.json": json.dumps({"title": label}).encode()})
+        for name in ("docs/../local/source.md", "docs/bad\nname.md"):
+            with self.assertRaises(ValueError):
+                self.check({name: b"Draft"})
+
+    def test_published_blends_and_requests(self):
+        root = Path(__file__).resolve().parents[1]
+        requests = {"arcade": 21, "book-return": 19}
+        checked = set()
+        for slug, count in requests.items():
+            path = root / "example" / (slug + "-check.json")
+            request = json.loads(path.read_text("utf-8"))
+            name = request["scene"]
+            data = (root / name).read_bytes()
+            self.assertEqual(SCENES[name], hashlib.sha256(data).hexdigest())
+            self.assertEqual(request["base_sha256"], SCENES[name])
+            self.assertEqual(len(request["tests"]), count)
+            self.check({name: data})
+            checked.add(name)
+            with self.assertRaisesRegex(ValueError, "Unexpected Blender snapshot"):
+                self.check({name: data + b"changed"})
+        self.assertEqual(checked, set(SCENES))
+        with self.assertRaises(ValueError):
+            self.check({"scenes/unverified.blend": b"BLENDER"})
 
     def test_only_the_reviewed_native_source(self):
         self.check({"tools/native/sections.cpp": b"// test"})

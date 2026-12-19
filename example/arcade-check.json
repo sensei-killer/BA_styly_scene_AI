@@ -1,0 +1,355 @@
+{
+  "scene": "scenes/CoralQuay_Arcade.blend",
+  "base_sha256": "c206ee623c5d616043db8242daa9c73e68d7e7461a0cd7cdc4de2d601eb95402",
+  "tests": [
+    {
+      "id": "LeftSole",
+      "kind": "footing",
+      "object": "Ticket_A",
+      "hosts": [
+        "Plaza"
+      ]
+    },
+    {
+      "id": "Fasteners",
+      "kind": "assembly",
+      "objects": [
+        "WestPost",
+        "EastPost",
+        "PierBoard"
+      ],
+      "roots": [
+        "WestPost",
+        "EastPost"
+      ]
+    },
+    {
+      "id": "Paint_2",
+      "kind": "color",
+      "object": "Ticket_A",
+      "image": "CoralGate.png",
+      "point": [
+        -0.1,
+        -0.2,
+        0.17
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "role": "CafeOrange",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_3",
+      "object": "Quay_Arcade",
+      "point": [
+        0.31667999088764187,
+        0.0,
+        1.9398400373458862
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "image": "BC_Quay_Arcade.png",
+      "hex": "E0E9F6",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_4",
+      "object": "Quay_Arcade",
+      "point": [
+        -0.31667999088764187,
+        0.1614099968969822,
+        1.7200000286102295
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "image": "BC_Quay_Arcade.png",
+      "hex": "33496A",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_5",
+      "object": "Quay_Arcade",
+      "point": [
+        -1.2710999637842177,
+        0.23999999463558197,
+        1.1196799973249436
+      ],
+      "normal": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "image": "BC_Quay_Arcade.png",
+      "hex": "FDFBF3",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_6",
+      "object": "Quay_Arcade",
+      "point": [
+        -0.8889000028371811,
+        0.0949999988079071,
+        1.1196799973249436
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "image": "BC_Quay_Arcade.png",
+      "hex": "679ABC",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_7",
+      "object": "Quay_Locker",
+      "point": [
+        0.14960399401187896,
+        -0.2150000035762787,
+        0.5122000008076429
+      ],
+      "normal": [
+        -0.0,
+        -0.9999999403953552,
+        -0.0
+      ],
+      "image": "BC_Quay_Locker.png",
+      "hex": "3A8CD7",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_8",
+      "object": "Quay_Locker",
+      "point": [
+        -0.14960399401187896,
+        0.2150000035762787,
+        0.5122000008076429
+      ],
+      "normal": [
+        -0.0,
+        0.9999999403953552,
+        0.0
+      ],
+      "image": "BC_Quay_Locker.png",
+      "hex": "C3CCD7",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_9",
+      "object": "Quay_Locker",
+      "point": [
+        0.15319500035047534,
+        -0.022154997333884235,
+        1.1549999713897705
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        0.9999999403953552
+      ],
+      "image": "BC_Quay_Locker.png",
+      "hex": "FDFBF3",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_10",
+      "object": "Quay_Locker",
+      "point": [
+        -0.03240299713611601,
+        0.09798600174486637,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -0.0,
+        -1.0
+      ],
+      "image": "BC_Quay_Locker.png",
+      "hex": "3D5374",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_11",
+      "object": "Quay_Locker",
+      "point": [
+        0.14960399401187896,
+        -0.2150000035762787,
+        1.0595399978160858
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "image": "BC_Quay_Locker.png",
+      "hex": "FFFFF8",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_12",
+      "object": "Quay_ReturnRail",
+      "point": [
+        0.006635491982102394,
+        0.13878054147958757,
+        0.5502514743804932
+      ],
+      "normal": [
+        0.3826819658279419,
+        0.0,
+        0.9238800406455994
+      ],
+      "image": "BC_Quay_ReturnRail.png",
+      "hex": "FBBB62",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Paint_13",
+      "object": "Quay_ReturnRail",
+      "point": [
+        0.008879849564284087,
+        0.5013661463856697,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "image": "BC_Quay_ReturnRail.png",
+      "hex": "596D90",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "joint",
+      "id": "Floor_0",
+      "objects": [
+        "Plaza",
+        "Quay_Arcade"
+      ],
+      "min_area_m2": 0.0001
+    },
+    {
+      "kind": "joint",
+      "id": "Floor_1",
+      "objects": [
+        "Plaza",
+        "Quay_Locker"
+      ],
+      "min_area_m2": 0.0001
+    },
+    {
+      "kind": "joint",
+      "id": "Floor_2",
+      "objects": [
+        "Plaza",
+        "Quay_ReturnRail"
+      ],
+      "min_area_m2": 0.0001
+    },
+    {
+      "kind": "joint",
+      "id": "Floor_3",
+      "objects": [
+        "Plaza",
+        "EastRail"
+      ],
+      "min_area_m2": 0.0001
+    },
+    {
+      "kind": "portal",
+      "id": "Door",
+      "object": "Quay_Arcade",
+      "point": [
+        0,
+        0.12,
+        0
+      ],
+      "front": [
+        0,
+        -1,
+        0
+      ],
+      "width_m": 1.1,
+      "height_m": 1.65,
+      "depth_m": 0.58,
+      "hosts": [
+        "Plaza"
+      ],
+      "obstacles": [
+        "Ticket_A",
+        "PierBoard",
+        "WestPost",
+        "EastPost",
+        "Quay_Arcade",
+        "Quay_Locker",
+        "Quay_ReturnRail",
+        "EastRail"
+      ]
+    },
+    {
+      "kind": "path",
+      "id": "Aisle",
+      "start_m": [
+        0,
+        -1.4,
+        0
+      ],
+      "end_m": [
+        0,
+        1.5,
+        0
+      ],
+      "width_m": 1,
+      "height_m": 1.32,
+      "hosts": [
+        "Plaza"
+      ],
+      "obstacles": [
+        "Ticket_A",
+        "PierBoard",
+        "WestPost",
+        "EastPost",
+        "Quay_Arcade",
+        "Quay_Locker",
+        "Quay_ReturnRail",
+        "EastRail"
+      ]
+    },
+    {
+      "kind": "overlap",
+      "id": "Seating",
+      "objects": [
+        "Plaza",
+        "Ticket_A",
+        "PierBoard",
+        "WestPost",
+        "EastPost",
+        "Quay_Arcade",
+        "Quay_Locker",
+        "Quay_ReturnRail",
+        "EastRail"
+      ],
+      "mode": "all"
+    }
+  ]
+}

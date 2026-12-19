@@ -20,7 +20,7 @@ Every time a fix creates another problem, save the view that caught it. Add a te
 | A windshield was missing or looked like office windows | We skipped the head-on view and reused the wrong atlas region | Save front, rear, side, and front three-quarter views. Unwrap the recessed glass along the actual vehicle opening |
 | The hills looked like a different scene | Terrain patterns, values, and edges had their own scale and palette | Compare the roadside, canopy shade, steep slopes, and skyline in one view. Unify base colors, soften transitions, and look for flipped UVs |
 | **Demo** A straight line appeared beside the crosswalk | The UVs were continuous, but the noise and brush marks stopped at the edge of the tile | Compare the seam location to the repeat period. Tile each layer separately. Recheck both axes at smaller mip levels |
-| Export reduced object names to numbers | A cleanup script stripped the descriptive parts of the names | Assign English IDs by district, block, prototype, variant, and instance. Keep a rename map and reconcile builds by stable ID |
+| Export reduced object names to numbers | A cleanup script stripped the descriptive parts of the names | Assign descriptive IDs by district, block, prototype, variant, and instance. Keep a rename map and reconcile builds by stable ID |
 | The editable scene and the export drifted apart | Scene files, maps, indexes, and archives could each go stale independently | Build both versions from one source in a fresh folder. Verify the import, then package the matching index and previews |
 
 ## A full atlas can hide an empty machine

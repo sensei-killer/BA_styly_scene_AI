@@ -6,10 +6,11 @@ import platform
 import shutil
 import sys
 
-from contract import TOOLS
+from contract import TOOLS, read
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = "python tools/agent.py "
+SCENE_CHECKS = ("arcade-check", "book-return-check")
 SAMPLES = {
     "plan": ("brief", "PLAN_CHECKED"),
     "blockout": ("blockout", "BLOCKOUT_BUILT"),
@@ -18,13 +19,13 @@ SAMPLES = {
     "audit": ("audit", "BLOCK_MEASURED"),
     "verify": ("verify", "REVIEW_PENDING"),
     "practice": ("practice", "PRACTICE_READY"),
+    "check": (SCENE_CHECKS[0], "CHECK_PASSED"),
     "prototype": ("shop-wall", "PROTOTYPE_BUILT"),
     "palette": ("palette-demo", "PALETTE_READY"),
 }
 PRACTICE = {
     "catalog": ("catalog", "CATALOG_READ"),
     "view": ("view", "VIEWS_RENDERED"),
-    "check": ("broken", "CHECK_FAILED"),
     "edit": ("preview", "EDIT_PREVIEW"),
     "ao": ("ao", "AO_BAKED"),
     "tones": ("tones", "TONES_MEASURED"),
@@ -48,6 +49,7 @@ def start():
             CLI + "plan example/brief.json",
             CLI + "palette example/palette-demo.json",
         ],
+        "included_scenes": [CLI + "check example/" + name + ".json" for name in SCENE_CHECKS],
         "routes": {
             "new street": ["plan", "blockout", "catalog", "edit", "check", "audit", "verify"],
             "make a reusable prop": ["prototype", "view", "edit", "check", "ao"],
@@ -225,6 +227,7 @@ def describe_one(tool, variant=None):
                     ],
                 }
             if tool == "check" and variant == "path":
+                row["prepare"] = CLI + "practice example/practice.json"
                 row["request"] = {
                     "scene": "build/practice/CoralGate.blend",
                     "tests": [
@@ -241,6 +244,17 @@ def describe_one(tool, variant=None):
                     ],
                 }
                 row["expected"] = "CHECK_FAILED"
+            elif tool == "check":
+                for name in SCENE_CHECKS:
+                    path = ROOT / "example" / (name + ".json")
+                    if not path.is_file():
+                        continue
+                    sample = read(path)
+                    test = next((t for t in sample["tests"] if t["kind"] == variant), None)
+                    if test:
+                        row["request"] = {**sample, "tests": [test]}
+                        row["expected"] = "CHECK_PASSED"
+                        break
     elif variant:
         raise ValueError("This operation has no tagged variants.")
     row["inputSchema"] = schema

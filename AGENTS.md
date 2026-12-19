@@ -1,13 +1,21 @@
 # Working on a Blue Archive-inspired environment
 
-Use this file as the starting point for a scene task. The artist's brief defines the project. The numbers in the example apply to one practice block. Keep this repository and its commit messages in English. Keep private reviews, source art, game assets, and generated builds out of Git.
-
 ## Start a new session
 
 1. Run `python tools/agent.py` from the repo root for a compact menu. Run `python tools/agent.py doctor` for local prerequisites. Use `--blender` or `BLENDER_BIN` to select a trusted Blender 5.3 executable. No service, add-on, skill or game library is required.
 2. Read `python tools/agent.py describe TOOL`. For an individual operation use `describe edit instance`, `describe check portal`, `describe prototype wall` or `describe palette extract`. Use the large `describe` response only when you need the entire catalog.
 3. Send `python tools/agent.py TOOL REQUEST.json` or one UTF-8 object to `python tools/agent.py TOOL -`. Resolve paths from the calling directory. Read `status`, `code`, `data` and `next` together. Exit 2 means invalid input, 3 a failed measurement or stale data, 4 a runtime error and 5 a pending review.
-4. For a first run try `python tools/agent.py plan example/brief.json` and `python tools/agent.py palette example/palette-demo.json`. With Blender, run `python tools/agent.py practice example/practice.json`. Follow the returned `data.steps` in order. Expect the first `check` to fail with `RightSole` and `Walk`. For a complete original build and repair see [the example client](example/assemble.py).
+4. Choose a first run from the table below.
+
+| Goal | Command | Expected result |
+| --- | --- | --- |
+| Try the CLI without Blender | `python tools/agent.py plan example/brief.json` | `PLAN_CHECKED` |
+| Inspect the station arcade | `python tools/agent.py check example/arcade-check.json` | 21 checks pass |
+| Inspect the station with a book return | `python tools/agent.py check example/book-return-check.json` | 19 checks pass |
+| Rebuild the cabinet | `python tools/agent.py prototype example/book-return.json` | A new asset under `build/book-drop/` |
+| Practice a repair | `python tools/agent.py practice example/practice.json` | Follow `data.steps`. The first check should flag `RightSole` and `Walk` |
+
+See [the example client](example/assemble.py) for a complete build and repair.
 
 ## Choose the tool for the current task
 
@@ -26,7 +34,7 @@ Use this file as the starting point for a scene task. The artist's brief defines
 | Troubleshoot an entrance | `entry` using the unpatched section | Datum choice, offset in meters or a request for a section |
 | Practice the workflow | `build`, then `audit` with the supplied requests | Sunny Quay, four site views, a daylight/base color pair and the separate AO proofs |
 | Bake or revise occlusion | [Classify receivers and contributors](docs/ambient-occlusion.md), then `audit` with `ao_probes` | Mask locations, contact and open readings, empty bay, move and rebake comparison |
-| Finish a painted prototype | `inventory` with `face_objects`, then `audit` with `surfaces` and `paint_camera` | [Surface worksheet](templates/surfaces.csv), short UV spans, filtered detail, matched close-ups and visual findings |
+| Finish a painted prototype | `inventory` with `face_objects`, then `audit` with `surfaces` and `paint_camera` | [UV spans and filtered detail](tools/README.md#inspect-a-painted-face), matched close-ups and visual findings |
 | Inspect an existing scene | `inventory`, mark the supports, then `audit` | Exact scope, measurements, failures and excluded work |
 | Check a reviewed block | `verify` with the audit directory | Stale evidence, outstanding visual decisions or a reviewed block |
 
@@ -36,7 +44,7 @@ Use this file as the starting point for a scene task. The artist's brief defines
 
 1. **Measure.** Preserve the original files. Log which reference controls the plan, skyline, construction and scale. Measure the body without accessories. Mark unknowns. Use a fresh folder under `local/` for private inputs and `build/` for results.
 2. **Plan.** Work in meters for the site. Reserve lots, walks, service access and entry clearances. Draw the approved land boundary and identify permitted overwater structures separately. Fix the plan, overview, street and low cameras. Review the study at the intended angles. Resolve plan failures before duplicating buildings.
-3. **Build one corner.** Start with the shop wall, opening, roof and sidewalk. Model silhouette, thickness, recesses and contact surfaces. Paint fine divisions, packaging, decals and small color shifts. Use district, block and function in English IDs. Separate the building, furniture and planting collections. Keep one prototype per reusable design.
+3. **Build one corner.** Start with the shop wall, opening, roof and sidewalk. Model silhouette, thickness, recesses and contact surfaces. Paint fine divisions, packaging, decals and small color shifts. Use the district, block and function to give each object a stable ID. Separate the building, furniture and planting collections. Keep one prototype per reusable design.
 4. **Check the entrance.** Find the original section before adding steps. Use the top for a flush entry and the bottom for a supported sill. Preserve an intentional stair flight and check both ends. Never snap the building to its lowest vertex. Compare all doors and attachments before moving the assembly.
 5. **Dress and shade.** Give each prop group a use. Leave the door swing, boarding area and walking strip clear. Check tree roots and canopy gaps, four vehicle angles and both ends of every pier. Keep custom corner normals, sRGB base color on UV0 and separate linear AO on UV1 where used. Leave sunlight and reflections adjustable.
 6. **Test.** Save a copy. Measure it against the brief and named checks. Inspect the same four views and any additional close-ups the task needs. A changed prototype affects all its instances. Recheck the affected blocks and rebake occlusion when geometry changes.
@@ -53,7 +61,7 @@ Follow the [paint workflow](docs/paint-workflow.md) on one corner first. Inspect
 
 ## Before signing off on ambient occlusion
 
-- Fill in the [bake sheet](templates/occlusion.csv). Keep moving traffic, temporary props and their shadows out of the site bake. Use an isolated local pass for the vehicle itself. Preserve the saved visibility of every object.
+- List receivers and casters in the [AO request](docs/scene-tools.md#bake-a-receiver). Keep moving traffic, temporary props and their shadows out of the site bake. Use an isolated local pass for the vehicle itself. Preserve the saved visibility of every object.
 - Check the raw linear mask and a daylight pair with identical framing. Measure an open patch, a sheltered contact and several points under a removable object. Move that object and rebake. Compare the actual maps before accepting the result.
 - If a dark shape remains, inspect the real geometry and normals at the failed probe. Correct the obstruction or UVs and repeat the test. Keep base color and real-time sun shadows independent. Follow [the worked example](docs/ambient-occlusion.md).
 

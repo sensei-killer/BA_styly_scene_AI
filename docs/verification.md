@@ -43,7 +43,7 @@ python tools/run.py --blender blender --out build/repro-01 --self-test --render
 | Failure controls | Including the van in the site bake failed all three bay probes. An incorrect mask, a point above the road and a false limit failed in an independent audit |
 | FBX | 72 mesh objects and 26 unique meshes after reimport. Maximum differences in local position and UVs were both zero. Largest corner normal difference was about 0.0148 degrees |
 
-Blender's FBX exporter issued 46 material index warnings for the shared meshes. We kept the log and compared slot names on every instance, mesh sharing, and base color references after import. They matched in this static, single-slot demo. If you change the prototypes, update the prototype sheet, views, and expected results, then rerun the checks. Rendered pixels can vary by machine.
+Blender's FBX exporter issued 46 material index warnings for the shared meshes. We kept the log and compared slot names on every instance, mesh sharing, and base color references after import. They matched in this static, single-slot demo. If you change the prototypes, update the mesh catalog, views and expected results, then rerun the checks. Rendered pixels can vary by machine.
 
 ### AO regression controls
 
@@ -94,12 +94,12 @@ python -B tests/studio_smoke.py
 python -B tests/blender_smoke.py
 ```
 
-The [studio regression](../tests/studio_smoke.py) invokes the CLI from a new path containing spaces. It generates the kiosk fault, creates and assembles the three local prototypes, reads the saved file back, and checks negative controls. They include a rotated wall with an off-wall portal, a thin sign between ramp probes, duplicate bearing faces, a swapped-color PNG with unchanged detail, a wrong supporting host, an unsupported sign, stale writes and overlapping UV1. A meter prototype is appended into a centimeter scene and measured after linking and reopening. The test also moves an excluded caster, compares the masks and requires an included-caster control to differ.
+The [studio regression](../tests/studio_smoke.py) invokes the CLI from a new path containing spaces. It checks both Coral Quay scenes, rebuilds the book return and runs the new cabinet's color checks. It then generates the kiosk fault, creates and assembles the three local prototypes, reads the saved file back, and checks negative controls. They include a rotated wall with an off-wall portal, a thin sign between ramp probes, duplicate bearing faces, a swapped-color PNG with unchanged detail, a wrong supporting host, an unsupported sign, stale writes and overlapping UV1. A meter prototype is appended into a centimeter scene and measured after linking and reopening. The test also moves an excluded caster, compares the masks and requires an included-caster control to differ.
 
 For optional native parity, install a trusted C++17 compiler and NumPy on the host. Set `TEST_NATIVE=1` before running the unit suite, then run `python -B tests/studio_smoke.py --native`. The random-triangle control compares the measured lengths, areas and witnesses of the compiled and portable classifiers. The compiled library is temporary. This control covers the tested classifiers, without certifying unrelated city geometry.
 
 ## Before publishing
 
-Stage the intended files with `git add` and run `python tools/check_release.py`. It reads the Git index, checks the allowed file types, flags local paths and unexpected text, follows relative links, checks CSV row widths, parses JSON and SVG, and compiles Python sources. It also rejects JPEG comments and common metadata blocks such as EXIF.
+Stage the intended files with `git add` and run `python tools/check_release.py`. It reads the Git index, checks the allowed file types, flags local paths, follows relative links, checks CSV row widths, parses JSON and SVG, and compiles Python sources. It verifies both bundled Blender files against their reviewed SHA-256 digests and rejects JPEG comments and common metadata blocks such as EXIF.
 
 Blender can write a project path into image metadata even with no visible watermark. The demo turns off render stamps. Review the images, asset sources, filenames, and commit history yourself before publishing. The script only sees the staged snapshot.

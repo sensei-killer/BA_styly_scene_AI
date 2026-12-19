@@ -1,6 +1,6 @@
 # Should the building sit lower, or does it need steps?
 
-[Postmortem](lessons.md) / [Review checklist](../templates/review.csv) / [Home](../README.md)
+[Postmortem](lessons.md) / [Review and delivery](04-review.md) / [Home](../README.md)
 
 **On the island, four floating entrances were placement problems.** The earliest versions of Glass Tower 8, the waterfront department store, Apartment 07, and the main school building each had a thin threshold slab. We added one or two full steps later, while fixing gaps. For a street-level store, start with the original slab and lower the entrance to the sidewalk. Keep the main staircase at the Sanctum Tower. That flight was part of the design from the start.
 
@@ -59,4 +59,4 @@ These offsets apply to the **original entrance**. If you start from the repaired
 - If all doors need roughly the same correction, try moving the building and its attached porch, lights, and pipes together on a copy. Leave the streets and freestanding props in place. Recheck wall bases, display windows, side doors, overhead walkways, and roof connections.
 - If one entrance is off, adjust its opening, frame, slab, or landing locally. If many instances share a mesh, compare the same door on different lots before editing the prototype.
 - Keep a deliberate stair flight where the design calls for one. At the Sanctum Tower the repair belonged at the edges, where the stairs met the lawn and street furniture.
-- Record the chosen surface on the [prototype sheet](../templates/prototypes.csv). Recheck support, overlapping faces, collisions, and AO. Compare the same low-angle views before and after the fix.
+- Record the chosen surface in the [support profile](scene-tools.md#reuse-a-support-profile). Recheck support, overlapping faces, collisions, and AO. Compare the same low-angle views before and after the fix.

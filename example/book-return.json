@@ -1,0 +1,228 @@
+{
+  "kind": "shell",
+  "name": "Coral_P04_BookDrop",
+  "out": "build/book-drop",
+  "seed": 1704,
+  "profile": "example/street-tones.json",
+  "profile_sha256": "481fc2a1f4c380087c307b4d834f13520d53f4a6ac5e086f1d42967263623bd4",
+  "finishes": [
+    {
+      "id": "Returns",
+      "role": "StreetProps_Light",
+      "style": "access",
+      "label": "LIBRARY 04",
+      "ink": "Sign_Shade",
+      "accent": "ReflectiveVertical_Body",
+      "wear": 0.34
+    },
+    {
+      "id": "AirIntake",
+      "role": "ReflectiveVertical_Body",
+      "style": "vent",
+      "ink": "Sign_Shade",
+      "wear": 0.12
+    },
+    {
+      "id": "Title",
+      "role": "ReflectiveVertical_Body",
+      "style": "sign",
+      "ink": "StreetProps_Light",
+      "accent": "Sign_Body",
+      "label": "BOOK DROP"
+    },
+    {
+      "id": "Rail",
+      "role": "ReflectiveVertical_Body",
+      "style": "enamel",
+      "ink": "Sign_Body",
+      "wear": 0.04
+    },
+    {
+      "id": "Toe",
+      "role": "Sign_Body",
+      "style": "enamel",
+      "ink": "Sign_Shade",
+      "wear": 0.55
+    },
+    {
+      "id": "Cap",
+      "role": "StreetProps_Light",
+      "style": "enamel",
+      "wear": 0.08
+    },
+    {
+      "id": "Rear",
+      "role": "ReflectiveVertical_Body",
+      "style": "enamel",
+      "wear": 0.06
+    },
+    {
+      "id": "RearID",
+      "role": "StreetProps_Light",
+      "style": "sign",
+      "ink": "Sign_Body",
+      "accent": "ReflectiveVertical_Body",
+      "label": "QUAY 04"
+    }
+  ],
+  "rings": [
+    {
+      "z_m": 0,
+      "width_m": 0.59,
+      "depth_m": 0.39,
+      "bevel_m": 0.045,
+      "center_m": [
+        0,
+        0.02
+      ]
+    },
+    {
+      "z_m": 0.09,
+      "width_m": 0.59,
+      "depth_m": 0.39,
+      "bevel_m": 0.045,
+      "center_m": [
+        0,
+        0.02
+      ]
+    },
+    {
+      "z_m": 0.13,
+      "width_m": 0.73,
+      "depth_m": 0.49,
+      "bevel_m": 0.052,
+      "center_m": [
+        0,
+        0
+      ]
+    },
+    {
+      "z_m": 0.175,
+      "width_m": 0.73,
+      "depth_m": 0.49,
+      "bevel_m": 0.052,
+      "center_m": [
+        0,
+        0
+      ]
+    },
+    {
+      "z_m": 0.19,
+      "width_m": 0.71,
+      "depth_m": 0.47,
+      "bevel_m": 0.045,
+      "center_m": [
+        0,
+        0
+      ]
+    },
+    {
+      "z_m": 1.01,
+      "width_m": 0.71,
+      "depth_m": 0.47,
+      "bevel_m": 0.045,
+      "center_m": [
+        0,
+        0
+      ]
+    },
+    {
+      "z_m": 1.065,
+      "width_m": 0.79,
+      "depth_m": 0.6,
+      "bevel_m": 0.055,
+      "center_m": [
+        0,
+        -0.04
+      ]
+    },
+    {
+      "z_m": 1.19,
+      "width_m": 0.79,
+      "depth_m": 0.6,
+      "bevel_m": 0.055,
+      "center_m": [
+        0,
+        -0.04
+      ]
+    },
+    {
+      "z_m": 1.213,
+      "width_m": 0.79,
+      "depth_m": 0.6,
+      "bevel_m": 0.055,
+      "center_m": [
+        0,
+        -0.04
+      ]
+    },
+    {
+      "z_m": 1.265,
+      "width_m": 0.69,
+      "depth_m": 0.5,
+      "bevel_m": 0.04,
+      "center_m": [
+        0,
+        -0.018
+      ]
+    }
+  ],
+  "bands": [
+    {
+      "front": "Toe",
+      "side": "Toe",
+      "edge": "Toe",
+      "back": "Toe"
+    },
+    {
+      "front": "Rail",
+      "side": "Rail",
+      "edge": "Rail",
+      "back": "Rail"
+    },
+    {
+      "front": "Rail",
+      "side": "Rail",
+      "edge": "Rail",
+      "back": "Rail"
+    },
+    {
+      "front": "Cap",
+      "side": "Cap",
+      "edge": "Cap",
+      "back": "Cap"
+    },
+    {
+      "front": "Returns",
+      "side": "AirIntake",
+      "edge": "Rail",
+      "back": "Rear"
+    },
+    {
+      "front": "Toe",
+      "side": "Toe",
+      "edge": "Toe",
+      "back": "Toe"
+    },
+    {
+      "front": "Title",
+      "side": "Rail",
+      "edge": "Rail",
+      "back": "RearID"
+    },
+    {
+      "front": "Cap",
+      "side": "Cap",
+      "edge": "Cap",
+      "back": "Cap"
+    },
+    {
+      "front": "Rail",
+      "side": "Rail",
+      "edge": "Rail",
+      "back": "Rail"
+    }
+  ],
+  "top": "Rail",
+  "bottom": "Toe"
+}

@@ -79,7 +79,7 @@ def audit(config, brief=None):
             groups.append(root)
         for block in groups:
             if not re.fullmatch("(?=.{1,63}$)(?:[0-9]+_)?[A-Za-z][A-Za-z0-9_]*", block.name):
-                fail("ID_FORMAT", block.name, "Use an English identifier with underscores")
+                fail("ID_FORMAT", block.name, "Check the ASCII name format and 63-character limit")
     for camera in config.get("required_cameras", []):
         if camera not in scene.objects or scene.objects[camera].type != "CAMERA":
             fail("CAMERA", camera, "Required camera missing")

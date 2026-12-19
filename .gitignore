@@ -6,6 +6,8 @@
 /assets/
 /private/
 *.blend*
+!/scenes/CoralQuay_Arcade.blend
+!/scenes/CoralQuay_BookReturn.blend
 *.fbx
 *.obj
 *.glb

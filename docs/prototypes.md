@@ -45,7 +45,7 @@ Use [shop-wall.json](../example/shop-wall.json) or `describe prototype wall`. Th
 
 ### A continuous body
 
-Use [shop-case.json](../example/shop-case.json) or `describe prototype shell`. Each horizontal ring defines width, depth, center, bevel and height. Keep the heights increasing. Put one band between each pair. Offset or resize the next ring for a shoulder or toe kick. The body has a single top and bottom. The bands have no internal lids. Select separate front, side, back and bevel finishes where they differ.
+Compare [the parcel locker](../example/shop-case.json) with [the book return](../example/book-return.json). Run `python tools/agent.py describe prototype shell` for the schema. Each horizontal ring defines width, depth, center, bevel and height. Keep the heights increasing. Put one band between each pair. Offset or resize the next ring for a shoulder or toe kick. The body has a single top and bottom. The bands have no internal lids. Select separate front, side, back and bevel finishes where they differ.
 
 ### A continuous rail
 

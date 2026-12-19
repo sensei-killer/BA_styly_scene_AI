@@ -4,6 +4,19 @@
 
 The SceneDesk operations run in a fresh background Blender process. They share the planning tools' JSON interface. No private library, saved worker state or compiled binaries are needed. The regular checker uses Blender and its bundled NumPy. The optional C++ scanner accelerates large triangle batches.
 
+## Inspect a finished scene
+
+Open the [station arcade](../scenes/CoralQuay_Arcade.blend) or the [book return scene](../scenes/CoralQuay_BookReturn.blend) directly in Blender 5.3. Run either check from the repository root.
+
+```sh
+python tools/agent.py check example/arcade-check.json
+python tools/agent.py check example/book-return-check.json
+```
+
+Expect `CHECK_PASSED` with 21 and 19 named tests respectively. The arcade includes doorway and rail contacts. The book return scene checks a second approach, two machine supports and the custom cabinet's painted faces. The two requests identify specific saved revisions. After editing a copy, inspect it with `catalog` and update both the scene path and digest in your own check request.
+
+For one test, run `python tools/agent.py describe check portal` for the arcade doorway or `python tools/agent.py describe check front` for the ticket machine. Pass the returned `data.request` object to `python tools/agent.py check -` on standard input.
+
 ## Learn by fixing two faults
 
 Use Python 3.9+ and Blender 5.3. Run `python tools/agent.py doctor`. If Blender is missing from PATH, pass `--blender "path/to/blender"` on every scene operation or set `BLENDER_BIN` in the caller's environment. Use trusted files and executables. Blender automatic script execution is disabled.

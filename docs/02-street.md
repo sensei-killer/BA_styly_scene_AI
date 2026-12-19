@@ -48,7 +48,7 @@ Let glass, sky, distant buildings, and shadows supply most of the blue. Keep cre
 
 ## Record the prototype before you duplicate it
 
-Fill out the [prototype sheet](../templates/prototypes.csv). Record the origin, local front direction, sill endpoints, supporting surface, allowed scale range, atlas, materials, and review cameras. In the sample, local +Z points up and doors face -Y.
+Inspect the [prototype](prototypes.md) with `catalog`. Record the origin, local front direction, sill endpoints, supporting surface, allowed scale range, atlas, materials, and review cameras. In the sample, local +Z points up and doors face -Y.
 
 Let objects control placement and rotation while instances share mesh data. Create a mesh variant when the shape, UVs, or a location-dependent detail such as the tide line changes.
 

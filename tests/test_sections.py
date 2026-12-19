@@ -35,6 +35,16 @@ class Authoring(unittest.TestCase):
             v -= opening["width_m"] * opening["height_m"] * opening.get("recess_m", r["depth_m"])
         self.assertAlmostEqual(design(r).volume, v)
 
+    def test_book_return(self):
+        request = read(ROOT / "example/book-return.json")
+        validate(request, TOOLS["prototype"][1])
+        geo = design(request)
+        self.assertEqual(len(geo.vertices), 80)
+        self.assertEqual(len(geo.faces), 74)
+        self.assertEqual(sum(len(face) - 2 for face in geo.faces), 156)
+        self.assertEqual(len(geo.vertices), len(set(geo.vertices)))
+        self.assertEqual(len(request["finishes"]), 8)
+
     def test_float_header_and_bad_openings(self):
         w = sample("wall")
         w["openings"][0].update(height_m=1.2)

@@ -147,7 +147,7 @@ python tools/agent.py blockout example/study-build.json
 
 Expect `MASSING_CHECKED` with `data.not_checked`, then `BLOCKOUT_BUILT`. Inspect `build/campus/plan.png`, `overview.png` and the editable scene. The optional `reserves` array defines rectangular no-build zones. Gray-blue areas in the study show these reservations. A lot cannot overlap a reserve. Reserves can intersect each other at crossings or extend past the parcel. The tool does not test street connectivity, terrain or land ownership.
 
-**Detailed brief.** Carry the approved lot fields, boundary and reserves forward. Use a new revision. Remove the early `stage` field and add the opening, mesh, camera, obstacle and activity data. Supplying an early study to `audit` returns `INVALID_REQUEST`. Copy [brief.json](../example/brief.json) and [checks.json](../example/checks.json) to your project. Set the project, revision, boundaries, lot IDs, cameras and limits from measured references. Put decisions and unknowns in the [art brief](../templates/brief.md). Use a fresh revision when any approved decision changes.
+**Detailed brief.** Carry the approved lot fields, boundary and reserves forward. Use a new revision. Remove the early `stage` field and add the opening, mesh, camera, obstacle and activity data. Supplying an early study to `audit` returns `INVALID_REQUEST`. Copy [brief.json](../example/brief.json) and [checks.json](../example/checks.json) to your project. Set the project, revision, boundaries, lot IDs, cameras and limits from measured references. Record decisions and unknowns in your project notes. Use a fresh revision when any approved decision changes.
 
 - Each lot corresponds to one direct mesh object, with a separate expected mesh ID. Specify its world XY center, size, yaw in degrees and allowed total height range in meters. Assign actual rectangular door corners in object-local units. See the [geometry rules](building-rules.md).
 - Optionally give a lot a `frame`. Its origin uses world meters. Each positive scale component is meters per local unit along that axis. The prototype follows the lot yaw with local +Z upright. The plan can then check proposed door dimensions before modeling. The audit compares the measured origin and three transformed unit axes against this frame with the anchor tolerance. Omit the frame when its transform is unknown. The audit still checks the actual geometry.
@@ -161,7 +161,7 @@ Build in a separate production scene. Use the study for alignment. Finish one en
 
 Use `entry` with [a measured section](../example/entry.json) for level, upright entrances. A negative offset means lower the original assembly. Pick one datum. For an unknown section or original stair flight, send `{"datum":"unknown"}` or `{"datum":"stairs"}`. Never insert invented dimensions. See [the four worked cases](entry-datum.md).
 
-Run `audit` with [a block request](../example/audit.json). Set all three `require_` flags to true in the checks. Match every declared entry to a sill rule on the correct object and supply at least five probes. Assign the obstacle collections, distinct group members and four cameras. Use `capture: true` and optionally `width` from 320 to 4096 for 16:9 EEVEE views.
+Run `audit` with [a block request](../example/audit.json). Enable `require_uv0` and `require_custom_normals`. Enable `require_english_ids` only if your project uses the sample naming convention. Match every declared entry to a sill rule on the correct object and supply at least five probes. Assign the obstacle collections, distinct group members and four cameras. Use `capture: true` and optionally `width` from 320 to 4096 for 16:9 EEVEE views.
 
 A failed audit includes the first 20 errors in the response. Read the complete `report.json`. Keep the scope and time of the failure. See `data.repairs` for where to restart. Use a new output folder after the fix. An error detected before Blender starts may leave no files.
 
@@ -211,6 +211,6 @@ Run `verify` with the audit **directory** as shown in [verify.json](../example/v
 
 ## Close the task
 
-Return the project and revision, the editable result, measured scope, actual counts, exclusions, evidence directory, failures repaired, remaining decisions and importer tested. Include the next action for every open item. Use the [handoff checklist](../templates/review.csv) for the larger project. Rerun the affected tests after any change to geometry, materials, cameras or exports.
+Return the project and revision, the editable result, measured scope, actual counts, exclusions, evidence directory, failures repaired, remaining decisions and importer tested. Include the next action for every open item. Follow the [handoff guide](04-review.md) for larger projects. Rerun the affected tests after any change to geometry, materials, cameras or exports.
 
 For reproducible positive and negative controls, run [the Blender smoke test](../tests/blender_smoke.py) as described in [verification](verification.md).

@@ -12,7 +12,7 @@ The pictures show the isolated mask on the mesh. White receives full ambient lig
 
 ## 1. Decide what can leave
 
-Write a row in the [bake sheet](../templates/occlusion.csv) before unwrapping. List the surfaces that will receive the result and everything that may block the rays. Derive the list from the project's intended movement. A parked bike may be permanent street dressing in one shot and a movable prop in another.
+Define the [bake scope](scene-tools.md#bake-a-receiver) before unwrapping. List the surfaces that will receive the result and everything that may block the rays. Derive the list from the project's intended movement. A parked bike may be permanent street dressing in one shot and a movable prop in another.
 
 | Receiver | Include | Leave out | Check |
 |---|---|---|---|

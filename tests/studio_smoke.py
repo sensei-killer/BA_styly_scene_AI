@@ -68,6 +68,17 @@ def exercise(folder, blender, native, render):
         print(tool, row["code"], flush=True)
         return row["data"]
 
+    for name in ("arcade", "book-return"):
+        scene = read(ROOT / "example" / (name + "-check.json"))
+        scene["scene"] = str(ROOT / scene["scene"])
+        result = call("check", scene, "CHECK_PASSED", accelerate=native)
+        require(len(result["checks"]["rows"]) == len(scene["tests"]), result)
+        require(sha(scene["scene"]) == scene["base_sha256"], "Showcase file changed")
+    recipe = read(ROOT / "example/book-return.json")
+    recipe["profile"] = str(ROOT / recipe["profile"])
+    cabinet = call("prototype", recipe, "PROTOTYPE_BUILT")
+    call("check", read(cabinet["check_request"]), "CHECK_PASSED")
+
     demo = folder / "demo"
     assembled = run(demo, blender, render)
     gate = demo / "gate"

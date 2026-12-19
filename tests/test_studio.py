@@ -49,6 +49,25 @@ class Startup(unittest.TestCase):
                     validate(subset["request"], subset["inputSchema"])
                     validate(subset["request"], TOOLS[tool][1])
 
+    def test_included_scenes(self):
+        commands = cli()["data"]["included_scenes"]
+        self.assertEqual(len(commands), 2)
+        self.assertIn(cli("describe", "check")["data"]["example"], commands)
+        for variant, index in (("portal", 0), ("front", 1)):
+            focused = cli("describe", "check", variant)["data"]
+            self.assertNotIn("prepare", focused)
+            self.assertEqual(focused["expected"], "CHECK_PASSED")
+            original = json.loads((ROOT / commands[index].split()[-1]).read_text("utf8"))
+            request = focused["request"]
+            self.assertEqual(request["base_sha256"], original["base_sha256"])
+            self.assertEqual(request["scene"], original["scene"])
+            self.assertEqual(len(request["tests"]), 1)
+            self.assertIn(request["tests"][0], original["tests"])
+            self.assertEqual(request["tests"][0]["kind"], variant)
+        exercise = cli("describe", "check", "path")["data"]
+        self.assertIn("practice", exercise["prepare"])
+        self.assertEqual(exercise["expected"], "CHECK_FAILED")
+
     def test_focused_help(self):
         for pair in (
             ("prototype", "wall"),

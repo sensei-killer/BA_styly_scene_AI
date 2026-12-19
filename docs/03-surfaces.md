@@ -4,7 +4,7 @@
 
 ## Plan the visible detail first
 
-Read the [worked paint example](paint-workflow.md) and fill in a [surface worksheet](../templates/surfaces.csv). The storefront below uses the same camera in both versions. Lighting and AO are bypassed. Look at the machine's exposed side, the shelves, the kick plates and the transition from wall to sidewalk.
+Read the [worked paint example](paint-workflow.md) and [measure a painted face](../tools/README.md#inspect-a-painted-face). The storefront below uses the same camera in both versions. Lighting and AO are bypassed. Look at the machine's exposed side, the shelves, the kick plates and the transition from wall to sidewalk.
 
 | Earlier storefront | Revised storefront |
 |---|---|
@@ -54,7 +54,7 @@ For unit normals, compute the angle with `atan2(length(cross(a, b)), dot(a, b))`
 
 ### Bake AO
 
-Use [the worked AO example](ambient-occlusion.md) to choose contributors, compare open pavement with contact points and prove that moving a van leaves no shadow in the road. Keep a [bake sheet](../templates/occlusion.csv) for each page.
+Use [the worked AO example](ambient-occlusion.md) to choose contributors, compare open pavement with contact points and prove that moving a van leaves no shadow in the road. Keep each page's receiver list, caster list and settings with its AO mask.
 
 - Bake objects that move together as one prototype. Give the terrain a separate world-space map. Exclude neighboring vehicles, temporary props, and directional sunlight from a building's self-occlusion.
 - Reserve space between UV1 islands. Look for collapsed triangles, overlaps, border leaks, and inconsistent texel density. Include new steps and door frames before unwrapping. After a local rebake, check that other atlas regions didn't change.

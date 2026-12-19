@@ -267,11 +267,8 @@ def preflight(r):
         if layout["errors"]:
             return result("PLAN_FAILED", layout, "failed", "Fix the plan before launching Blender.")
         bind_entries(brief, checks)
-        if not all(
-            checks.get(k) is True
-            for k in ("require_english_ids", "require_uv0", "require_custom_normals")
-        ):
-            raise ValueError("Block audits require English IDs, UV0 and custom normal checks")
+        if not all(checks.get(k) is True for k in ("require_uv0", "require_custom_normals")):
+            raise ValueError("Block audits require UV0 and custom normal checks")
     return None
 
 

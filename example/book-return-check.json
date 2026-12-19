@@ -1,0 +1,303 @@
+{
+  "scene": "scenes/CoralQuay_BookReturn.blend",
+  "base_sha256": "3e8e5197133df53baf11928c7a81d955e5927e885335fd53decfef902c1cb6d8",
+  "tests": [
+    {
+      "id": "LeftSole",
+      "kind": "footing",
+      "object": "Ticket_A",
+      "hosts": [
+        "Plaza"
+      ]
+    },
+    {
+      "id": "RightSole",
+      "kind": "marked",
+      "object": "Ticket_B"
+    },
+    {
+      "id": "StreetFront",
+      "kind": "front",
+      "object": "Ticket_B",
+      "toward_m": [
+        1.22,
+        -1,
+        0
+      ],
+      "max_deg": 10
+    },
+    {
+      "id": "Walk",
+      "kind": "path",
+      "start_m": [
+        0,
+        -1.2,
+        0
+      ],
+      "end_m": [
+        0,
+        1.2,
+        0
+      ],
+      "width_m": 0.92,
+      "height_m": 1.32,
+      "spacing_m": 0.2,
+      "hosts": [
+        "Plaza"
+      ],
+      "obstacles": [
+        "PierBoard",
+        "WestPost",
+        "EastPost",
+        "Ticket_A",
+        "Ticket_B",
+        "Coral_P04_BookDrop"
+      ]
+    },
+    {
+      "id": "Fasteners",
+      "kind": "assembly",
+      "objects": [
+        "WestPost",
+        "EastPost",
+        "PierBoard"
+      ],
+      "roots": [
+        "WestPost",
+        "EastPost"
+      ]
+    },
+    {
+      "id": "Panels",
+      "kind": "overlap",
+      "objects": [
+        "Plaza",
+        "WestPost",
+        "EastPost",
+        "PierBoard",
+        "Ticket_A",
+        "Ticket_B",
+        "Coral_P04_BookDrop"
+      ]
+    },
+    {
+      "id": "ServiceTab",
+      "kind": "color",
+      "object": "Ticket_A",
+      "image": "CoralGate.png",
+      "point": [
+        -0.1,
+        -0.2,
+        0.17
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "role": "CafeOrange",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "footing",
+      "id": "BookSole",
+      "object": "Coral_P04_BookDrop",
+      "hosts": [
+        "Plaza"
+      ],
+      "tolerance_m": 0.002
+    },
+    {
+      "kind": "joint",
+      "id": "BookPlinth",
+      "objects": [
+        "Coral_P04_BookDrop",
+        "Plaza"
+      ],
+      "min_area_m2": 0.225
+    },
+    {
+      "kind": "front",
+      "id": "BookFront",
+      "object": "Coral_P04_BookDrop",
+      "toward_m": [
+        0,
+        1.02,
+        0
+      ],
+      "max_deg": 1
+    },
+    {
+      "id": "LibraryApproach",
+      "kind": "path",
+      "start_m": [
+        0,
+        1.02,
+        0
+      ],
+      "end_m": [
+        0.85,
+        1.02,
+        0
+      ],
+      "width_m": 0.8,
+      "height_m": 1.32,
+      "spacing_m": 0.1,
+      "hosts": [
+        "Plaza"
+      ],
+      "obstacles": [
+        "PierBoard",
+        "WestPost",
+        "EastPost",
+        "Ticket_A",
+        "Ticket_B",
+        "Coral_P04_BookDrop"
+      ]
+    },
+    {
+      "kind": "color",
+      "id": "Returns",
+      "object": "Coral_P04_BookDrop",
+      "point": [
+        0.16926000130176544,
+        -0.23499999940395358,
+        0.565559994339943
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "image": "BC_Coral_P04_BookDrop.png",
+      "hex": "2B5282",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "AirIntake",
+      "object": "Coral_P04_BookDrop",
+      "point": [
+        0.35499998927116394,
+        0.10373999869823455,
+        0.565559994339943
+      ],
+      "normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "image": "BC_Coral_P04_BookDrop.png",
+      "hex": "72859A",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Title",
+      "object": "Coral_P04_BookDrop",
+      "point": [
+        0.18564000195264818,
+        -0.3400000035762787,
+        1.122250057220459
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "image": "BC_Coral_P04_BookDrop.png",
+      "hex": "295181",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Rail",
+      "object": "Coral_P04_BookDrop",
+      "point": [
+        0.1757700019776821,
+        -0.048240001365542406,
+        1.2649999856948853
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        0.9999999403953552
+      ],
+      "image": "BC_Coral_P04_BookDrop.png",
+      "hex": "254D7D",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Toe",
+      "object": "Coral_P04_BookDrop",
+      "point": [
+        -0.03517499586939811,
+        0.11229500287771224,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -0.0,
+        -1.0
+      ],
+      "image": "BC_Coral_P04_BookDrop.png",
+      "hex": "284048",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Cap",
+      "object": "Coral_P04_BookDrop",
+      "point": [
+        0.18564000195264818,
+        -0.3400000035762787,
+        1.2005340580940247
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "image": "BC_Coral_P04_BookDrop.png",
+      "hex": "C5BDA5",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "Rear",
+      "object": "Coral_P04_BookDrop",
+      "point": [
+        -0.16926000130176544,
+        0.23499999940395358,
+        0.565559994339943
+      ],
+      "normal": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "image": "BC_Coral_P04_BookDrop.png",
+      "hex": "254D7D",
+      "alpha": "opaque"
+    },
+    {
+      "kind": "color",
+      "id": "RearID",
+      "object": "Coral_P04_BookDrop",
+      "point": [
+        -0.18564000195264818,
+        0.25999999046325684,
+        1.122250057220459
+      ],
+      "normal": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "image": "BC_Coral_P04_BookDrop.png",
+      "hex": "C5BDA5",
+      "alpha": "opaque"
+    }
+  ]
+}

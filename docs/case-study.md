@@ -39,7 +39,7 @@ We spent triangles on silhouettes, door recesses, visible end caps, and structur
 
 The 14 column bases were part of two combined structures. Counting columns, signs, and objects as separate items would inflate the total. For 109 objects the number of unordered pairs is `109 * 108 / 2 = 5,886`.
 
-After the entrance review passed, a camera just above the water exposed **four lighthouses hanging over the ends of their piers**. We added a separate footprint test for foundations. The [review checklist](../templates/review.csv) now puts the scope, camera, failure evidence, and retest trigger on the same line.
+After the entrance review passed, a camera just above the water exposed **four lighthouses hanging over the ends of their piers**. We added a separate footprint test for foundations. Our [review process](04-review.md) now records the scope, camera, failure evidence and retest trigger together.
 
 ## What shipped
 

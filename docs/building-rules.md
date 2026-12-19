@@ -90,7 +90,7 @@ Instance a small family of asymmetric trees with forked trunks and gaps in the c
 
 ## 6. Require painted detail on visible surfaces
 
-Inspect the material in daylight, in base color, and from the nearest permitted camera. Use [the paint workflow](paint-workflow.md) and [worksheet](../templates/surfaces.csv) before repeating a kit. A colored wall, a product silhouette and a legible shop name alone do not finish a facade.
+Inspect the material in daylight, in base color, and from the nearest permitted camera. Use [the paint workflow](paint-workflow.md) and [named surface checks](../tools/README.md#inspect-a-painted-face) before repeating a kit. A colored wall, a product silhouette and a legible shop name alone do not finish a facade.
 
 | Area | Required evidence | Return for correction when |
 |---|---|---|
