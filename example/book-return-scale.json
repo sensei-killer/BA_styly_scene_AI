@@ -1,0 +1,23 @@
+{
+  "scene": "scenes/CoralQuay_BookReturn.blend",
+  "base_sha256": "7c87e7e955e50e10e99b09f85bd6b9880fc1a3c997f4379ce2286d064b3f8d06",
+  "out": "build/book-return-scale",
+  "camera": "GateView",
+  "scale_guides": [
+    {
+      "id": "SD_Ticket",
+      "at_m": [
+        -0.84,
+        -0.54,
+        0
+      ],
+      "yaw_deg": -65,
+      "hosts": [
+        "Plaza"
+      ]
+    }
+  ],
+  "width": 960,
+  "samples": 12,
+  "base_color": true
+}

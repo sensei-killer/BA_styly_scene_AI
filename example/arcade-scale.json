@@ -1,0 +1,23 @@
+{
+  "scene": "scenes/CoralQuay_Arcade.blend",
+  "base_sha256": "c207d70a3d2f11096be7a973173c327a6d6947128bb1ea4b2b6f0ccc25bdeb2a",
+  "out": "build/arcade-scale",
+  "camera": "GateView",
+  "scale_guides": [
+    {
+      "id": "SD_Entrance",
+      "at_m": [
+        0,
+        0.16,
+        0
+      ],
+      "yaw_deg": 15,
+      "hosts": [
+        "Plaza"
+      ]
+    }
+  ],
+  "width": 960,
+  "samples": 12,
+  "base_color": true
+}

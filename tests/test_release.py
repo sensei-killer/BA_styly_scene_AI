@@ -8,7 +8,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from check_release import SCENES, validate, without_comments
+from check_release import SCENES, SD_GUIDE, validate, without_comments
 
 
 class Publication(unittest.TestCase):
@@ -57,7 +57,16 @@ class Publication(unittest.TestCase):
             checked.add(name)
             with self.assertRaisesRegex(ValueError, "Unexpected Blender snapshot"):
                 self.check({name: data + b"changed"})
-        self.assertEqual(checked, set(SCENES))
+        guide = (root / SD_GUIDE).read_bytes()
+        plan = json.loads((root / "example/sd-append.json").read_text("utf8"))
+        op = next(op for op in plan["ops"] if op["kind"] == "append")
+        self.assertEqual(op["library"], SD_GUIDE)
+        self.assertEqual(op["sha256"], hashlib.sha256(guide).hexdigest())
+        self.assertEqual(op["sha256"], SCENES[SD_GUIDE])
+        self.check({SD_GUIDE: guide})
+        with self.assertRaisesRegex(ValueError, "Unexpected Blender snapshot"):
+            self.check({SD_GUIDE: guide + b"changed"})
+        self.assertEqual(checked | {SD_GUIDE}, set(SCENES))
         with self.assertRaises(ValueError):
             self.check({"scenes/unverified.blend": b"BLENDER"})
 

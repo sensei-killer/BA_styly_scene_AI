@@ -15,8 +15,10 @@ TOP_LEVEL = {"README.md", "AGENTS.md", ".gitignore", ".gitattributes"}
 PRIVATE_PATH = re.compile(
     rb"(?i)(?:[a-z]:[\\/](?:users|projects?|temp|documents)[\\/]|/(?:users|home)/[^/\s]+/)"
 )
-# Only the two inspected, self-contained scene snapshots bypass the text size limit.
+# Only these reviewed snapshots can ship as binary Blender files.
+SD_GUIDE = "scenes/SD_A.blend"
 SCENES = {
+    SD_GUIDE: "54f57947826296212f1541cf166b912bebf124225fe58f18127b609eedfd91dc",
     "scenes/CoralQuay_Arcade.blend": "c207d70a3d2f11096be7a973173c327a6d6947128bb1ea4b2b6f0ccc25bdeb2a",
     "scenes/CoralQuay_BookReturn.blend": "7c87e7e955e50e10e99b09f85bd6b9880fc1a3c997f4379ce2286d064b3f8d06",
 }

@@ -13,6 +13,7 @@ Run `python tools/agent.py` for the short task menu, then `python tools/agent.py
 | Assignment | Calls in order | Stop and review |
 |---|---|---|
 | Repair an existing placement | `catalog`, `check`, preview `edit`, apply `edit`, `check`, `view` | Check linked users, stale AO and unaffected neighbors |
+| Compare a character with the street | `catalog`, [`view` with `scale_guides`](sd-scale.md), `check` | Inspect the sole contact, eye line, doorway and control heights |
 | Author a mesh | `prototype`, `view`, `edit`, `check`, `ao` | Confirm source units, bearing surfaces, printed charts and UV1 |
 | Derive a local color profile | [tones](tones.md) for scenes or [palette](palette.md) for PNGs | Confirm UV0, coverage, alpha use, sampling bias and role selection |
 | Learn from a reference library | `survey`, then inspect a representative set | Record proportions, shading and source limitations |

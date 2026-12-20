@@ -1,5 +1,6 @@
 """Render the same saved camera in daylight and unlit base color."""
 from pathlib import Path
+import math
 import bpy
 from mathutils import Vector
 
@@ -10,12 +11,87 @@ from check_release import without_comments
 from paint_checks import unlit
 
 
+def place_guides(r):
+    """Append one static guide in the disposable render process and share its mesh."""
+    from check_release import SCENES, SD_GUIDE
+    from studio_checks import verify
+    from studio_scene import edit
+
+    guides = r["scale_guides"]
+    first = guides[0]
+    src = r["scale_library"]
+    scale = bpy.context.scene.unit_settings.scale_length
+    for spec in guides:
+        if bpy.data.objects.get(spec["id"]):
+            raise ValueError("Scale guide name already in use: " + spec["id"])
+    edit(
+        dict(
+            kind="append",
+            library=src,
+            sha256=SCENES[SD_GUIDE],
+            object="SD_A",
+            name=first["id"],
+            at_m=first["at_m"],
+        )
+    )
+    model = object_named(first["id"])
+    height, eye = model["body_height_m"], model["eye_height_m"]
+    rows, tests = [], []
+    for i, spec in enumerate(guides):
+        ob = model
+        if i:
+            ob = model.copy()
+            ob.name = spec["id"]
+            bpy.context.scene.collection.objects.link(ob)
+        if ob.name != spec["id"]:
+            raise ValueError("Blender renamed a scale guide")
+        factor = spec.get("height_m", height) / height
+        ob.scale = (factor / scale,) * 3
+        ob.location = Vector(spec["at_m"]) / scale
+        ob.rotation_euler.z = math.radians(spec.get("yaw_deg", 0))
+        if "hosts" in spec:
+            tests.append(dict(id=ob.name, kind="footing", object=ob.name, hosts=spec["hosts"]))
+        rows.append(
+            dict(
+                id=ob.name,
+                height_m=height * factor,
+                eye_z_m=spec["at_m"][2] + eye * factor,
+                at_m=spec["at_m"],
+                yaw_deg=spec.get("yaw_deg", 0),
+                support_requested="hosts" in spec,
+            )
+        )
+    bpy.context.view_layer.update()
+    for row in rows:
+        ob = object_named(row["id"])
+        size = ob.dimensions * scale
+        if not math.isclose(size.z, row["height_m"], rel_tol=1e-5):
+            raise ValueError("Could not reproduce the requested guide height")
+        row.update(pose_width_m=size.x, depth_m=size.y)
+    return dict(
+        library_sha256=SCENES[SD_GUIDE],
+        guides=rows,
+        temporary=True,
+        checks=verify(tests, None)
+        if tests
+        else dict(count=0, failed=0, rows=[], scope="No supports requested."),
+    )
+
+
 def capture(r):
     scene = bpy.context.scene
     camera = scene.objects.get(r["camera"]) if "camera" in r else scene.camera
     if not camera or camera.type != "CAMERA":
         raise ValueError("Choose a saved scene camera from catalog")
     scene.camera = camera
+    guide_data = place_guides(r) if r.get("scale_guides") else None
+    if guide_data and guide_data["checks"]["failed"]:
+        return dict(
+            code="CHECK_FAILED",
+            status="failed",
+            data=guide_data,
+            next="Review the SD sole contacts and support names. No image was rendered.",
+        )
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = r.get("samples", 12)
@@ -80,6 +156,8 @@ def capture(r):
         "size": [render.resolution_x, render.resolution_y],
         "images": {},
     }
+    if guide_data:
+        data.update(guide_data)
     for name in ["lit", "base_color"] if r.get("base_color") else ["lit"]:
         if name == "base_color":
             try:

@@ -201,6 +201,25 @@ def schemas():
     }
     shared = {"scene": BLEND, "base_sha256": sha}
     batch = array(tests, 1, 512)
+    guide = obj(
+        {
+            "id": name,
+            "at_m": {
+                **XYZ,
+                "description": "Foot origin in world meters. Local -Y faces forward at zero yaw.",
+            },
+            "yaw_deg": {**NUMBER, "description": "Counterclockwise from -Y about world +Z."},
+            "height_m": {
+                **POSITIVE,
+                "description": "Optional uniform height override in meters. Omit for the original standing pose.",
+            },
+            "hosts": {
+                **names,
+                "description": "Optional static support meshes. Check both soles before rendering.",
+            },
+        },
+        ("yaw_deg", "height_m", "hosts"),
+    )
     return {
         "textures": (
             "Trace a camera sample, measure density, inspect glazing, straighten panels, test AO or fit UV0 paint on a copy.",
@@ -215,7 +234,7 @@ def schemas():
             obj({"out": OUT}),
         ),
         "view": (
-            "Render a saved camera, optionally paired with the same unlit UV0 view.",
+            "Render a saved camera with optional temporary SD scale guides and a matching unlit UV0 view.",
             obj(
                 {
                     **shared,
@@ -225,6 +244,7 @@ def schemas():
                     "samples": {"type": "integer", "minimum": 1, "maximum": 128},
                     "base_color": FLAG,
                     "frame_objects": names,
+                    "scale_guides": array(guide, 1, 32),
                     "format": enum("PNG", "JPEG"),
                 },
                 (
@@ -234,6 +254,7 @@ def schemas():
                     "samples",
                     "base_color",
                     "frame_objects",
+                    "scale_guides",
                     "format",
                 ),
             ),

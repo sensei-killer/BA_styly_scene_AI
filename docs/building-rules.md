@@ -12,6 +12,8 @@ Start with a block small enough to inspect from both sides. Use three kinds of e
 
 Measure at least three examples of a feature when the reference library allows it. Record the source, median, range and outliers. Divide vertical and horizontal dimensions by the same body height `H`. Measure from soles to crown without accessories. Preserve the model's relationship to the sidewalk when you change units.
 
+The [static SD_A guide](sd-scale.md) provides a measured standing height of 0.9303 m and an eye line at 0.7474 m. Use it beside one entrance and one street fixture before duplicating a block. The [arcade comparison](../example/arcade-scale.json) checks both soles on the plaza.
+
 This table describes the **Sunny Quay example** at one meter per Blender unit. It is a worked calibration for stylized art. Choose new ranges for another reference set. These numbers have no standing as real-world construction or accessibility standards.
 
 | Control | Example | How to set the next project |

@@ -95,10 +95,13 @@ Run these commands in the repository root. Set `BLENDER_BIN` or pass `--blender`
 python -B -m unittest discover -s tests
 node tests/entry_test.cjs
 python -B tests/studio_smoke.py
+python -B tests/scale_smoke.py
 python -B tests/texture_smoke.py
 python -B tests/daylight_smoke.py
 python -B tests/blender_smoke.py
 ```
+
+The [scale regression](../tests/scale_smoke.py) checks the static guide and its packed palette, both station views, failed sole contacts, linked placements, centimeter conversion and a saved review copy.
 
 The [daylight regression](../tests/daylight_smoke.py) creates its own hall, checks the two texture layers at camera hits, and repairs a stained landing, damaged trim and a tapered window. It exercises missing samples, linked users, unmeasured charts, mobile exclusions and stale previews. The [texture regression](../tests/texture_smoke.py) covers atlas density and fitting.
 
@@ -108,6 +111,6 @@ For optional native parity, install a trusted C++17 compiler and NumPy on the ho
 
 ## Before publishing
 
-Stage the intended files with `git add` and run `python tools/check_release.py`. It reads the Git index, checks the allowed file types, flags local paths, follows relative links, checks CSV row widths, parses JSON and SVG, and compiles Python sources. It verifies both bundled Blender files against their reviewed SHA-256 digests and rejects JPEG comments and common metadata blocks such as EXIF.
+Stage the intended files with `git add` and run `python tools/check_release.py`. It reads the Git index, checks the allowed file types, flags local paths, follows relative links, checks CSV row widths, parses JSON and SVG, and compiles Python sources. It verifies the two station scenes and the SD_A guide against their reviewed SHA-256 digests and rejects JPEG comments and common metadata blocks such as EXIF.
 
 Blender can write a project path into image metadata even with no visible watermark. The demo turns off render stamps. Review the images, asset sources, filenames, and commit history yourself before publishing. The script only sees the staged snapshot.

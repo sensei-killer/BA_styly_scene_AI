@@ -22,7 +22,7 @@ On the island project, the city had to stay on the island, and the SCHALE office
 
 ## Calibrate three things before you trace
 
-1. **Body height.** Measure from the soles of the shoes to the top of the head. The stylized figure in the island project measured about 0.93 scene units. Keep the figure, a neutral measuring stick, and review cameras in a collection you can exclude from export.
+1. **Body height.** Measure from the soles of the shoes to the top of the head. The island project uses the [SD_A scale guide](sd-scale.md) at 0.9303 m with an eye line at 0.7474 m. Keep the figure, a neutral measuring stick, and review cameras in a collection you can exclude from export.
 2. **Everyday objects.** Measure a storefront door, an upstairs window, and a vehicle against that same guide. Divide widths, heights, and offsets above the ground by body height H. Record the median and keep the range and outliers. A full-scale residential door can look enormous next to a stylized figure.
 3. **Street rhythm.** Pick a stretch between two corners. Count entrances, distinct signs, projecting awnings, furniture clusters, and clear stretches per 10 meters of visible frontage. Compare equivalent lengths across references.
 

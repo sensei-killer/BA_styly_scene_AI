@@ -11,6 +11,10 @@ A local toolkit for agents building Blue Archive-inspired streets. Create low-po
 
 Open either `.blend` directly in Blender 5.3. Both include editable meshes, packed base color textures and a separate UV layer for AO. Press **F12** to render the saved camera.
 
+## Check proportions
+
+[Download the static SD_A scale guide](https://github.com/sensei-killer/BA_styly_scene_AI/raw/refs/heads/main/scenes/SD_A.blend) or [place it temporarily in a station view](docs/sd-scale.md). It stands 0.9303 m tall with an eye line at 0.7474 m. The foot origin rests at ground level.
+
 ## Run the tools
 
 From the repository root, use Python 3.9 or later. The first command returns a short task menu. The second locates Blender.
@@ -25,6 +29,7 @@ With Blender on PATH or `BLENDER_BIN` set to its executable, run the checks on e
 ```sh
 python tools/agent.py check example/arcade-check.json
 python tools/agent.py check example/book-return-check.json
+python tools/agent.py view example/arcade-scale.json
 python tools/agent.py textures example/texture-measure.json
 ```
 

@@ -1,0 +1,45 @@
+{
+  "scene": "scenes/CoralQuay_Arcade.blend",
+  "base_sha256": "c207d70a3d2f11096be7a973173c327a6d6947128bb1ea4b2b6f0ccc25bdeb2a",
+  "ops": [
+    {
+      "kind": "collection",
+      "name": "ScaleReview"
+    },
+    {
+      "kind": "append",
+      "library": "scenes/SD_A.blend",
+      "sha256": "54f57947826296212f1541cf166b912bebf124225fe58f18127b609eedfd91dc",
+      "object": "SD_A",
+      "collection": "ScaleReview",
+      "name": "SD_Entrance",
+      "at_m": [
+        0,
+        0.16,
+        0
+      ],
+      "yaw_deg": 15
+    }
+  ],
+  "tests": [
+    {
+      "kind": "footing",
+      "id": "BothFeet",
+      "object": "SD_Entrance",
+      "hosts": [
+        "Plaza"
+      ]
+    },
+    {
+      "kind": "front",
+      "id": "StreetSide",
+      "object": "SD_Entrance",
+      "toward_m": [
+        0.258819,
+        -0.805926,
+        0
+      ],
+      "max_deg": 1
+    }
+  ]
+}

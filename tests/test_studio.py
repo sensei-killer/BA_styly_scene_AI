@@ -49,6 +49,39 @@ class Startup(unittest.TestCase):
                     validate(subset["request"], subset["inputSchema"])
                     validate(subset["request"], TOOLS[tool][1])
 
+    def test_scale_examples(self):
+        from check_release import SD_GUIDE
+
+        view = cli("describe", "view")["data"]
+        self.assertEqual(view["reference"], SD_GUIDE)
+        self.assertEqual(view["example"], cli()["data"]["scale"])
+        self.assertNotIn("prepare", view)
+        self.assertEqual(cli("describe", "edit", "append")["data"]["expected"], "EDIT_PREVIEW")
+        request = json.loads((ROOT / "example/sd-append.json").read_text("utf8"))
+        validate(request, TOOLS["edit"][1])
+        for slug in ("arcade", "book-return"):
+            req = json.loads((ROOT / f"example/{slug}-scale.json").read_text("utf8"))
+            validate(req, TOOLS["view"][1])
+            spec = req["scale_guides"][0]
+            with tempfile.TemporaryDirectory() as folder:
+                source = str(ROOT / req["scene"])
+                job = dict(req, out=str(Path(folder) / "preview"), scene=source)
+                pins = {}
+                prepare("view", job, pins)
+                self.assertIn((ROOT / SD_GUIDE).resolve(), pins)
+                self.assertEqual(len(pins), 2)
+                self.assertFalse(Path(job["out"]).exists())
+                for guides in (
+                    [spec, spec],
+                    [dict(spec, hosts=[spec["id"]])],
+                    [dict(spec, hosts=["Plaza"] * 2)],
+                ):
+                    with self.assertRaises(ValueError):
+                        prepare("view", dict(job, scale_guides=guides), {})
+                for guides in ([], [dict(spec, height_m=0)], [dict(spec, at_m=[0, 0])]):
+                    with self.assertRaises(ValueError):
+                        validate(dict(req, scale_guides=guides), TOOLS["view"][1])
+
     def test_included_scenes(self):
         commands = cli()["data"]["included_scenes"]
         self.assertEqual(len(commands), 2)

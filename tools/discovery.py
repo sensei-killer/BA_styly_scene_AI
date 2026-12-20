@@ -20,13 +20,13 @@ SAMPLES = {
     "verify": ("verify", "REVIEW_PENDING"),
     "practice": ("practice", "PRACTICE_READY"),
     "check": (SCENE_CHECKS[0], "CHECK_PASSED"),
+    "view": ("arcade-scale", "VIEWS_RENDERED"),
     "prototype": ("shop-wall", "PROTOTYPE_BUILT"),
     "palette": ("palette-demo", "PALETTE_READY"),
     "textures": ("texture-measure", "TEXTURES_MEASURED"),
 }
 PRACTICE = {
     "catalog": ("catalog", "CATALOG_READ"),
-    "view": ("view", "VIEWS_RENDERED"),
     "edit": ("preview", "EDIT_PREVIEW"),
     "ao": ("ao", "AO_BAKED"),
     "tones": ("tones", "TONES_MEASURED"),
@@ -57,6 +57,7 @@ def start():
             "make a reusable prop": ["prototype", "view", "edit", "check", "ao"],
             "repair a saved scene": ["catalog", "check", "edit", "check", "view"],
             "entrance height": ["inventory", "entry", "check"],
+            "compare SD body and eye height": ["catalog", "view", "check"],
             "sample reference paint": ["survey", "tones", "palette", "check"],
             "match texture scale and color": ["textures", "view"],
             "trace a stain or broken pane": ["textures", "view"],
@@ -76,6 +77,7 @@ def start():
             CLI + "describe palette study",
         ],
         "send": CLI + "TOOL REQUEST.json or TOOL - for one UTF-8 JSON object on stdin",
+        "scale": CLI + "view example/arcade-scale.json",
         "daylight": "python example/repair_daylight.py",
         "practice": CLI + "practice example/practice.json",
         "practice_result": "Follow data.steps. The first check should find two faults and exit 3.",
@@ -88,6 +90,7 @@ def start():
             "docs/tones.md",
             "docs/textures.md",
             "docs/daylight.md",
+            "docs/sd-scale.md",
         ],
     }
 
@@ -181,7 +184,13 @@ def describe_one(tool, variant=None):
         row.update(example=CLI + tool + " " + folder + sample + ".json", expected=expected)
         if tool in PRACTICE:
             row["prepare"] = CLI + "practice example/practice.json"
-        if tool in ("ao", "view"):
+        if tool == "view":
+            row.update(
+                guide="docs/sd-scale.md",
+                reference="scenes/SD_A.blend",
+                scope="The view worker places SD_A for the render only. Specify hosts to check the soles.",
+            )
+        if tool == "ao":
             row["prepare"] += " and apply the generated repair first"
         if tool in ("audit", "verify"):
             row["prepare"] = "Build Sunny Quay first. Verification also requires a block audit."
@@ -251,6 +260,13 @@ def describe_one(tool, variant=None):
                     row[
                         "prepare"
                     ] = "Follow docs/palette.md to create the tiny chart and sample profile before checking or mapping."
+            if tool == "edit" and variant == "append":
+                row.update(
+                    guide="docs/sd-scale.md",
+                    example=CLI + "edit example/sd-append.json",
+                    expected="EDIT_PREVIEW",
+                    scope="This example also creates a collection and checks both soles. Use describe edit for the full batch schema.",
+                )
             if tool == "edit" and variant == "instance":
                 row["request"] = {
                     "scene": "build/practice/CoralGate.blend",

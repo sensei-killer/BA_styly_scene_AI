@@ -8,6 +8,7 @@
 *.blend*
 !/scenes/CoralQuay_Arcade.blend
 !/scenes/CoralQuay_BookReturn.blend
+!/scenes/SD_A.blend
 *.fbx
 *.obj
 *.glb

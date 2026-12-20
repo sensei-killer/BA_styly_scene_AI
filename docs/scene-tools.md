@@ -169,4 +169,6 @@ The receiver needs UV0 active for rendering and a non-overlapping UV1 named `AO`
 
 ## Capture the result
 
+Use [SD_A](sd-scale.md) for a temporary height comparison. Run `python tools/agent.py view example/arcade-scale.json` to check the soles against the plaza and render the station. The scale guide exists only for that call.
+
 `view` uses a named or active camera. Add `frame_objects` to fit a set of static meshes in an independent orthographic camera. The full scene remains visible. `base_color:true` requests a matching unlit image from direct Principled UV0 textures. With an unsupported graph, `BASE_COLOR_UNAVAILABLE` leaves the lit image and a reason. The optional JPEG export removes render comments. Keep all generated evidence local unless it has been reviewed for release. A render does not mark a visual review complete.

@@ -108,6 +108,17 @@ def prepare(tool, r, pins):
         if out.exists():
             raise ValueError("Output already exists. Choose a fresh directory.")
         r["out"] = str(out)
+    if tool == "view" and r.get("scale_guides"):
+        from check_release import SD_GUIDE, SCENES
+
+        guide_ids = [g["id"] for g in r["scale_guides"]]
+        unique(guide_ids, "scale guide ID")
+        for spec in r["scale_guides"]:
+            hosts = spec.get("hosts", [])
+            unique(hosts, "guide support")
+            if set(hosts).intersection(guide_ids):
+                raise ValueError("Choose existing support meshes outside the scale guides")
+        r["scale_library"] = pin(ROOT / SD_GUIDE, ".blend", SCENES[SD_GUIDE])
     if tool == "edit":
         apply = r.get("apply", False)
         if apply and not (r.get("base_sha256") and "out" in r):

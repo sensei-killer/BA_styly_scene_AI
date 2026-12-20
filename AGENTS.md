@@ -12,6 +12,7 @@
 | Try the CLI without Blender | `python tools/agent.py plan example/brief.json` | `PLAN_CHECKED` |
 | Inspect the station arcade | `python tools/agent.py check example/arcade-check.json` | 21 checks pass |
 | Inspect the station with a book return | `python tools/agent.py check example/book-return-check.json` | 19 checks pass |
+| Compare street proportions | `python tools/agent.py view example/arcade-scale.json` | Temporary [SD_A](docs/sd-scale.md), sole gaps, lit and unlit views |
 | Check texture scale | `python tools/agent.py textures example/texture-measure.json` | Measured UV0 density, color and local contrast by role |
 | Practice surface repair | `python example/repair_daylight.py` | Reproduced faults, pinned previews, a saved copy and three fresh measurements |
 | Rebuild the cabinet | `python tools/agent.py prototype example/book-return.json` | A new asset under `build/book-drop/` |
@@ -47,7 +48,7 @@ See [the example client](example/assemble.py) for a complete build and repair.
 
 ## Work in this order
 
-1. **Measure.** Preserve the original files. Log which reference controls the plan, skyline, construction and scale. Measure the body without accessories. Mark unknowns. Use a fresh folder under `local/` for private inputs and `build/` for results.
+1. **Measure.** For the bundled SD scale, use [SD_A](scenes/SD_A.blend) at 0.9303 m high with eyes at 0.7474 m above the soles. Use `view` with `scale_guides` and named floor `hosts` at one entrance and one fixture. Keep review figures out of static bakes and final exports. Preserve the original files. Log which reference controls the plan, skyline, construction and scale. Measure the body without accessories. Mark unknowns. Use a fresh folder under `local/` for private inputs and `build/` for results.
 2. **Plan.** Work in meters for the site. Reserve lots, walks, service access and entry clearances. Draw the approved land boundary and identify permitted overwater structures separately. Fix the plan, overview, street and low cameras. Review the study at the intended angles. Resolve plan failures before duplicating buildings.
 3. **Build one corner.** Start with the shop wall, opening, roof and sidewalk. Model silhouette, thickness, recesses and contact surfaces. Paint fine divisions, packaging, decals and small color shifts. Use the district, block and function to give each object a stable ID. Separate the building, furniture and planting collections. Keep one prototype per reusable design.
 4. **Check the entrance.** Find the original section before adding steps. Use the top for a flush entry and the bottom for a supported sill. Preserve an intentional stair flight and check both ends. Never snap the building to its lowest vertex. Compare all doors and attachments before moving the assembly.
