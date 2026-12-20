@@ -112,6 +112,12 @@ def prepare(tool, r, pins):
         if out.exists():
             raise ValueError("Output already exists. Choose a fresh directory.")
         r["out"] = str(out)
+    if (
+        tool == "view"
+        and not r.get("preview", True)
+        and ("preview_max_edge" in r or "preview_max_bytes" in r)
+    ):
+        raise ValueError("Omit preview limits when preview is false")
     if tool == "view" and r.get("scale_guides"):
         from check_release import SD_GUIDE, SCENES
 

@@ -170,6 +170,8 @@ def run(root, blender):
     lots = read(mass["layout"])["lots"]
     check(len(lots) == 4 and all(len(lot["guides"]) == 1 for lot in lots), lots)
     check(Path(mass["scene"]).is_file(), mass)
+    check(set(mass["previews"]) == {"plan", "overview"}, mass)
+    check(sum(v["bytes"] for v in mass["previews"].values()) <= 98304, mass)
     for view in ("plan", "overview"):
         check((Path(mass["out"]) / (view + ".png")).stat().st_size > 1024, view)
     changed = read(root / "example/brief.json")
@@ -318,6 +320,10 @@ def run(root, blender):
     call("audit", dict(target, brief="example/brief.json", out="no-views"), "BLOCK_MEASURED")
     call("verify", {"run": "no-views"}, "VIEWS_REQUIRED", 5)
     pair = Path(measured["out"]) / "views"
+    thumbs = measured["previews"]
+    check(set(thumbs) == {"plan", "overview", "street", "low", "paint", "base_color"}, thumbs)
+    check(sum(Path(v["path"]).stat().st_size for v in thumbs.values()) <= 98304, thumbs)
+    check(measured["engine"] == "BLENDER_EEVEE", measured)
     check(
         (pair / "paint.png").read_bytes() != (pair / "base_color.png").read_bytes(),
         "Duplicate proofs",

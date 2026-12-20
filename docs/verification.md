@@ -8,6 +8,8 @@ Run `python tests/texture_smoke.py --blender blender` for the [texture workflow]
 
 ## Test the agent interface
 
+Run `python tests/view_smoke.py --blender blender` to verify [camera previews](scene-tools.md#capture-the-result). A temporary swatch has separate EEVEE and all-engines outputs. The test reopens pixels from the renders and thumbnails, checks both engine overrides, covers a saved Workbench scene and verifies that the source files stay unchanged. It also checks a tall frame, disabled previews, byte limits, JPEG metadata and a missing unlit pass. Run `python tests/scale_smoke.py --blender blender` for paired UV0 views with temporary scale guides.
+
 The [CLI](agent-workflow.md) uses Blender for the survey, massing study, example build, inventory and scene audit. The planner, entry calculation and record verification use standard Python.
 
 ```sh

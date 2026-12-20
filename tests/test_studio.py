@@ -49,6 +49,30 @@ class Startup(unittest.TestCase):
                     validate(subset["request"], subset["inputSchema"])
                     validate(subset["request"], TOOLS[tool][1])
 
+    def test_view_settings(self):
+        req = dict(scene="Demo.blend", out="preview")
+        schema = TOOLS["view"][1]
+        for engine in ("SCENE", "BLENDER_EEVEE", "CYCLES"):
+            validate(dict(req, engine=engine, preview_max_edge=128, preview_max_bytes=8192), schema)
+        for bad in (
+            dict(engine="unknown"),
+            dict(preview_max_edge=0),
+            dict(preview_max_edge=1025),
+            dict(preview_max_bytes=8191),
+            dict(preview_max_bytes=262145),
+            dict(preview=1),
+        ):
+            with self.assertRaises(ValueError):
+                validate(dict(req, **bad), schema)
+        with tempfile.TemporaryDirectory() as folder:
+            for key in ("preview_max_edge", "preview_max_bytes"):
+                with self.assertRaisesRegex(ValueError, "preview limits"):
+                    prepare(
+                        "view",
+                        dict(req, out=str(Path(folder) / "test"), preview=False, **{key: 128}),
+                        {},
+                    )
+
     def test_scale_examples(self):
         from check_release import SD_GUIDE
 

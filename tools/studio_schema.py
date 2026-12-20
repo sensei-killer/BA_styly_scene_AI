@@ -278,14 +278,34 @@ def schemas():
             obj({"out": OUT}),
         ),
         "view": (
-            "Render a saved camera with optional temporary SD scale guides and a matching unlit UV0 view.",
+            "Render with the saved engine, local thumbnails and optional SD guides or unlit UV0.",
             obj(
                 {
                     **shared,
                     "out": OUT,
                     "camera": TEXT,
+                    "engine": {
+                        **enum("SCENE", "BLENDER_EEVEE", "CYCLES"),
+                        "description": "Use the saved scene engine by default. Overrides affect this preview only.",
+                    },
                     "width": {"type": "integer", "minimum": 320, "maximum": 4096},
                     "samples": {"type": "integer", "minimum": 1, "maximum": 128},
+                    "preview": {
+                        **FLAG,
+                        "description": "Write small local JPEGs by default. Originals stay in data.images.",
+                    },
+                    "preview_max_edge": {
+                        "type": "integer",
+                        "minimum": 128,
+                        "maximum": 1024,
+                        "description": "Longest edge of a thumbnail in pixels. Default 640.",
+                    },
+                    "preview_max_bytes": {
+                        "type": "integer",
+                        "minimum": 8192,
+                        "maximum": 262144,
+                        "description": "Combined thumbnail budget in bytes. Default 98304.",
+                    },
                     "base_color": FLAG,
                     "frame_objects": names,
                     "scale_guides": array(guide, 1, 32),
@@ -294,8 +314,12 @@ def schemas():
                 (
                     "base_sha256",
                     "camera",
+                    "engine",
                     "width",
                     "samples",
+                    "preview",
+                    "preview_max_edge",
+                    "preview_max_bytes",
                     "base_color",
                     "frame_objects",
                     "scale_guides",

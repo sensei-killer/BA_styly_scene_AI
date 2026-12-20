@@ -188,7 +188,8 @@ def describe_one(tool, variant=None):
             row.update(
                 guide="docs/sd-scale.md",
                 reference="scenes/SD_A.blend",
-                scope="The view worker places SD_A for the render only. Specify hosts to check the soles.",
+                scope="Use data.previews first. Keep the saved engine by default. Specify hosts to check temporary SD_A soles.",
+                rendering="docs/scene-tools.md#capture-the-result",
             )
         if tool == "ao":
             row["prepare"] += " and apply the generated repair first"

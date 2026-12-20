@@ -9,6 +9,7 @@ from studio_scene import object_named
 from evidence import digest
 from check_release import without_comments
 from paint_checks import unlit
+from view_preview import previews
 
 
 def place_guides(r):
@@ -92,11 +93,24 @@ def capture(r):
             data=guide_data,
             next="Review the SD sole contacts and support names. No image was rendered.",
         )
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = r.get("samples", 12)
-    scene.cycles.use_denoising = True
     render = scene.render
+    saved_engine = render.engine
+    engine = r.get("engine", "SCENE")
+    if engine != "SCENE" and engine != saved_engine:
+        render.engine = engine
+    if render.engine == "BLENDER_EEVEE":
+        scene.eevee.taa_render_samples = r.get("samples", 12)
+        samples = scene.eevee.taa_render_samples
+    elif render.engine == "CYCLES":
+        scene.cycles.samples = r.get("samples", 12)
+        samples = scene.cycles.samples
+        if engine == "CYCLES":
+            scene.cycles.device = "CPU"
+            scene.cycles.use_denoising = True
+    else:
+        if "samples" in r:
+            raise ValueError("Omit samples for this saved engine or select BLENDER_EEVEE or CYCLES")
+        samples = None
     ratio = render.resolution_y / render.resolution_x
     render.resolution_x = r.get("width", 1024)
     render.resolution_y = round(render.resolution_x * ratio)
@@ -152,8 +166,12 @@ def capture(r):
     render.image_settings.color_depth = "8"
     data = {
         "camera": camera.name,
+        "saved_engine": saved_engine,
+        "engine": render.engine,
+        "samples": samples,
         "frame": scene.frame_current,
         "size": [render.resolution_x, render.resolution_y],
+        "previews": {},
         "images": {},
     }
     if guide_data:
@@ -161,15 +179,12 @@ def capture(r):
     for name in ["lit", "base_color"] if r.get("base_color") else ["lit"]:
         if name == "base_color":
             try:
+                if render.engine not in ("BLENDER_EEVEE", "CYCLES"):
+                    raise ValueError("Unlit UV0 requires BLENDER_EEVEE or CYCLES")
                 unlit(scene)
             except ValueError as exc:
                 data["reason"] = str(exc)
-                return dict(
-                    code="BASE_COLOR_UNAVAILABLE",
-                    status="needs_review",
-                    data=data,
-                    next="Inspect the lit view. Capture custom shaders separately or provide a direct UV0 material.",
-                )
+                break
         path = Path(r["out"]) / (name + (".jpg" if r.get("format") == "JPEG" else ".png"))
         render.filepath = str(path)
         if bpy.ops.render.render(write_still=True) != {"FINISHED"} or not path.is_file():
@@ -177,10 +192,22 @@ def capture(r):
         if path.suffix == ".jpg":
             # Cycles timing comments can contain the name of a private view layer.
             path.write_bytes(without_comments(path.read_bytes()))
-        data["images"][name] = {"path": str(path), "sha256": digest(path)}
+        data["images"][name] = dict(path=str(path), sha256=digest(path), bytes=path.stat().st_size)
+    data["previews"] = previews({k: v["path"] for k, v in data["images"].items()}, r)
+    if "reason" in data:
+        return dict(
+            code="BASE_COLOR_UNAVAILABLE",
+            status="needs_review",
+            data=data,
+            next="Inspect the lit preview if present. Check the engine and direct UV0 material before retrying.",
+        )
     return dict(
         code="VIEWS_RENDERED",
         status="ok",
         data=data,
-        next="Inspect the rendered views. Visual approval is still open.",
+        next=(
+            "Inspect data.previews first. Keep full renders local for detail checks. Visual review is open."
+            if data["previews"]
+            else "Inspect the local renders. Visual review is open."
+        ),
     )

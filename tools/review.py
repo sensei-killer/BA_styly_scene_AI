@@ -326,7 +326,10 @@ def main():
         from building_checks import capture
 
         try:
-            capture(report["block"]["cameras"], args.views, args.width, report["paint_camera"])
+            report["previews"] = capture(
+                report["block"]["cameras"], args.views, args.width, report["paint_camera"]
+            )
+            report["capture_engine"] = bpy.context.scene.render.engine
         except ValueError as exc:
             report["errors"].append(
                 {"code": "PAINT_SOURCE", "item": "BaseColorProof", "detail": str(exc)}

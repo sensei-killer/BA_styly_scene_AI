@@ -96,6 +96,8 @@ Use that paint in a page entry such as `"retouch":[{"tiles":[4,7],"paint":"Sea",
 - `clean` repairs local damage at chart edges. Keep hardware away from the chosen margin and check the result. Use `mix:0` with a five-stop ramp to keep the original paint before cleaning.
 - `ribbon` carries a median cross-section along a continuous strip while retaining slight longitudinal variation. Use only for confirmed unprinted trim. It will remove printed labels and repeated bolts.
 
+After a color adjustment, repeat `textures inspect` on the saved copy with the original chart selection, depth and contrast limits. Nonlinear color changes can bring existing marks above the contrast threshold without changing their positions. Compare flagged rectangles in both raw UV0 pages and match them to the same camera. Group repeated findings by image and rectangle before deciding what to edit. For low-use trim run a separate diagnostic with `min_uses:1`. Check fasteners and authored chips against the source before applying any cleanup. Verify padding, linked uses and the independent AO mask after repair.
+
 ## Recover linear contact shadows
 
 [Contact request](../example/texture-contacts.json) · `textures contacts`

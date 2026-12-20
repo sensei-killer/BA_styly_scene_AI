@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from architecture import approach, plan, rectangle
 from contract import read
 from evidence import save
+from view_preview import previews
 
 
 def collection(parent, name):
@@ -232,6 +233,7 @@ def create(brief, folder, width, capture):
         "FINISHED"
     }:
         raise RuntimeError("Could not save the planning model")
+    rendered = {}
     if capture:
         for role, cam in (("overview", overview), ("plan", top)):
             scene.camera = cam
@@ -241,9 +243,17 @@ def create(brief, folder, width, capture):
             scene.render.filepath = str(target)
             if bpy.ops.render.render(write_still=True) != {"FINISHED"} or not target.is_file():
                 raise RuntimeError("Could not render " + role)
+            rendered[role] = target
     save(
         folder / "layout.json",
-        {"scope": scope, "lots": lots, "reserves": reserves, "capture": capture},
+        dict(
+            scope=scope,
+            lots=lots,
+            reserves=reserves,
+            capture=capture,
+            engine=scene.render.engine,
+            previews=previews(rendered, {}),
+        ),
     )
 
 

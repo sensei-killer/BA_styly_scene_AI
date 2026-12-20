@@ -193,7 +193,7 @@ For a block review, set `paint_camera` in the checks to a fixed close-up and tur
 
 ### 4. Record the visual review
 
-`BLOCK_MEASURED` means the configured tests passed. Open each image in `views/`. Enter your own reviewer name or handle in `review.json`. Change only `reviewer`, each view's `status` and its `observation`. Leave a view pending until you actually inspect it. A new record contains entries like this.
+`BLOCK_MEASURED` means the configured tests passed. Start with the small local JPEGs in [`data.previews`](scene-tools.md#keep-image-requests-small). Inspect each original PNG in `views/` locally before recording the review. Enter your own reviewer name or handle in `review.json`. Change only `reviewer`, each view's `status` and its `observation`. Leave a view pending until you actually inspect it. A new record contains entries like this.
 
 ```json
 {

@@ -141,6 +141,7 @@ def catalog(r):
         objects=len(all_objects),
         meshes=len(users),
         matches=len(matches),
+        engine=bpy.context.scene.render.engine,
         cameras=sorted(o.name for o in bpy.context.scene.objects if o.type == "CAMERA"),
         omitted=len(matches) - len(rows),
         items=rows,

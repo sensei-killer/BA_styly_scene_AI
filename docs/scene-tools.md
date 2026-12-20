@@ -173,4 +173,30 @@ The receiver needs UV0 active for rendering and a non-overlapping UV1 named `AO`
 
 Use [SD_A](sd-scale.md) for a temporary height comparison. Run `python tools/agent.py view example/arcade-scale.json` to check the soles against the plaza and render the station. The scale guide exists only for that call.
 
-`view` uses a named or active camera. Add `frame_objects` to fit a set of static meshes in an independent orthographic camera. The full scene remains visible. `base_color:true` requests a matching unlit image from direct Principled UV0 textures. With an unsupported graph, `BASE_COLOR_UNAVAILABLE` leaves the lit image and a reason. The optional JPEG export removes render comments. Keep all generated evidence local unless it has been reviewed for release. A render does not mark a visual review complete.
+`view` uses a named camera or the active camera. The default `"engine":"SCENE"` keeps the engine saved in the file. Check `catalog` for `data.engine` before comparing scenes. A material can have different outputs for EEVEE and Cycles, so switching engines can change the appearance of glass, atmospheric shading and contact shadows.
+
+```json
+{
+  "scene": "scenes/CoralQuay_Arcade.blend",
+  "out": "build/arcade-preview",
+  "camera": "GateView",
+  "width": 1280,
+  "samples": 12,
+  "base_color": true,
+  "preview_max_edge": 480,
+  "preview_max_bytes": 49152
+}
+```
+
+Save the request to a local JSON file and run `python tools/agent.py view REQUEST.json` from the repository root. Read `data.saved_engine`, `data.engine` and `data.samples` in the reply. An explicit `BLENDER_EEVEE` or `CYCLES` override lasts for this call only. Explicit Cycles uses CPU rendering with denoising. Both engines use 12 preview samples by default. Omit `samples` for other saved engines. The worker disables compositing, sequencer output, borders, multiview and stamps in memory. It never saves these changes.
+
+Add `frame_objects` to fit static meshes in an independent orthographic camera. The full scene remains visible. `base_color:true` requests a matching unlit image from direct Principled UV0 textures on the all-engines output. An unsupported graph or engine returns `BASE_COLOR_UNAVAILABLE` with the lit image and a reason.
+
+### Keep image requests small
+
+- Inspect one or two entries from **`data.previews`** first. Each contains a local JPEG path, dimensions, byte count and SHA-256 digest. The reply never embeds image bytes. For many cameras, keep the full set local and send only the views needed for a decision.
+- The default longest edge is 640 pixels and the default total is 98,304 bytes per call. `view` accepts `preview_max_edge` from 128 to 1024 and `preview_max_bytes` from 8192 to 262144. Passes share the byte limit equally. Quality and then dimensions decrease as needed. Set `"preview":false` and omit both limits to skip derivatives.
+- `data.images` retains the full local PNG or JPEG files and their digests. Use originals for palette measurements, seams and fine wear. A smaller preview leaves the render resolution untouched. JPEG output omits render comments.
+- `blockout` and `audit` with capture enabled use the same default thumbnail budget per request and retain their fixed EEVEE cameras. Audit verification continues to check the original PNGs. The separate `ao` operation still bakes in Cycles.
+
+Keep all evidence local unless reviewed for release. Rendering alone leaves visual review open.

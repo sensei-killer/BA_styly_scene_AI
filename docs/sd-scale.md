@@ -25,7 +25,7 @@ python tools/agent.py view example/arcade-scale.json
 python tools/agent.py view example/book-return-scale.json
 ```
 
-Open `lit.png` and `base_color.png` under `build/arcade-scale/` or `build/book-return-scale/`. Keep the camera and framing fixed when comparing a revision. Choose a fresh `out` for a second run.
+Start with [the local thumbnails](scene-tools.md#keep-image-requests-small) in `data.previews`. Inspect the originals `lit.png` and `base_color.png` under `build/arcade-scale/` or `build/book-return-scale/` for fine detail. Keep the engine, camera and framing fixed when comparing a revision. Choose a fresh `out` for a second run.
 
 | Coral Quay feature | Height in meters | Relative to SD_A |
 | --- | ---: | ---: |

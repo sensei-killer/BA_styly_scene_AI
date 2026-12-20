@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from check_release import SCENES, SD_GUIDE
+from check_release import SCENES, SD_GUIDE, jpeg_check
 
 BLENDER_CHECK = """
 import bpy,sys,math,json
@@ -105,11 +105,21 @@ def exercise(base, blender):
     )
     for slug in ("arcade", "book-return"):
         req = sample(slug + "-scale")
-        data = call("view", dict(req, width=384, samples=2))
+        data = call("view", dict(req, width=768, samples=2, preview_max_bytes=8192))
         assert data["temporary"] and data["library_sha256"] == SCENES[SD_GUIDE]
-        assert set(data["images"]) == {"lit", "base_color"}
-        for img in data["images"].values():
-            assert digest(img["path"]) == img["sha256"]
+        assert data["engine"] == data["saved_engine"]
+        assert set(data["images"]) == set(data["previews"]) == {"lit", "base_color"}
+        assert sum(p["bytes"] for p in data["previews"].values()) <= 8192
+        for role, img in data["images"].items():
+            path = Path(img["path"])
+            assert digest(path) == img["sha256"] and path.stat().st_size == img["bytes"]
+            thumb = data["previews"][role]
+            small = Path(thumb["path"])
+            assert small != path and small.parent == path.parent
+            assert digest(small) == thumb["sha256"]
+            assert small.stat().st_size == thumb["bytes"] <= 4096
+            assert max(thumb["size"]) <= 640
+            jpeg_check(small.read_bytes())
         row = data["checks"]["rows"][0]
         assert row["pass"] and row["sole_faces"] == 36 and row["gap_range_m"] == [0, 0]
         assert math.isclose(data["guides"][0]["eye_z_m"], 0.74741423, abs_tol=1e-6)
@@ -122,6 +132,7 @@ def exercise(base, blender):
         failed = call("view", req, "CHECK_FAILED", 3)
         assert failed["checks"]["rows"][0]["failures"][reason] > 0
         assert not list((base / reason).glob("*.png"))
+        assert not list((base / reason).glob("*.preview.jpg"))
     bad = dict(original, out="collision", scale_guides=[dict(spec, id="Plaza", hosts=["Ticket_A"])])
     call("view", bad, "INVALID_REQUEST", 2)
     spec2 = dict(id="Second", at_m=[0.2, -0.95, 0.3], height_m=0.8, yaw_deg=90)

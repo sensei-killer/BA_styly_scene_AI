@@ -165,16 +165,22 @@ def blockout(r, exe, out):
         return run_error(out, log, code)
     if digest(path) != before:
         return result("STALE_EVIDENCE", {"out": str(out)}, "failed", "Rebuild from a stable brief.")
+    study = read(out / "layout.json")
     return result(
         "BLOCKOUT_BUILT",
         {
+            "previews": study["previews"],
+            "engine": study["engine"],
             "scene": str(out / "Blockout.blend"),
             "layout": str(out / "layout.json"),
             "scope": layout,
             "out": str(out),
             "views_captured": r.get("capture", False),
         },
-        next_step="Inspect lots, reserves, heights and any placed approaches. Build a separate production scene.",
+        next_step=(
+            ("Start with data.previews. " if study["previews"] else "")
+            + "Inspect lots, reserves, heights and approaches. Build a separate production scene."
+        ),
     )
 
 
@@ -322,6 +328,9 @@ def scan(r, exe, out, inventory):
     if r.get("face_objects"):
         data["faces"] = str(out / "faces.json")
         data["quad_counts"] = report["quad_counts"]
+    if "previews" in report:
+        data["previews"] = report["previews"]
+        data["engine"] = report["capture_engine"]
     if "block" in report:
         data["scope"] = report["block"]["plan"]
         data["obstacle_objects"] = report["block"]["obstacle_objects"]
@@ -349,7 +358,10 @@ def scan(r, exe, out, inventory):
     return result(
         "BLOCK_MEASURED",
         data,
-        next_step=FIXES["REVIEW_PENDING" if r.get("capture") else "VIEWS_REQUIRED"],
+        next_step=(
+            ("Start with data.previews. " if data.get("previews") else "")
+            + FIXES["REVIEW_PENDING" if r.get("capture") else "VIEWS_REQUIRED"]
+        ),
     )
 
 

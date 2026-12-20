@@ -250,6 +250,8 @@ def measure_block(brief, checks, objects, root, excluded, deps, scale, fail):
 
 def capture(cameras, directory, width, paint_camera=None):
     """Render fixed views in memory in this process. Never save the input .blend."""
+    from view_preview import previews
+
     scene = bpy.context.scene
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
@@ -272,6 +274,7 @@ def capture(cameras, directory, width, paint_camera=None):
         ):
             setattr(scene.render, prop.identifier, False)
     views = dict(cameras)
+    rendered = {}
     if paint_camera:
         views["paint"] = views["base_color"] = {"name": paint_camera}
     for role, record in views.items():
@@ -284,3 +287,5 @@ def capture(cameras, directory, width, paint_camera=None):
         scene.render.filepath = str(output)
         if bpy.ops.render.render(write_still=True) != {"FINISHED"} or not output.is_file():
             raise RuntimeError("Could not render " + role)
+        rendered[role] = output
+    return previews(rendered, {})
