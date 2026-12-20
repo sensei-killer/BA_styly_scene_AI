@@ -74,9 +74,25 @@ def schema():
         "cutoff": CUTOFF,
     }
     optional = ("sha256", "cutoff")
+    region = obj(
+        {"role": ID, "rect": array(COORD, 4, 4), "luma": array(BYTE, 2, 2), "min_chroma": BYTE},
+        ("luma", "min_chroma"),
+    )
+    frame = obj({"image": TEXT, "sha256": DIGEST, "regions": array(region, 1, 128)}, ("sha256",))
     sample = obj({"role": ID, "x": COORD, "y": COORD, "group": TEXT, "use": TEXT}, ("group", "use"))
     return {
         "oneOf": [
+            obj(
+                {
+                    "kind": enum("study"),
+                    "frames": array(frame, 1, 128),
+                    "out": OUT,
+                    "target_profile": TEXT,
+                    "target_sha256": DIGEST,
+                    "limits": array(obj({"role": ID, "max_channel_delta": BYTE}), 1, MAX_ROLES),
+                },
+                ("target_profile", "target_sha256", "limits"),
+            ),
             obj(
                 {"kind": enum("starter"), **reference, "colors": array(COLOR, 1, MAX_ROLES)},
                 (*reference, "colors"),

@@ -6,6 +6,8 @@ Use the local **palette** operation to choose colors by role, sample known pixel
 
 ![Twenty-four original Sunny Quay swatches grouped by facade, hardware, glazing, signs, shop fittings and planting.](images/palette-roles.svg)
 
+Use [daylight studies](daylight.md#choose-a-daylight-palette) for lit reference art. Label sun, shade and glazing separately. Each distinct frame contributes one vote per role. Compare a render to a pinned profile before revising base color.
+
 ## Try the swatches with Python alone
 
 Run from the repository root with Python 3.9 or newer.
@@ -29,7 +31,7 @@ Use `profile` to select a different local JSON file. Paths in requests resolve f
 
 ## Rehearse the PNG workflow
 
-Only `extract`, `check` and `map` need Pillow. Install it in the Python environment that runs the command if `doctor` reports it missing. Blender and NumPy are unnecessary for these requests.
+The `study`, `extract`, `check` and `map` operations need Pillow. Install it in the Python environment that runs the command if `doctor` reports it missing. Blender and NumPy are unnecessary for these requests.
 
 ```sh
 python -m pip install Pillow

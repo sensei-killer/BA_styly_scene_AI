@@ -30,4 +30,8 @@ python tools/agent.py textures example/texture-measure.json
 
 Each call returns one JSON object. To rebuild the [book return](example/book-return.json) in `build/book-drop/`, run `python tools/agent.py prototype example/book-return.json`.
 
+## Diagnose a surface
+
+Run `python example/repair_daylight.py` to trace a camera sample, find damaged trim and warped windows, and repair the landing's ambient occlusion in a small generated scene. The [daylight guide](docs/daylight.md) covers color studies, paired views and the checks on each saved copy.
+
 [Agent guide](AGENTS.md) · [Modeling](docs/prototypes.md) · [Scene editing](docs/scene-tools.md) · [Street colors](docs/tones.md) · [Texture budgets](docs/textures.md) · [Workflow](docs/agent-workflow.md)

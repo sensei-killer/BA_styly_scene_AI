@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 690" width="1060" height="690" role="img" aria-labelledby="title desc">
+  <title id="title">Daylight palette for a coastal city</title>
+  <desc id="desc">Twenty illustrative sRGB colors for light walls, windows, school buildings and outdoor spaces.</desc>
+  <rect width="1060" height="690" rx="16" fill="#f3f7fc"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#223757">
+    <text x="36" y="53" font-size="29" font-weight="700">Coastal daylight</text>
+    <text x="1024" y="51" text-anchor="end" font-size="16" fill="#426889">Appearance study  /  illustrative sRGB</text>
+    <text x="36" y="99" font-size="21" font-weight="600">Light</text>
+    <text x="176" y="99" font-size="17" fill="#496585">Keep walls bright and reserve the darkest values for thin joints.</text>
+    <g id="Porcelain" transform="translate(36,115)">
+      <rect width="188" height="54" rx="5" fill="#E6EBF6" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">Porcelain</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#E6EBF6</text>
+    </g>
+    <g id="Ivory" transform="translate(236,115)">
+      <rect width="188" height="54" rx="5" fill="#EFEAE1" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">Ivory</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#EFEAE1</text>
+    </g>
+    <g id="SkylitWall" transform="translate(436,115)">
+      <rect width="188" height="54" rx="5" fill="#9AAFCC" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">SkylitWall</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#9AAFCC</text>
+    </g>
+    <g id="SteelReturn" transform="translate(636,115)">
+      <rect width="188" height="54" rx="5" fill="#647C9E" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">SteelReturn</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#647C9E</text>
+    </g>
+    <g id="Gasket" transform="translate(836,115)">
+      <rect width="188" height="54" rx="5" fill="#303F5A" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">Gasket</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#303F5A</text>
+    </g>
+    <text x="36" y="247" font-size="21" font-weight="600">Glass</text>
+    <text x="176" y="247" font-size="17" fill="#496585">Carry one blue ramp across elevations. Vary the reflection by bay.</text>
+    <g id="DeepGlass" transform="translate(36,263)">
+      <rect width="188" height="54" rx="5" fill="#38578D" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">DeepGlass</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#38578D</text>
+    </g>
+    <g id="TowerGlass" transform="translate(236,263)">
+      <rect width="188" height="54" rx="5" fill="#5C9FD5" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">TowerGlass</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#5C9FD5</text>
+    </g>
+    <g id="HighGlass" transform="translate(436,263)">
+      <rect width="188" height="54" rx="5" fill="#9BC7E7" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">HighGlass</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#9BC7E7</text>
+    </g>
+    <g id="CloudGlint" transform="translate(636,263)">
+      <rect width="188" height="54" rx="5" fill="#D5EBF8" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">CloudGlint</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#D5EBF8</text>
+    </g>
+    <g id="Enamel" transform="translate(836,263)">
+      <rect width="188" height="54" rx="5" fill="#3869B5" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">Enamel</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#3869B5</text>
+    </g>
+    <text x="36" y="395" font-size="21" font-weight="600">Campus</text>
+    <text x="176" y="395" font-size="17" fill="#496585">Frame warm masonry with a cool roof and chalk-colored surrounds.</text>
+    <g id="WarmBrick" transform="translate(36,411)">
+      <rect width="188" height="54" rx="5" fill="#D7B48A" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">WarmBrick</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#D7B48A</text>
+    </g>
+    <g id="FiredClay" transform="translate(236,411)">
+      <rect width="188" height="54" rx="5" fill="#B87560" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">FiredClay</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#B87560</text>
+    </g>
+    <g id="BlueSlate" transform="translate(436,411)">
+      <rect width="188" height="54" rx="5" fill="#566D88" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">BlueSlate</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#566D88</text>
+    </g>
+    <g id="CampusGlass" transform="translate(636,411)">
+      <rect width="188" height="54" rx="5" fill="#BBCEDE" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">CampusGlass</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#BBCEDE</text>
+    </g>
+    <g id="Blossom" transform="translate(836,411)">
+      <rect width="188" height="54" rx="5" fill="#D7A4C9" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">Blossom</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#D7A4C9</text>
+    </g>
+    <text x="36" y="543" font-size="21" font-weight="600">Street</text>
+    <text x="176" y="543" font-size="17" fill="#496585">Use sky and shore for distance. Keep the strongest gold at crossings.</text>
+    <g id="ClearSky" transform="translate(36,559)">
+      <rect width="188" height="54" rx="5" fill="#55AFED" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">ClearSky</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#55AFED</text>
+    </g>
+    <g id="HorizonSky" transform="translate(236,559)">
+      <rect width="188" height="54" rx="5" fill="#ABD8F4" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">HorizonSky</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#ABD8F4</text>
+    </g>
+    <g id="Shore" transform="translate(436,559)">
+      <rect width="188" height="54" rx="5" fill="#F7E0BC" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">Shore</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#F7E0BC</text>
+    </g>
+    <g id="CanopyShade" transform="translate(636,559)">
+      <rect width="188" height="54" rx="5" fill="#557D71" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">CanopyShade</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#557D71</text>
+    </g>
+    <g id="TransitGold" transform="translate(836,559)">
+      <rect width="188" height="54" rx="5" fill="#F6CB69" stroke="#213650" stroke-opacity="0.1"/>
+      <text x="1" y="77" font-size="16" font-weight="600">TransitGold</text>
+      <text x="186" y="77" text-anchor="end" font-family="Consolas,monospace" font-size="15" fill="#425D80">#F6CB69</text>
+    </g>
+  </g>
+</svg>

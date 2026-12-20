@@ -92,13 +92,26 @@ def schema(sha):
             "mix": unit,
             "retain_chroma": unit,
             "mask": enum("all", "cool", "neutral"),
-            "finish": enum("tint", "glass", "stone", "panel"),
+            "finish": enum("tint", "glass", "stone", "panel", "skyglass", "clean", "ribbon"),
+            "contrast": count(1, 255),
+            "depth": count(1, 32),
             "panes": count(1, 8),
             "variation": unit,
             "surround": hex_code,
             "sill": {"type": "number", "minimum": 0.05, "maximum": 0.45},
         },
-        ("mix", "retain_chroma", "mask", "finish", "panes", "variation", "surround", "sill"),
+        (
+            "mix",
+            "retain_chroma",
+            "mask",
+            "finish",
+            "panes",
+            "variation",
+            "surround",
+            "sill",
+            "contrast",
+            "depth",
+        ),
     )
     zone = obj(
         {
@@ -126,6 +139,16 @@ def schema(sha):
         },
         ("padding", "max_side", "px_m", "zones", "floor_px_m", "max_texels"),
     )
+    retouch = obj(
+        {
+            "tiles": tiles,
+            "charts": array(array(count(0, 32768), 4, 4), 1, 4096),
+            "paint": ID,
+            "padding": count(0, 128),
+            "seed": count(0, 2**31 - 1),
+        },
+        ("padding", "tiles", "charts", "seed"),
+    )
     page = obj(
         {
             "image": TEXT,
@@ -134,8 +157,11 @@ def schema(sha):
             "size": array(count(1, 8192), 2, 2),
             "paint": ID,
             "repack": repack,
+            "retouch": array(retouch, 1, 512),
+            "replacement": TEXT,
+            "replacement_sha256": sha,
         },
-        ("divide", "size", "paint", "repack"),
+        ("divide", "size", "paint", "repack", "retouch", "replacement", "replacement_sha256"),
     )
     fit = obj(
         {
@@ -151,7 +177,141 @@ def schema(sha):
         },
         ("apply", "node_prefix", "paints", "preview_sha256"),
     )
-    return {"oneOf": [measure, fit]}
+    receiver = obj({"object": TEXT, "z_m": {"type": "number"}})
+    contacts = obj(
+        {
+            "kind": enum("contacts"),
+            "scene": BLEND,
+            "base_sha256": sha,
+            "out": OUT,
+            "image": TEXT,
+            "uv": TEXT,
+            "receivers": array(receiver, 1, 64),
+            "mobile": array(TEXT, 1, 1024),
+            "samples": count(16, 256),
+            "px_m": count(4, 128),
+            "radius_m": {"type": "number", "minimum": 0.05, "maximum": 5},
+            "bias_m": {"type": "number", "minimum": 0.0001, "maximum": 0.04},
+            "power": {"type": "number", "minimum": 0.5, "maximum": 4},
+            "tolerance": {"type": "number", "minimum": 0.01, "maximum": 0.5},
+            "max_dark_fraction": unit,
+            "max_light_fraction": unit,
+            "shared_self_only": FLAG,
+            "free_space": FLAG,
+            "padding": count(4, 48),
+            "repair": FLAG,
+            "apply": FLAG,
+            "preview_sha256": sha,
+        },
+        (
+            "base_sha256",
+            "uv",
+            "mobile",
+            "samples",
+            "px_m",
+            "radius_m",
+            "bias_m",
+            "power",
+            "tolerance",
+            "max_dark_fraction",
+            "max_light_fraction",
+            "shared_self_only",
+            "free_space",
+            "padding",
+            "repair",
+            "apply",
+            "preview_sha256",
+        ),
+    )
+    selector = {
+        "image": TEXT,
+        "mesh": TEXT,
+        "material": TEXT,
+        "tiles": tiles,
+        "grid": grid,
+        "charts": array(array(count(0, 32768), 4, 4), 1, 4096),
+        "require_all_charts": FLAG,
+    }
+    opt = ("mesh", "material", "tiles", "grid", "charts", "require_all_charts")
+    glass = obj(
+        {
+            "kind": enum("glass"),
+            **selector,
+            "family": ID,
+            "test_uv": FLAG,
+            "min_chroma": count(1, 190),
+        },
+        (*opt, "family", "test_uv", "min_chroma"),
+    )
+    trim = obj(
+        {
+            "kind": enum("trim"),
+            **selector,
+            "depth": count(1, 32),
+            "polished": FLAG,
+            "min_uses": count(1, 8192),
+            "contrast": count(1, 255),
+            "min_pixels": count(1, 512),
+        },
+        (*opt, "depth", "min_uses", "contrast", "min_pixels", "polished"),
+    )
+    group = obj({"id": ID, "meshes": array(TEXT, 2, 128)})
+    inspect = obj(
+        {
+            "kind": enum("inspect"),
+            "buildings": array(group, 1, 64),
+            "scene": BLEND,
+            "base_sha256": sha,
+            "out": OUT,
+            "surfaces": array({"oneOf": [glass, trim]}, 1, 256),
+            "node_prefix": TEXT,
+            "max_hue": count(1, 180),
+            "max_chroma": count(1, 255),
+            "max_luma": count(1, 255),
+            "max_warp": unit,
+            "min_area_m2": POSITIVE,
+            "straighten": FLAG,
+            "apply": FLAG,
+            "preview_sha256": sha,
+        },
+        (
+            "buildings",
+            "base_sha256",
+            "node_prefix",
+            "max_hue",
+            "max_chroma",
+            "max_luma",
+            "max_warp",
+            "min_area_m2",
+            "straighten",
+            "apply",
+            "preview_sha256",
+        ),
+    )
+    point = obj(
+        {
+            "id": ID,
+            "camera": TEXT,
+            "xy": array(unit, 2, 2),
+            "expect": TEXT,
+            "range_visibility": array(unit, 2, 2),
+        },
+        ("expect", "range_visibility"),
+    )
+    trace = obj(
+        {
+            "kind": enum("trace"),
+            "scene": BLEND,
+            "out": OUT,
+            "points": array(point, 1, 512),
+            "base_sha256": sha,
+            "node_prefix": TEXT,
+            "uv": TEXT,
+            "require_ao": FLAG,
+        },
+        ("base_sha256", "node_prefix", "uv", "require_ao"),
+    )
+    return {"oneOf": [measure, fit, contacts, inspect, trace]}
 
 
 def check_measure(r):
@@ -244,10 +404,29 @@ def check_fit(req):
             and style.get("finish") != "glass"
         ):
             raise ValueError("Only glass paint uses window details")
+        if style.get("finish") != "clean" and ("depth" in style or "contrast" in style):
+            raise ValueError("Depth and contrast apply to edge cleaning only")
+        if style.get("finish") == "skyglass" and style.get("mask") == "neutral":
+            raise ValueError("Use a cool or full glass mask")
         if "sill" in style and "surround" not in style:
             raise ValueError("Provide the surround color for a sill")
     unique((p["image"] for p in req["pages"]), "source image")
     for p in req["pages"]:
+        if ("replacement" in p) != ("replacement_sha256" in p):
+            raise ValueError("Pin replacement paint with its SHA-256 digest")
+        if "retouch" in p or "replacement" in p:
+            if (
+                sum(k in p for k in ("divide", "repack", "size", "paint", "retouch", "replacement"))
+                != 1
+            ):
+                raise ValueError("Choose exactly one chart retouch or replacement page")
+            if req.get("apply") and not req.get("preview_sha256"):
+                raise ValueError("Review the artwork and pin a preview before applying")
+            for job in p.get("retouch", []):
+                if ("tiles" in job) == ("charts" in job) or job["paint"] not in colors:
+                    raise ValueError("Name a paint and choose either tiles or rectangles")
+                unique(job.get("tiles", []), "tile")
+            continue
         if p.get("divide", 1) not in (1, 2, 4, 8, 16):
             raise ValueError("Use a power-of-two reduction")
         if sum(k in p for k in ("repack", "divide", "size")) > 1:
@@ -268,6 +447,8 @@ def check_fit(req):
                 if max(zone["tiles"]) >= x * y:
                     raise ValueError("Tile outside the declared grid")
             style = colors.get(zone.get("paint", p.get("paint")), {})
+            if style.get("finish") in ("skyglass", "clean", "ribbon"):
+                raise ValueError("Use retouch on existing charts for skyglass, ribbon or clean")
             if zone.get("trim") and (
                 not zone.get("tiles")
                 or style.get("finish") == "glass"

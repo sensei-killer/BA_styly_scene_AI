@@ -1,0 +1,14 @@
+{
+  "kind": "contacts",
+  "scene": "build/daylight-demo/GlassHall.blend",
+  "image": "Occlusion.png",
+  "out": "build/landing-probes",
+  "receivers": [
+    {
+      "object": "Landing",
+      "z_m": 0
+    }
+  ],
+  "px_m": 24,
+  "samples": 48
+}

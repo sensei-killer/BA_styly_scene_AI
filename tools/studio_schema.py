@@ -203,7 +203,7 @@ def schemas():
     batch = array(tests, 1, 512)
     return {
         "textures": (
-            "Measure UV0 density by role or fit opaque base pages and verify the saved copy.",
+            "Trace a camera sample, measure density, inspect glazing, straighten panels, test AO or fit UV0 paint on a copy.",
             texture_schema(sha),
         ),
         "prototype": (

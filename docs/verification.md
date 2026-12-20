@@ -95,8 +95,12 @@ Run these commands in the repository root. Set `BLENDER_BIN` or pass `--blender`
 python -B -m unittest discover -s tests
 node tests/entry_test.cjs
 python -B tests/studio_smoke.py
+python -B tests/texture_smoke.py
+python -B tests/daylight_smoke.py
 python -B tests/blender_smoke.py
 ```
+
+The [daylight regression](../tests/daylight_smoke.py) creates its own hall, checks the two texture layers at camera hits, and repairs a stained landing, damaged trim and a tapered window. It exercises missing samples, linked users, unmeasured charts, mobile exclusions and stale previews. The [texture regression](../tests/texture_smoke.py) covers atlas density and fitting.
 
 The [studio regression](../tests/studio_smoke.py) invokes the CLI from a new path containing spaces. It checks both Coral Quay scenes, rebuilds the book return and runs the new cabinet's color checks. It then generates the kiosk fault, creates and assembles the three local prototypes, reads the saved file back, and checks negative controls. They include a rotated wall with an off-wall portal, a thin sign between ramp probes, duplicate bearing faces, a swapped-color PNG with unchanged detail, a wrong supporting host, an unsupported sign, stale writes and overlapping UV1. A meter prototype is appended into a centimeter scene and measured after linking and reopening. The test also moves an excluded caster, compares the masks and requires an included-caster control to differ.
 

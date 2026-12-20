@@ -152,7 +152,12 @@ def _starter(request):
     )
 
 
-def _image(path, policy, Image):
+# Blender's compact RGB display profile. Its D50 matrix and parametric
+# transfer curve agree with sRGB. Do not trust a profile description alone.
+RENDER_SRGB = "c56e1685d888f5edb92fe07f2750f387f8fe8e91b32ff8fb0b56bfbbb9458353"
+
+
+def _image(path, policy, Image, *, render=False):
     """Read an explicitly declared sRGB file without color transforms or alpha compositing."""
     path = Path(path)
     cutoff = _cutoff(policy)
@@ -182,9 +187,28 @@ def _image(path, policy, Image):
         if "transparency" in info:
             raise ValueError("Use explicit RGBA instead of a PNG transparency key")
         if (
-            "icc_profile" in info
+            (
+                "icc_profile" in info
+                and (
+                    not render
+                    or not info["icc_profile"]
+                    or hashlib.sha256(info["icc_profile"]).hexdigest() != RENDER_SRGB
+                )
+            )
             or abs(info.get("gamma", 0.45455) - 0.45455) > 0.0001
-            or ("chromaticity" in info and "srgb" not in info)
+            or (
+                "chromaticity" in info
+                and (
+                    "srgb" not in info
+                    or not all(
+                        abs(x - y) < 0.0001
+                        for x, y in zip(
+                            info["chromaticity"],
+                            (0.3127, 0.329, 0.64, 0.33, 0.30, 0.60, 0.15, 0.06),
+                        )
+                    )
+                )
+            )
         ):
             raise ValueError("Convert the image to 8-bit sRGB without an embedded ICC profile")
         if policy["alpha"] == "opaque" and image.mode == "RGBA":
@@ -199,6 +223,8 @@ def _image(path, policy, Image):
             "mode": image.mode,
             "alpha": policy["alpha"],
         }
+        if render and "icc_profile" in info:
+            source["icc_sha256"] = RENDER_SRGB
         if policy["alpha"] == "cutout":
             source["cutoff"] = cutoff
         return image, source
@@ -422,6 +448,10 @@ def run(request):
     """Return the standard tool envelope. Starter, discovery and profile loading need no Pillow."""
     try:
         validate(request, schema())
+        if request["kind"] == "study":
+            from palette_study import study
+
+            return study(request)
         return _starter(request) if request["kind"] == "starter" else _images(request)
     except _Stale as exc:
         return _result(

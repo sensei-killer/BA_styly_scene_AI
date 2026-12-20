@@ -59,6 +59,7 @@ def start():
             "entrance height": ["inventory", "entry", "check"],
             "sample reference paint": ["survey", "tones", "palette", "check"],
             "match texture scale and color": ["textures", "view"],
+            "trace a stain or broken pane": ["textures", "view"],
             "rehearse a repair": ["practice", "check", "edit", "check", "ao", "view"],
             "build Sunny Quay": ["build", "audit", "verify"],
         },
@@ -69,8 +70,13 @@ def start():
             CLI + "describe prototype wall",
             CLI + "describe textures measure",
             CLI + "describe textures fit",
+            CLI + "describe textures contacts",
+            CLI + "describe textures inspect",
+            CLI + "describe textures trace",
+            CLI + "describe palette study",
         ],
         "send": CLI + "TOOL REQUEST.json or TOOL - for one UTF-8 JSON object on stdin",
+        "daylight": "python example/repair_daylight.py",
         "practice": CLI + "practice example/practice.json",
         "practice_result": "Follow data.steps. The first check should find two faults and exit 3.",
         "rules": "Use trusted inputs, meters and fresh outputs. Read status, code, data and next. A visual review stays open until inspected.",
@@ -81,6 +87,7 @@ def start():
             "docs/prototypes.md",
             "docs/tones.md",
             "docs/textures.md",
+            "docs/daylight.md",
         ],
     }
 
@@ -144,7 +151,7 @@ def doctor(override):
         },
         "optional": {
             "pillow": pillow,
-            "pillow_for": "PNG extract, check and map only",
+            "pillow_for": "PNG study, extract, check and map",
             "compiler": shutil.which("g++") or shutil.which("clang++"),
             "compiler_for": "Optional --native overlap checks only",
         },
@@ -203,8 +210,22 @@ def describe_one(tool, variant=None):
             if tool == "textures":
                 row.update(
                     example=CLI + "textures example/texture-" + variant + ".json",
-                    expected="TEXTURES_MEASURED" if variant == "measure" else "TEXTURES_PREVIEW",
+                    expected={
+                        "measure": "TEXTURES_MEASURED",
+                        "fit": "TEXTURES_PREVIEW",
+                        "contacts": "CONTACT_RESIDUE",
+                        "inspect": "FACADE_CONFLICT",
+                        "trace": "TEXTURES_TRACED",
+                    }[variant],
                 )
+                if variant == "trace":
+                    row.update(guide="docs/daylight.md", prepare="python example/daylight_demo.py")
+                if variant in ("inspect", "contacts"):
+                    row.update(
+                        guide="docs/daylight.md",
+                        prepare="python example/daylight_demo.py",
+                        expected_exit=3,
+                    )
             if tool == "prototype":
                 file = {"wall": "shop-wall", "shell": "shop-case", "sweep": "shop-rail"}[variant]
                 row.update(
@@ -216,12 +237,17 @@ def describe_one(tool, variant=None):
                     example=CLI + "palette example/palette-" + file + ".json",
                     expected={
                         "starter": "PALETTE_READY",
+                        "study": "PALETTE_STUDIED",
                         "map": "PALETTE_MAPPED",
                         "extract": "PALETTE_EXTRACTED",
                         "check": "PALETTE_MISMATCH",
                     }[variant],
                 )
-                if file != "demo":
+                if file == "study":
+                    row["runtime"] = "Python 3.9+ and Pillow"
+                    row["guide"] = "docs/daylight.md"
+                    row["prepare"] = "python example/daylight_demo.py"
+                elif file != "demo":
                     row[
                         "prepare"
                     ] = "Follow docs/palette.md to create the tiny chart and sample profile before checking or mapping."

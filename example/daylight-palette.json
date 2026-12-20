@@ -1,0 +1,127 @@
+{
+  "version": "1.0",
+  "space": "sRGB",
+  "provenance": "illustrative",
+  "swatches": [
+    {
+      "role": "Porcelain",
+      "hex": "E6EBF6",
+      "group": "Light",
+      "use": "Sunlit ceramic. Leave room for a brighter bevel."
+    },
+    {
+      "role": "Ivory",
+      "hex": "EFEAE1",
+      "group": "Light",
+      "use": "Warm stucco near a school entrance."
+    },
+    {
+      "role": "SkylitWall",
+      "hex": "9AAFCC",
+      "group": "Light",
+      "use": "A wall in open shade. Use for the render check."
+    },
+    {
+      "role": "SteelReturn",
+      "hex": "647C9E",
+      "group": "Light",
+      "use": "Recesses in metal surrounds."
+    },
+    {
+      "role": "Gasket",
+      "hex": "303F5A",
+      "group": "Light",
+      "use": "Thin seals and mullion returns."
+    },
+    {
+      "role": "DeepGlass",
+      "hex": "38578D",
+      "group": "Glass",
+      "use": "Lower reflection band and door recesses."
+    },
+    {
+      "role": "TowerGlass",
+      "hex": "5C9FD5",
+      "group": "Glass",
+      "use": "Center of a sky-facing pane."
+    },
+    {
+      "role": "HighGlass",
+      "hex": "9BC7E7",
+      "group": "Glass",
+      "use": "Bright upper band."
+    },
+    {
+      "role": "CloudGlint",
+      "hex": "D5EBF8",
+      "group": "Glass",
+      "use": "Broken highlights on a few bays."
+    },
+    {
+      "role": "Enamel",
+      "hex": "3869B5",
+      "group": "Glass",
+      "use": "Small public-service trim."
+    },
+    {
+      "role": "WarmBrick",
+      "hex": "D7B48A",
+      "group": "Campus",
+      "use": "Sunlit brick between rows of windows."
+    },
+    {
+      "role": "FiredClay",
+      "hex": "B87560",
+      "group": "Campus",
+      "use": "Lower walls or a parapet."
+    },
+    {
+      "role": "BlueSlate",
+      "hex": "566D88",
+      "group": "Campus",
+      "use": "Cool roof against brick."
+    },
+    {
+      "role": "CampusGlass",
+      "hex": "BBCEDE",
+      "group": "Campus",
+      "use": "Pale reflections on shallow classroom windows."
+    },
+    {
+      "role": "Blossom",
+      "hex": "D7A4C9",
+      "group": "Campus",
+      "use": "Selective accents near the gate."
+    },
+    {
+      "role": "ClearSky",
+      "hex": "55AFED",
+      "group": "Street",
+      "use": "A clear patch away from the sun."
+    },
+    {
+      "role": "HorizonSky",
+      "hex": "ABD8F4",
+      "group": "Street",
+      "use": "Low sky and distant transitions."
+    },
+    {
+      "role": "Shore",
+      "hex": "F7E0BC",
+      "group": "Street",
+      "use": "Sand at the waterline."
+    },
+    {
+      "role": "CanopyShade",
+      "hex": "557D71",
+      "group": "Street",
+      "use": "Cool green beneath a canopy."
+    },
+    {
+      "role": "TransitGold",
+      "hex": "F6CB69",
+      "group": "Street",
+      "use": "Wayfinding and tactile paving."
+    }
+  ]
+}

@@ -59,7 +59,7 @@ def page_users(r):
             raise ValueError("Ambiguous or linked material: " + mat.name)
         tex = hits[0]
         name = tex.image.name
-        if "repack" in pages[name]:
+        if "repack" in pages[name] or pages[name].get("check_uv"):
             if any(n.type == "GROUP" for n in mat.node_tree.nodes):
                 raise ValueError("Cannot prove independent UV use in a shader group: " + mat.name)
             for n in nodes:
@@ -129,7 +129,7 @@ def page_users(r):
                     raise ValueError(
                         "Expected a direct RGB base texture without alpha use in " + m.name
                     )
-                if "repack" in pages[name]:
+                if "repack" in pages[name] or pages[name].get("check_uv"):
                     for n in nodes:
                         if (
                             n != tex
@@ -249,6 +249,25 @@ def inventory():
     return {i.name: image_hash(i) for i in bpy.data.images if i.packed_file and i.users}
 
 
+def replacement(path, w, h):
+    import struct
+
+    with Path(path).open("rb") as stream:
+        header = stream.read(26)
+    if header[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" or header[16:26] != struct.pack(
+        ">IIBB", w, h, 8, 2
+    ):
+        raise ValueError("A replacement must be a same-size RGB8 PNG")
+    image = bpy.data.images.load(path, check_existing=False)
+    try:
+        data = image_bytes(image)
+        if (data[:, :, 3] != 255).any():
+            raise ValueError("No alpha in replacement paint")
+        return data[::-1, :, :3].copy()
+    finally:
+        bpy.data.images.remove(image)
+
+
 def fit(r, open_scene):
     folder = Path(r["out"])
     paints = {p["id"]: p for p in r.get("paints", [])}
@@ -270,7 +289,17 @@ def fit(r, open_scene):
         rgb = raw[::-1, :, :3]
         h, w = rgb.shape[:2]
         layout = None
-        if "repack" in page:
+        ledger = None
+        if "replacement" in page:
+            pixels = replacement(page["replacement"], w, h)
+        elif "retouch" in page:
+            from daylight_paint import retouch
+            from contract import parse
+
+            pixels, ledger = retouch(
+                rgb, page["retouch"], paints, parse(img[CHART_KEY]) if CHART_KEY in img else None
+            )
+        elif "repack" in page:
             atlas, layout = make_layout(page["repack"], users[name], scales, (w, h))
             pixels = atlas.render(rgb, paints, page.get("paint"))
             del atlas
@@ -297,6 +326,12 @@ def fit(r, open_scene):
             unique_meshes=len(users[name]),
             layout=layout,
         )
+        if ledger is not None:
+            info["retouched"] = ledger
+        if "replacement" in page:
+            info["replacement_sha256"] = page["replacement_sha256"]
+        if not layout and CHART_KEY in img:
+            info["retained_layout"] = json.loads(img[CHART_KEY])
         manifest[name] = info
         del pixels
         if apply:
@@ -329,6 +364,11 @@ def fit(r, open_scene):
             )
         for key, info in manifest.items():
             image = bpy.data.images[key]
+            if (
+                "retained_layout" in info
+                and json.loads(image[CHART_KEY]) != info["retained_layout"]
+            ):
+                raise RuntimeError("Retained chart layout changed on " + key)
             if list(image.size) != info["after"] or (
                 info["layout"] and json.loads(image[CHART_KEY]) != info["layout"]
             ):

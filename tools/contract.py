@@ -447,7 +447,7 @@ TOOLS.update(
         "start": ("Choose a task and a first command. No files are modified.", obj({})),
         "doctor": ("Report installed runtimes and usable routes without opening a scene.", obj({})),
         "palette": (
-            "Read role swatches, sample local albedo, verify or remap a separate PNG.",
+            "Study labeled artwork, read swatches, sample albedo, check or remap a PNG.",
             palette_schema(),
         ),
     }

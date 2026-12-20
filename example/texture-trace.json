@@ -1,0 +1,30 @@
+{
+  "kind": "trace",
+  "scene": "build/daylight-demo/GlassHall.blend",
+  "out": "build/bay-samples",
+  "require_ao": true,
+  "points": [
+    {
+      "id": "West",
+      "camera": "Front",
+      "xy": [
+        0.31,
+        0.47
+      ],
+      "expect": "Bays",
+      "range_visibility": [
+        0.95,
+        1
+      ]
+    },
+    {
+      "id": "East",
+      "camera": "Front",
+      "xy": [
+        0.74,
+        0.58
+      ],
+      "expect": "Bays"
+    }
+  ]
+}

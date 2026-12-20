@@ -4,6 +4,8 @@
 
 A delivery van leaves a dark rectangle when it drives away. You change the time of day, but the rectangle stays. Check the pavement's ambient occlusion (AO) map before changing the lighting.
 
+For a shared mask in an existing scene, use [level contact probes](daylight.md#recover-linear-contact-shadows) to locate bright leaks and excess darkness. Reserve a fresh rectangle before rebaking the named receiver on UV1.
+
 | Van in place | Van removed, same camera |
 |---|---|
 | ![The delivery van has local occlusion around its windows, mirrors and wheels.](images/ao-van.jpg) | ![The empty bay stays clear. The curb and pole still meet the road.](images/ao-empty.jpg) |

@@ -155,10 +155,49 @@ def prepare(tool, r, pins):
             raise ValueError("The receiver is already included. List other casters only.")
         if not set(r.get("mobile", [])) <= set(r["casters"] + [r["object"]]):
             raise ValueError("Identify movable objects among the receiver and named casters")
+    if tool == "textures" and r["kind"] == "trace":
+        unique((s["id"] for s in r["points"]), "camera sample")
+        for s in r["points"]:
+            lo, hi = s.get("range_visibility", (0, 1))
+            if lo > hi:
+                raise ValueError("Use ascending visibility bounds")
+    if tool == "textures" and r["kind"] == "inspect":
+        if r.get("apply") and not (
+            r.get("straighten") and r.get("preview_sha256") and r.get("base_sha256")
+        ):
+            raise ValueError("Pin the scene and preview before straightening any panels")
+        if r.get("preview_sha256") and not r.get("straighten"):
+            raise ValueError("Use a preview digest with straighten")
+        unique((g["id"] for g in r.get("buildings", [])), "building")
+        for g in r.get("buildings", []):
+            unique(g["meshes"], "building mesh")
+        for rule in r["surfaces"]:
+            unique(rule.get("tiles", []), "tile")
+            if "grid" in rule and any(t >= math.prod(rule["grid"]) for t in rule.get("tiles", [])):
+                raise ValueError("Tile outside the declared grid")
+            for rect in rule.get("charts", []):
+                if min(rect[2:]) < 2:
+                    raise ValueError("Use nonempty rectangles at least two pixels wide")
+            if "charts" in rule and ("grid" in rule or "tiles" in rule):
+                raise ValueError("Choose rectangles or a tile grid")
+    if tool == "textures" and r["kind"] == "contacts":
+        unique(r.get("mobile", []), "mobile")
+        if r.get("preview_sha256") and not r.get("repair"):
+            raise ValueError("Only repair requests have a preview digest")
+        if r.get("bias_m", 0.006) >= r.get("radius_m", 0.61):
+            raise ValueError("The bias must be smaller than the radius")
+        unique(((s["object"], s["z_m"]) for s in r["receivers"]), "receiver level")
+        if r.get("apply") and not (
+            r.get("repair") and r.get("base_sha256") and r.get("preview_sha256")
+        ):
+            raise ValueError("A rebake needs repair, base_sha256 and a pinned preview_sha256")
     if tool == "textures" and r["kind"] == "fit":
         from texture_schema import check_fit
 
         check_fit(r)
+        for page in r["pages"]:
+            if "replacement" in page:
+                page["replacement"] = pin(page["replacement"], ".png", page["replacement_sha256"])
     if tool == "tones" or (tool == "textures" and r["kind"] == "measure"):
         source = Path(r["source"]).resolve()
         if source in out.parents:

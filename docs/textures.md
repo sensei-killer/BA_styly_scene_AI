@@ -4,6 +4,8 @@
 
 Start with the surface at its final size. A small cabinet using most of a 2048 square map can look sharper than the facade behind it. The same page shared among storefronts can be too small for a wall. Compare similar roles at the same camera distance. Let small scratches, lines of type and low-contrast seams fade. Keep the door, window rhythm, sign silhouette and color divisions readable.
 
+For existing textures, [trace a camera sample](daylight.md#find-a-surface-from-the-camera), [inspect windows and trim](daylight.md#check-glass-and-continuous-trim) and [retouch fitted charts](daylight.md#retouch-at-the-existing-resolution). The same workflow includes [AO contact repair](daylight.md#recover-linear-contact-shadows) for level surfaces on a shared page.
+
 ## Try the included scenes
 
 Run from the repository root with Blender 5.3 on PATH or selected through `BLENDER_BIN`. The host script uses standard Python. Blender supplies NumPy.

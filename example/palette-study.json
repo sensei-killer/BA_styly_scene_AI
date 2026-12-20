@@ -1,0 +1,38 @@
+{
+  "kind": "study",
+  "out": "build/daylight-study",
+  "frames": [
+    {
+      "image": "build/daylight-demo/Panels.png",
+      "regions": [
+        {
+          "role": "ShadeGlazing",
+          "rect": [
+            8,
+            10,
+            54,
+            116
+          ]
+        },
+        {
+          "role": "Clerestory",
+          "rect": [
+            132,
+            10,
+            184,
+            116
+          ]
+        },
+        {
+          "role": "Fascia",
+          "rect": [
+            269,
+            9,
+            366,
+            100
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -29,6 +29,21 @@ def run(job):
 
         return practice(Path(r["out"]))
     if tool == "textures":
+        if r["kind"] == "trace":
+            from studio_trace import trace
+
+            open_scene(r["scene"])
+            return trace(r)
+        if r["kind"] == "inspect":
+            from studio_facades import inspect
+
+            open_scene(r["scene"])
+            return inspect(r, open_scene)
+        if r["kind"] == "contacts":
+            from studio_contacts import contacts
+
+            open_scene(r["scene"])
+            return contacts(r, open_scene)
         if r["kind"] == "fit":
             from studio_fit import fit
 

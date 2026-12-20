@@ -13,6 +13,7 @@
 | Inspect the station arcade | `python tools/agent.py check example/arcade-check.json` | 21 checks pass |
 | Inspect the station with a book return | `python tools/agent.py check example/book-return-check.json` | 19 checks pass |
 | Check texture scale | `python tools/agent.py textures example/texture-measure.json` | Measured UV0 density, color and local contrast by role |
+| Practice surface repair | `python example/repair_daylight.py` | Reproduced faults, pinned previews, a saved copy and three fresh measurements |
 | Rebuild the cabinet | `python tools/agent.py prototype example/book-return.json` | A new asset under `build/book-drop/` |
 | Practice a repair | `python tools/agent.py practice example/practice.json` | Follow `data.steps`. The first check should flag `RightSole` and `Walk` |
 
@@ -24,6 +25,8 @@ See [the example client](example/assemble.py) for a complete build and repair.
 |---|---|---|
 | Build a reusable mesh | [prototype](docs/prototypes.md), then `view` | Welded geometry, painted UV0, unbaked UV1, chart witnesses and append operation |
 | Match texture density and detail | [textures](docs/textures.md) with `measure` and a reference report, then `fit` | Compare roles, pin the preview and remeasure the saved scenes at matching scale |
+| Investigate a streak or a seam | [Daylight](docs/daylight.md) with `textures trace`, then `inspect` or `contacts` | First hit, chart and raw values, changed faces and a readback of both layers |
+| Match a lit reference | `palette study` on labeled opaque PNG regions | Frame votes, appearance profile and measured differences from an optional target |
 | Study color | [tones](docs/tones.md) for a local scene library or [palette](docs/palette.md) for PNGs | Source scope, alpha policy, measured or illustrative profile and exclusions |
 | Modify a saved scene | [catalog, check and edit](docs/scene-tools.md) | Source digest, preview, new copy, readback and rerun of the affected tests |
 | Inspect a connection | `check` with named `contact`, `joint`, `assembly`, `overlap`, `portal` or `path` | Support faces, units, signed gaps, conflicts and unmeasured subjects |
@@ -58,6 +61,7 @@ Follow the [paint workflow](docs/paint-workflow.md) on one corner first. Set the
 
 - Paint material and construction before distressing the surface. Match joints to the mesh, fasteners to supports and printed information to the shop. Vary the contents of windows and keep text upright on both sides.
 - Compare the assigned UV corners with the intended art before duplicating anything with a front and back. An intact grille mapped onto a tailgate can score well on a detail test. Inspect the four vehicle views and scan repeated windows, paving and street markings from above for identical damage.
+- Start a reported stain with a camera ray and a layer comparison. Test a sightline through a suspected gap with `expect`. For glazing split across wings, declare the building and its mesh names. Keep printed trim and fasteners out of continuous-strip repairs.
 - Give each wear mark a cause. Show exposed metal at a struck return, shoe scuffs near the ground and grain along a board. Leave quiet areas. Reject uniform grime, noisy flat swatches and a fully shaded prop that loses all its features in base color.
 - Use `inventory` to find the actual quads and `audit` for the [named measurements](tools/README.md#inspect-a-painted-face). Provide matching daylight and unlit close-ups where the graph supports them. For a custom shader, capture equivalent base color evidence separately and state what the tool missed. Retain a human assessment of the reference match. A passing number cannot establish visual quality.
 
@@ -65,6 +69,7 @@ Follow the [paint workflow](docs/paint-workflow.md) on one corner first. Set the
 
 - List receivers and casters in the [AO request](docs/scene-tools.md#bake-a-receiver). Keep moving traffic, temporary props and their shadows out of the site bake. Use an isolated local pass for the vehicle itself. Preserve the saved visibility of every object.
 - Check the raw linear mask and a daylight pair with identical framing. Measure an open patch, a sheltered contact and several points under a removable object. Move that object and rebake. Compare the actual maps before accepting the result.
+- For existing level floors or canopy tops, run [contact probes](docs/daylight.md#recover-linear-contact-shadows) before reserving a new UV1 patch. Compare both dark and bright residuals against unchanged thresholds. Review the caster list for each area.
 - If a dark shape remains, inspect the real geometry and normals at the failed probe. Correct the obstruction or UVs and repeat the test. Keep base color and real-time sun shadows independent. Follow [the worked example](docs/ambient-occlusion.md).
 
 ## Interpret results conservatively
