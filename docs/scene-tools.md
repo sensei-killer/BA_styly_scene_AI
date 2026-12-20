@@ -135,7 +135,9 @@ Use `python tools/agent.py describe check KIND` to inspect one test. Each test n
 | Test | What it establishes | Remaining decision |
 |---|---|---|
 | `contact`, `marked` | Local points lie on the subject. Signed rays meet named host faces between permitted embed and positive gap. Competing `obstacles` can reveal a wrong host | Check that the chosen anchors carry the load. No hit, a back face, excessive embed and a floating sole are distinct findings |
-| `footing` | Samples downward horizontal triangles within `band_m` of the lowest vertex. Checks three inset corners and a centroid per triangle | For stairs, hidden skirts and accessories, use measured anchors instead |
+| `footing` | Samples downward horizontal triangles within `band_m` of the lowest vertex. Checks three inset corners and a centroid per triangle | For solid stairs use a flight section. For hidden skirts and accessories mark the actual support points |
+| [`flight`](ground.md) | Sample a solid flight from finished grade to the door, including the underside, return faces, treads and optional sill | Keep the pavement separate. Open stringers require explicit supports |
+| [`edge`](ground.md) | Follow a deck outline through its turns and check the raised curb, cap, deck and fascia at each station | Mark the true inner side and use separate runs beside intentional openings |
 | `front` | Horizontal angle to `toward_m` is within `max_deg` | Check the real approach, sight line and readable signage |
 | `portal` | At a local **mid-depth** threshold point, confirm both jambs and a lintel 1 mm to each side of the section. Then check a corridor including the frame itself | Set the test rectangle inside the actual opening. `frame_search_m` bounds the extra search per side. Slanted frames and archways may require a separate section |
 | `path` | Clip triangles continuously against a straight or sloping walking strip. Sample its floor on a separate grid. Detect a closed shell enclosing the strip center | Include all relevant blockers, steps and neighboring paving. Use `segments` for multiple [start, end] pairs. Test turns, landings and the space between strips separately |

@@ -55,6 +55,8 @@ Once the building exists, the audit compares every evaluated vertex on the sched
 
 A full flight needs its own section. The original Sanctum Tower approach had one. Several ordinary stores later acquired steps to hide a gap. Recover the pre-repair mesh before deciding which case you have. See [four measured entrances](entry-datum.md).
 
+Run [the solid flight check](ground.md) on the saved mesh at every placement. A high first tread can still have an unsupported underside. For a raised pier edge, trace both outlines through the bend and verify the wall and cap on the same section.
+
 ### Name the right points
 
 - In the brief, each entry has a unique `id`, a `datum`, a short `basis` and the actual bottom-left and bottom-right vertices of a rectangular opening. Set `head_z` to the top in local Blender units. Looking at the facade from outside, order the corners from your left to your right. The tangent crossed with world +Z points toward the sidewalk. Verify the reported `outward_xy`.

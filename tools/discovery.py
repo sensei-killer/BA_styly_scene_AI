@@ -279,7 +279,41 @@ def describe_one(tool, variant=None):
                         }
                     ],
                 }
-            if tool == "check" and variant == "path":
+            if tool == "check" and variant in ("flight", "edge"):
+                row.update(
+                    guide="docs/ground.md",
+                    prepare="python example/ground_demo.py",
+                    expected="CHECK_PASSED",
+                    request={
+                        "scene": "build/ground/Sections.blend",
+                        "tests": [
+                            {
+                                "kind": "flight",
+                                "id": "Entrance",
+                                "object": "Stairs",
+                                "hosts": ["Walk"],
+                                "toe_m": [0, 0, 0],
+                                "sill_m": [0, 0.5, 0.12],
+                                "width_m": 1.4,
+                                "runs_m": [0.2, 0.3],
+                                "threshold": "StairsSill",
+                            }
+                            if variant == "flight"
+                            else {
+                                "kind": "edge",
+                                "id": "Pier",
+                                "object": "Curb",
+                                "deck": "Deck",
+                                "boundary_m": [[-0.8, 2, 0], [2, 2, 0], [2, 3.8, 0]],
+                                "inside": "left",
+                                "width_m": 0.1,
+                                "height_m": 0.08,
+                                "inset_m": 0.09,
+                            }
+                        ],
+                    },
+                )
+            elif tool == "check" and variant == "path":
                 row["prepare"] = CLI + "practice example/practice.json"
                 row["request"] = {
                     "scene": "build/practice/CoralGate.blend",

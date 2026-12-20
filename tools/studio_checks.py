@@ -547,6 +547,23 @@ def assembly(world, r):
 
 def run_test(world, r, native):
     kind = r["kind"]
+    if kind in ("flight", "edge"):
+        from ground_sections import flight, edge, intersect
+
+        def cast(name, origin, direction, length):
+            _, faces, tree = world.mesh(name)
+            hit, n, _, distance = tree.ray_cast(Vector(origin), Vector(direction), length)
+            if hit is not None:
+                return distance, n
+            # A float BVH can miss a shot exactly along the seam between two
+            # triangles. Re-test the same line against nearby world vertices.
+            mid = add(origin, mul(direction, 0.5 * length))
+            radius = length * 0.5 + max(1e-5, 2e-7 * max(map(abs, mid)))
+            candidates = tree.find_nearest_range(Vector(mid), radius)
+            hits = (intersect(origin, direction, length, faces[j]) for _, _, j, _ in candidates)
+            return min((v for v in hits if v is not None), key=lambda v: v[0], default=None)
+
+        return (flight if kind == "flight" else edge)(r, cast)
     if kind == "marked":
         o = world.mesh(r["object"])[0]
         anchors = rules(o).get("anchors", [])

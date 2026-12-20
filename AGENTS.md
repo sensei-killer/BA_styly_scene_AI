@@ -37,6 +37,7 @@ See [the example client](example/assemble.py) for a complete build and repair.
 | Lay out a site before modeling | `plan` with [study.json](example/study.json), then `blockout` | Land boundary, clear roads and plazas, massing and unresolved work |
 | Plan a detailed block | `plan` with a copy of [brief.json](example/brief.json) | Approved boundary, lot envelopes, frontage and camera assignments |
 | Inspect planned massing | `blockout` with [blockout.json](example/blockout.json) | Editable building envelopes, numbered plan, entrance guides and unresolved transforms |
+| Verify solid steps or a quay turn | [ground sections](docs/ground.md) with `describe check flight` or `describe check edge` | Grade, riser and sill witnesses or a continuous raised border with deck support |
 | Troubleshoot an entrance | `entry` using the unpatched section | Datum choice, offset in meters or a request for a section |
 | Practice the workflow | `build`, then `audit` with the supplied requests | Sunny Quay, four site views, a daylight/base color pair and the separate AO proofs |
 | Bake or revise occlusion | [Classify receivers and contributors](docs/ambient-occlusion.md), then `audit` with `ao_probes` | Mask locations, contact and open readings, empty bay, move and rebake comparison |

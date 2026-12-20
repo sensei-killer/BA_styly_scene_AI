@@ -91,6 +91,50 @@ def schemas():
             test("contact", {**subject, **ray}, optional_ray),
             test("marked", subject),
             test(
+                "flight",
+                {
+                    **subject,
+                    "hosts": names,
+                    "toe_m": {
+                        **XYZ,
+                        "description": "World center of the first riser at the finished pavement.",
+                    },
+                    "sill_m": {
+                        **XYZ,
+                        "description": "World center of the rear landing edge at sill height.",
+                    },
+                    "width_m": positive,
+                    "runs_m": array(positive, 1, 128),
+                    "rises_m": array(positive, 1, 128),
+                    "threshold": TEXT,
+                    "spacing_m": {**positive, "minimum": 0.002},
+                    "tolerance_m": {**positive, "minimum": 0.00001, "maximum": 0.01},
+                    "embed_m": {**length, "maximum": 0.5},
+                },
+                ("rises_m", "threshold", "spacing_m", "tolerance_m", "embed_m"),
+            ),
+            test(
+                "edge",
+                {
+                    **subject,
+                    "deck": TEXT,
+                    "boundary_m": {
+                        **array(XYZ, 2, 512),
+                        "description": "Ordered outer deck corners at the walking surface, in world meters.",
+                    },
+                    "inside": enum("left", "right"),
+                    "inset_m": {
+                        **positive,
+                        "description": "Perpendicular distance from the outer wall to the raised curb centerline.",
+                    },
+                    "width_m": positive,
+                    "height_m": positive,
+                    "spacing_m": {**positive, "minimum": 0.002},
+                    "tolerance_m": {**positive, "minimum": 0.00001, "maximum": 0.01},
+                },
+                ("spacing_m", "tolerance_m"),
+            ),
+            test(
                 "footing",
                 {
                     **subject,
@@ -275,7 +319,7 @@ def schemas():
             ),
         ),
         "check": (
-            "Test named contacts, facing, routes, layers, assembly and UV0 colors. Does not edit scenes.",
+            "Test contacts, stair flights, deck edges, facing, routes, layers, assembly and UV0 colors. Does not edit scenes.",
             obj({**shared, "tests": batch, "out": OUT}, ("base_sha256", "out")),
         ),
         "edit": (

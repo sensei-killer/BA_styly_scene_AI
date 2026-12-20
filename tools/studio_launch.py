@@ -35,6 +35,10 @@ def check_tests(tests, pin):
         k = t["kind"]
         for field in ("objects", "hosts", "obstacles", "roots"):
             unique(t.get(field, []), field)
+        if k in ("flight", "edge"):
+            from ground_sections import flight_spec, edge_spec
+
+            (flight_spec if k == "flight" else edge_spec)(t)
         if k in ("contact", "footing"):
             check_ray(t)
         if k == "front" and "local" in t and math.hypot(*t["local"][:2]) < 1e-8:
