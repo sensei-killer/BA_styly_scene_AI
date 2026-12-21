@@ -21,6 +21,7 @@ namespace Kivotos.Sky
         [Header("Orbit - one game hour per minute")]
         [Tooltip("Real seconds in one game day. At 1440 the sky turns 15 degrees per minute.")]
         [Min(1)] public float revolutionSeconds = 1440f;
+        [Tooltip("One orbit every 24 minutes and one spin every 12 minutes at 1.")]
         [Range(-12, 12)] public float speed = 1;
         [Range(0, 1)] public float phaseOffset;
         public bool animate = true;

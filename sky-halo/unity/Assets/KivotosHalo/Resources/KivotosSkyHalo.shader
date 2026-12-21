@@ -165,25 +165,55 @@ Shader "Kivotos/Orbital Sky Overlay"
             {
                 float result = 0.0;
                 // Eastern Companion
-                result = max(result, 0.72 * TrackFull(Metric(p - float2(0.48709, 1.041618), slope, nib, pixel), 0.493));
+                float2 local0 = p - float2(0.48709, 1.041618);
+                float track0 = TrackFull(Metric(local0, slope, nib, pixel), 0.493);
+                float mark0 = Jewel(local0, slope, nib, pixel, 0.493, _KvPlane.w + 0.640000000);
+                result = max(result, 0.72 * max(track0, mark0 * _KvLight.w));
                 // West Arc
-                result = max(result, 0.62 * TrackDouble(Metric(p - float2(-0.800366, -0.941203), slope, nib, pixel), 0.522));
+                float2 local1 = p - float2(-0.800366, -0.941203);
+                float track1 = TrackDouble(Metric(local1, slope, nib, pixel), 0.522);
+                float mark1 = Jewel(local1, slope, nib, pixel, 0.522, _KvPlane.w + 3.039963230);
+                result = max(result, 0.62 * max(track1, mark1 * _KvLight.w));
                 // North Satellite
-                result = max(result, 0.58 * TrackFull(Metric(p - float2(0.076993, -1.388045), slope, nib, pixel), 0.457));
+                float2 local2 = p - float2(0.076993, -1.388045);
+                float track2 = TrackFull(Metric(local2, slope, nib, pixel), 0.457);
+                float mark2 = Jewel(local2, slope, nib, pixel, 0.457, _KvPlane.w + 5.439926460);
+                result = max(result, 0.58 * max(track2, mark2 * _KvLight.w));
                 // High Meridian
-                result = max(result, 0.41 * TrackDouble(Metric(p - float2(1.606688, -0.406495), slope, nib, pixel), 0.361));
+                float2 local3 = p - float2(1.606688, -0.406495);
+                float track3 = TrackDouble(Metric(local3, slope, nib, pixel), 0.361);
+                float mark3 = Jewel(local3, slope, nib, pixel, 0.361, _KvPlane.w + 7.839889690);
+                result = max(result, 0.41 * max(track3, mark3 * _KvLight.w));
                 // Glancing Arc
-                result = max(result, 0.46 * TrackSingle(Metric(p - float2(-1.438615, -0.192935), slope, nib, pixel), 0.394));
+                float2 local4 = p - float2(-1.438615, -0.192935);
+                float track4 = TrackSingle(Metric(local4, slope, nib, pixel), 0.394);
+                float mark4 = Jewel(local4, slope, nib, pixel, 0.394, _KvPlane.w + 10.239852920);
+                result = max(result, 0.46 * max(track4, mark4 * _KvLight.w));
                 // Outer Drift
-                result = max(result, 0.36 * TrackDouble(Metric(p - float2(1.72512, 1.035693), slope, nib, pixel), 0.47));
+                float2 local5 = p - float2(1.72512, 1.035693);
+                float track5 = TrackDouble(Metric(local5, slope, nib, pixel), 0.47);
+                float mark5 = Jewel(local5, slope, nib, pixel, 0.47, _KvPlane.w + 12.639816150);
+                result = max(result, 0.36 * max(track5, mark5 * _KvLight.w));
                 // Little Moon
-                result = max(result, 0.48 * TrackSingle(Metric(p - float2(0.641367, 0.570335), slope, nib, pixel), 0.098));
+                float2 local6 = p - float2(0.641367, 0.570335);
+                float track6 = TrackSingle(Metric(local6, slope, nib, pixel), 0.098);
+                float mark6 = Jewel(local6, slope, nib, pixel, 0.098, _KvPlane.w + 15.039779380);
+                result = max(result, 0.48 * max(track6, mark6 * _KvLight.w));
                 // Polar Echo
-                result = max(result, 0.39 * TrackSingle(Metric(p - float2(-0.657623, 0.861253), slope, nib, pixel), 0.197));
+                float2 local7 = p - float2(-0.657623, 0.861253);
+                float track7 = TrackSingle(Metric(local7, slope, nib, pixel), 0.197);
+                float mark7 = Jewel(local7, slope, nib, pixel, 0.197, _KvPlane.w + 17.439742610);
+                result = max(result, 0.39 * max(track7, mark7 * _KvLight.w));
                 // Western Echo
-                result = max(result, 0.36 * TrackSingle(Metric(p - float2(-0.320368, -1.034297), slope, nib, pixel), 0.13));
+                float2 local8 = p - float2(-0.320368, -1.034297);
+                float track8 = TrackSingle(Metric(local8, slope, nib, pixel), 0.13);
+                float mark8 = Jewel(local8, slope, nib, pixel, 0.13, _KvPlane.w + 19.839705840);
+                result = max(result, 0.36 * max(track8, mark8 * _KvLight.w));
                 // Crown Echo
-                result = max(result, 0.36 * TrackDouble(Metric(p - float2(0.390769, -1.579067), slope, nib, pixel), 0.219));
+                float2 local9 = p - float2(0.390769, -1.579067);
+                float track9 = TrackDouble(Metric(local9, slope, nib, pixel), 0.219);
+                float mark9 = Jewel(local9, slope, nib, pixel, 0.219, _KvPlane.w + 22.239669070);
+                result = max(result, 0.36 * max(track9, mark9 * _KvLight.w));
                 return result;
             }
 
@@ -202,7 +232,7 @@ Shader "Kivotos/Orbital Sky Overlay"
                 float r = size * (1.0 + variation * sin(sector * 2.0 + 0.42));
                 Orbit m = Metric(q, v, nib, pixel);
                 float lines = nested ? TrackNested(m, r) : TrackDouble(m, r);
-                float mark = Jewel(q, v, nib, pixel, r, markerAngle);
+                float mark = Jewel(q, v, nib, pixel, r, markerAngle + _KvPlane.w);
                 return max(lines, mark * 1.32 * _KvLight.w);
             }
 
@@ -211,7 +241,7 @@ Shader "Kivotos/Orbital Sky Overlay"
             {
                 p -= pivot;
                 Orbit m = Metric(p, slope, nib, pixel);
-                float mark = Jewel(p, slope, nib, pixel, radius, offset);
+                float mark = Jewel(p, slope, nib, pixel, radius, offset + _KvPlane.w);
                 return max(Stroke(m, radius, weight), mark * _KvLight.w);
             }
 
@@ -237,7 +267,7 @@ Shader "Kivotos/Orbital Sky Overlay"
                 float radius = max(1.0, _KvPlane.x);
                 float rise = _KvPlane.y - eye.z;
                 if (rise <= 0.0 || dir.z <= 0.046) return 0.0;
-                // Every group and every marker shares this rotation.
+                // The center orbits once. Marker motion adds one relative turn for two world turns.
                 float bearing = _KvPlane.z + _KvPlane.w;
                 float travel = rise / dir.z;
                 float2 p = Spin((eye.xy + dir.xy * travel) / radius, bearing);
@@ -246,7 +276,7 @@ Shader "Kivotos/Orbital Sky Overlay"
                 float nib = 0.00092 * (travel / radius) * k;
                 float pixel = pixelAngle * (travel / radius);
                 float primary = TrackFull(Metric(p, slope, nib, pixel), 1.0);
-                float marks = Markers(p, slope, nib, pixel);
+                float marks = Markers(Spin(p, _KvPlane.w), Spin(slope, _KvPlane.w), nib, pixel);
                 float nearSky = Neighbors(p, slope, nib, pixel) * _KvGain.y;
                 float farSky = OuterSky(p, slope, nib, pixel);
                 float aligned = dot(Unit(-eye.xy), dir.xy);

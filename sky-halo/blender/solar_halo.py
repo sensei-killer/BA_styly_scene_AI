@@ -354,7 +354,7 @@ def markerfield(rad, pen):
     )
     p, d, foot = g.inp[:3]
     out = []
-    # Markers travel with the entire field.
+    # The caller transforms both the sample and its radial footprint.
     for band in (1.0, 0.485, 0.293):
         pos = p
         ray = d
@@ -431,9 +431,8 @@ def smallmarks(rad, pen):
     return g.done(g.maximum(ring, dot))
 
 
-def firmament(rad, pen, shapes):
+def firmament(rad, pen, shapes, jewels):
     sector = sectors()
-    jewels = smallmarks(rad, pen)
     g = Graph(
         "All-sky orbits",
         {
@@ -443,10 +442,11 @@ def firmament(rad, pen, shapes):
             "Sky Orbits": "Float",
             "Long Arcs": "Float",
             "Marker Gain": "Float",
+            "Relative Spin": "Float",
         },
         {"Coverage": "Float"},
     )
-    p, d, foot, field, arcs, gain = g.inp[:6]
+    p, d, foot, field, arcs, gain, spin = g.inp[:7]
     rings = []
     lines = []
     for i, (name, n, radius, size, alpha, phi, origin, variation, kind) in enumerate(
@@ -468,7 +468,7 @@ def firmament(rad, pen, shapes):
         pattern = g.sub(
             shapes[kind], name + " tracks", q, v, foot, (0.0, 0.0, 0.0), scale
         )[0]
-        bearing = i * 1.371 + 0.243
+        bearing = g.add(spin, i * 1.371 + 0.243, name + " spin")
         mark = g.sub(jewels, name + " markers", q, v, foot, scale, bearing)[0]
         trace = g.maximum(pattern, g.mult(gain, g.mult(mark, 1.32)))
         rings.append(g.mult(trace, alpha, name + " intensity"))
@@ -477,7 +477,7 @@ def firmament(rad, pen, shapes):
         view = d
         r, w = g.sub(rad, name + " distance", pos, view, foot, (0.0, 0.0, 0.0))[:2]
         path = g.sub(pen, name + " line", r, w, radius, weight)[0]
-        bearing = i * 2.43 - 0.662
+        bearing = g.add(spin, i * 2.43 - 0.662, name + " spin")
         mark = g.sub(jewels, name + " waypoints", pos, view, foot, radius, bearing)[0]
         lines.append(g.mult(g.maximum(path, g.mult(mark, gain)), alpha))
     return g.done(
@@ -491,7 +491,8 @@ def patterns():
     pen = ink()
     shapes = {k: family(k, rad, pen) for k in PROFILES}
     markers = markerfield(rad, pen)
-    far = firmament(rad, pen, shapes)
+    jewels = smallmarks(rad, pen)
+    far = firmament(rad, pen, shapes, jewels)
     g = Graph(
         "Orbital field",
         {
@@ -506,10 +507,11 @@ def patterns():
             "Sky Orbits": "Float",
             "Long Arcs": "Float",
             "Marker Gain": "Float",
+            "Relative Spin": "Float",
         },
         {"Coverage": "Float"},
     )
-    o, d, h, r, turn, k, main, satellites, sky, lines, gain = g.inp[:11]
+    o, d, h, r, turn, k, main, satellites, sky, lines, gain, spin = g.inp[:12]
     oz = g.split(o, "Local altitude")[2]
     dz = g.split(d, "View tilt")[2]
     rise = g.subtr(h, oz, "Plane above camera")
@@ -526,16 +528,22 @@ def patterns():
     center = g.sub(
         shapes["Full"], "Concentric tracks", pt, ray, foot, (0.0, 0.0, 0.0), 1.0
     )[0]
-    marks = g.sub(markers, "Hollow and solid marks", pt, ray, foot)[0]
+    marks = g.sub(
+        markers, "Hollow and solid marks", g.rotate(pt, spin), g.rotate(ray, spin), foot
+    )[0]
     rest = []
     sp = pt
     sr = ray
-    for nm, (u, v), s, alpha, kind in FAMILIES[1:]:
+    for index, (nm, (u, v), s, alpha, kind) in enumerate(FAMILIES[1:]):
         track = g.sub(shapes[kind], nm, sp, sr, foot, (u, v, 0.0), s)[0]
+        local_point = g.vec("SUBTRACT", sp, (u, v, 0.0))
+        angle = g.add(spin, index * 2.39996323 + 0.64, nm + " spin")
+        mark = g.sub(jewels, nm + " markers", local_point, sr, foot, s, angle)[0]
+        track = g.maximum(track, g.mult(gain, mark))
         rest.append(g.mult(track, alpha, nm + " falloff"))
     base = g.maximum(center, g.mult(marks, g.mult(1.18, gain)))
     secondary = g.mult(satellites, g.maximum(*rest))
-    outer = g.sub(far, "Sky-spanning rings", pt, ray, foot, sky, lines, gain)[0]
+    outer = g.sub(far, "Sky-spanning rings", pt, ray, foot, sky, lines, gain, spin)[0]
     # Attenuate the more distant half of the field along the tower sightline.
     sight = g.vec("NORMALIZE", g.vec("MULTIPLY", o, (-1.0, -1.0, 0.0)))
     along = g.vec(
@@ -723,6 +731,9 @@ def make(values):
         i["Sky Orbits"],
         i["Long Arcs"],
         i["Marker Gain"],
+        # The local frame already rotates once per orbit. One extra turn
+        # makes two in fixed world axes, without adding a third turn.
+        radians,
     )[0]
     beam, star = g.sub(light, "Pillar and glint", origin, ray, h, i["Line Weight"])[:2]
     rgb = i["Sky Color"]

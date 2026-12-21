@@ -1,6 +1,12 @@
 # Solar sky halo
 
-One real minute advances the halo by one game hour. The field moves through **15 degrees per minute** and returns to its starting position after **24 minutes**. All companion rings, arcs and markers share one bearing. The tower beam stays fixed.
+One real minute advances the halo by one game hour. Ring centers orbit the tower at **15 degrees per minute** and complete a revolution in **24 minutes**. Each ring spins around its own center at **30 degrees per minute**, completing two turns per revolution. The hollow and solid markers make this spin visible. Both angles use fixed world axes. The tower beam stays fixed.
+
+## Live preview
+
+Download [index.html](index.html) and open it locally in a browser. This self-contained diagram draws the sky alone and uses the same ring layout and clock as the Blender and Unity versions. It uses a simple blue background and approximates line brightness. It runs offline.
+
+Choose **Overhead** to see how the centers move. In **Follow ring**, the first companion stays centered while its two marks rotate. Pause and press **+1 game hour** to advance the orbit by 15° and the spin by 30°. Drag to adjust the view, scroll to zoom, or use the timeline to inspect a full day. Playback starts paused if the browser requests reduced motion.
 
 ## Blender 5.3
 
@@ -23,13 +29,13 @@ This is a source example for the Built-in pipeline and URP forward rendering. It
 
 ## Timing
 
-| Real time | Game time elapsed | Angle | Blender frame at 24 fps |
-|---|---|---:|---:|
-| Start | 0 hours | 0° | 1 |
-| 1 second | 1 minute | 0.25° | 25 |
-| 1 minute | 1 hour | 15° | 1441 |
-| 6 minutes | 6 hours | 90° | 8641 |
-| 12 minutes | 12 hours | 180° | 17281 |
-| 24 minutes | 24 hours | 360° | 34561, equivalent to frame 1 |
+| Real time | Game time elapsed | Orbit | Spin | Blender frame at 24 fps |
+|---|---|---:|---:|---:|
+| Start | 0 hours | 0° | 0° | 1 |
+| 1 second | 1 minute | 0.25° | 0.5° | 25 |
+| 1 minute | 1 hour | 15° | 30° | 1441 |
+| 6 minutes | 6 hours | 90° | 180° | 8641 |
+| 12 minutes | 12 hours | 180° | 360° | 17281 |
+| 24 minutes | 24 hours | 360° | 720° | 34561, equivalent to frame 1 |
 
 Blender **Turns** and Unity **Speed** use the same multiplier. A negative value reverses motion. Set **Phase Offset** to 0.25 for an initial six-hour shift. This clock only moves the halo. Sunlight, clouds, shadows and exposure remain under scene control.

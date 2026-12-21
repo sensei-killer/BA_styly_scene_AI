@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="A live, interactive sky halo with a 24-minute orbit and a 12-minute spin.">
+<title>Solar Halo · Kivotos</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#10345d;background:#f1f8fe;font:15px/1.45 'Segoe UI',system-ui,sans-serif}
+main{max-width:1640px;padding:0 clamp(12px,3vw,54px);margin:auto}
+header,nav,.row,.keys,.stat,.title,.tools,.playback,footer{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}header{padding:21px 0 18px;gap:14px;flex-wrap:wrap}
+.title{gap:14px}svg{width:53px;height:40px}h1{font-size:clamp(22px,2.4vw,36px);letter-spacing:-.05em;line-height:1.04;font-weight:600;margin:0}
+.kicker{color:#14759d;font-size:10px;font-weight:700;letter-spacing:3.2px;margin:0 0 3px}
+button,select{font:600 14px/1.3 'Segoe UI',system-ui,sans-serif;border:1px solid transparent;appearance:none;cursor:pointer;background:none;color:inherit;padding:9px 16px;border-radius:20px;white-space:nowrap}
+nav{background:#dfeef9;padding:4px;border-radius:28px;gap:2px}
+nav button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #1a4b801c;color:#07689b}
+nav button:hover,.keys button:hover{color:#098ec0}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #08aeeb;outline-offset:3px}
+section{overflow:hidden;border-radius:21px;background:white;box-shadow:0 10px 38px #204a7f11}
+.stage{position:relative;height:clamp(345px,calc(100svh - 260px),980px);background:#2584d5}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.tag{position:absolute;top:17px;left:20px;display:flex;gap:8px;align-items:center;color:#fff;letter-spacing:.02em;font-weight:500;pointer-events:none;text-shadow:0 1px 4px #0f497fa3;font-size:13px}
+.tag i{width:7px;height:7px;border-radius:50%;background:#aafdf0;box-shadow:0 0 9px #88fff2}
+.stage button{position:absolute;top:12px;right:14px;background:#0a4a8d52;color:white;font-size:12px;padding:7px 13px}
+.stage button:hover{background:#0a4a8d98}
+.panel{padding:17px 22px 18px}
+.row{flex-wrap:wrap;gap:14px}
+.tools,.keys,.playback{gap:10px}
+.tools{gap:clamp(16px,3.8vw,60px)}
+.stat{gap:9px;font-size:13px;color:#577493}
+.stat b{font-size:19px;color:#102f51;font-weight:600;letter-spacing:-.028em;min-width:50px}
+.stat i{color:#12749b;font-size:12px;font-style:normal}
+.keys button,select{border-color:#cfe0eb;padding:7px 14px}
+.playback{margin-top:15px;gap:17px}
+button#toggle{min-width:91px;background:#076d9d;color:white}button#toggle:hover{background:#074c81}
+input{min-width:20px;flex:1;cursor:pointer;accent-color:#048dc6;margin:0;height:20px}
+output,b{font-variant-numeric:tabular-nums}output{white-space:nowrap;font-size:14px;font-weight:600}output span{font-weight:400;color:#65809a}
+select{appearance:auto;padding:7px 8px}footer{color:#496d8b;font-size:13px;padding:14px 3px;gap:9px;flex-wrap:wrap}
+@media(max-width:940px){.stat{display:grid;grid-template-columns:1fr auto;gap:2px 6px}.stat b{grid-column:1;grid-row:2}.stat i{grid-column:2;grid-row:2}.tools{gap:18px}.panel{padding:13px 15px}.stage{height:clamp(330px,calc(100svh - 309px),780px)}}
+@media(max-width:720px){header{padding:14px 2px 13px}.stage{height:clamp(320px,calc(100svh - 355px),740px)}nav{width:100%;justify-content:space-between}nav button{flex:1;padding:8px;font-size:13px}
+.tools{width:100%;justify-content:space-between;gap:5px}.keys{width:100%;justify-content:space-between;gap:6px}.keys button{font-size:12px;padding:7px 11px}.stat b{font-size:17px}.stat{font-size:12px}.stat i{font-size:11px}.row{gap:11px}
+.playback{display:grid;grid-template-columns:1fr auto auto;gap:7px;margin-top:8px}input{width:100%;grid-row:1;grid-column:1/-1}#toggle{justify-self:start}footer{font-size:12px}.tag{top:15px;left:13px}.stage button{top:9px;right:10px}.panel{padding:12px}.title{gap:9px}svg{width:43px}section{border-radius:16px}}
+@media(max-width:420px){.stat i{display:none}.stat b{font-size:16px}output{font-size:12px}.keys button{padding:6px 9px}button#toggle{min-width:74px;padding:8px}.stage{height:clamp(300px,calc(100svh - 364px),680px)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="title"><svg viewBox="0 0 64 48" fill="none" stroke="#068aba" stroke-width="1.7" aria-hidden="true"><ellipse cx="32" cy="24" rx="30" ry="12"/><ellipse cx="32" cy="24" rx="16" ry="6"/><ellipse cx="32" cy="24" rx="12" ry="4"/><path d="M32 1V47" opacity=".58"/><circle cx="51" cy="15" r="3.5" fill="#f1f8fe"/><circle cx="16" cy="24" r="2" fill="#068aba"/></svg>
+ <div><p class="kicker">KIVOTOS</p><h1>Solar halo</h1></div></div>
+ <nav aria-label="View"><button id="sky" aria-pressed="true">Sky view</button><button id="top" aria-pressed="false">Overhead</button><button id="detail" aria-pressed="false">Follow ring</button></nav>
+</header>
+<section>
+ <div class="stage">
+  <canvas id="field" aria-label="A central halo, ten companion rings and four outer belts against a clear sky."></canvas>
+  <span class="tag"><i></i><span id="state">Normal speed</span></span>
+  <button id="resetView">Reset view</button>
+ </div>
+ <div class="panel">
+  <div class="row">
+   <div class="tools">
+    <div class="stat">Game time <b id="game">00:00:00</b></div>
+    <div class="stat">Orbit <b id="orbit">0.00°</b><i>24 min</i></div>
+    <div class="stat">Spin <b id="spin">0.00°</b><i>12 min</i></div>
+   </div>
+   <div class="keys"><button id="restart">Rewind</button><button id="hour">+1 game hour</button><button id="half">Half orbit</button></div>
+  </div>
+  <div class="playback">
+   <button id="toggle">Pause</button>
+   <input type="range" min="0" max="1440" step="0.05" value="0" id="position" aria-label="Elapsed real seconds">
+   <output><span id="elapsed" style="color:inherit;font-weight:600">00:00</span> <span>/ 24:00</span></output>
+   <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  </div>
+ </div>
+</section>
+<footer><span>One real minute moves the orbit 15° and each marker 30°.</span><span id="tip">Drag to adjust the view. Scroll to zoom.</span></footer>
+</main>
+<script>
+'use strict';
+const spec={"near":[[[0.48709,1.041618],0.493,0.72,"Full"],[[-0.800366,-0.941203],0.522,0.62,"Double"],[[0.076993,-1.388045],0.457,0.58,"Full"],[[1.606688,-0.406495],0.361,0.41,"Double"],[[-1.438615,-0.192935],0.394,0.46,"Single"],[[1.72512,1.035693],0.47,0.36,"Double"],[[0.641367,0.570335],0.098,0.48,"Single"],[[-0.657623,0.861253],0.197,0.39,"Single"],[[-0.320368,-1.034297],0.13,0.36,"Single"],[[0.390769,-1.579067],0.219,0.36,"Double"]],"belts":[[5,2.47,1.085,0.69,17.0,[-0.201,0.124],0.145,"Nested"],[7,3.71,1.24,0.63,38.0,[0.36,-0.215],0.128,"Double"],[6,6.06,2.29,0.71,4.0,[0.57,0.55],0.146,"Nested"],[8,9.73,2.88,0.71,13.0,[-0.75,-0.48],0.095,"Double"]],"paths":[[2.198,1.16,0.6,[0.09,0.225]],[4.568,1.29,0.66,[-0.517,0.237]],[7.936,1.17,0.62,[0.804,-0.33]]],"profiles":{"Full":[[0.265,0.64],[0.293,0.74],[0.3025,0.82],[0.446,0.85],[0.485,0.96],[1.0,1.21]],"Double":[[0.926,0.79],[1.0,0.98]],"Nested":[[0.291,0.72],[0.452,0.79],[0.481,0.94],[1.0,1.04]],"Single":[[1.0,0.73]]},"markers":[["Ring",0.208798,-0.437754,0.0178,0.96],["Dot",0.247613,-0.417028,0.0064,1.0],["Dot",-0.10976,-0.271665,0.00675,1.0],["Dot",0.10976,0.271665,0.0079,1.0],["Ring",-0.942641,0.333807,0.033,1.12],["Dot",-0.916363,0.400349,0.0061,1.0],["Ring",0.996195,0.087156,0.0194,0.87],["Dot",0.999391,0.034899,0.0048,1.0],["Ring",-0.469472,-0.882948,0.0095,0.91]]};
+const $=id=>document.getElementById(id);
+const canvas=$('field'),ctx=canvas.getContext('2d',{alpha:false});
+const tau=Math.PI*2,day=1440;
+const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+const pad=n=>String(Math.floor(n)).padStart(2,'0');
+const clock=s=>pad(s/60)+':'+pad(s%60);
+let w,h,dpr,view='sky',t=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now(),drag=null,zoom=1,heading=0,tilt=0,slider=false,rate=1,dirty=true;
+const sine=Math.sin,cosine=Math.cos;
+function rotate(x,y,a){return [x*cosine(a)-y*sine(a),x*sine(a)+y*cosine(a)]}
+function positions(seconds){
+ const a=seconds/day*tau;
+ const center=rotate(...spec.near[0][0],a);
+ const mark=rotate(spec.near[0][1],0,2*a+.64);
+ return {angle:a,spin:2*a,center,mark:[center[0]+mark[0],center[1]+mark[1]]};
+}
+function resize(){
+ const box=canvas.getBoundingClientRect();
+ w=box.width;h=box.height;dpr=Math.min(2.5,Math.max(1.5,devicePixelRatio||1));
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ dirty=true;
+}
+const table=new Map();
+function circleSteps(n){
+ if(!table.has(n)){
+  const pts=[];
+  for(let i=0;i<=n;i++)pts.push([cosine(i*tau/n),sine(i*tau/n)]);
+  table.set(n,pts);
+ }
+ return table.get(n);
+}
+function draw(){
+ const {angle,spin,center}=positions(t);
+ const sky=view==='sky',detail=view==='detail';
+ ctx.globalAlpha=1;
+ const gradient=ctx.createLinearGradient(0,0,0,h);
+ gradient.addColorStop(0,'#1468cb');gradient.addColorStop(.52,'#318de7');gradient.addColorStop(1,sky?'#89cff8':'#50adf2');
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+ const radiance=ctx.createRadialGradient(w*.84,h*.18,0,w*.84,h*.18,w*.85);
+ radiance.addColorStop(0,'rgba(169,239,255,.32)');radiance.addColorStop(1,'rgba(42,128,245,0)');
+ ctx.fillStyle=radiance;ctx.fillRect(0,0,w,h);
+ const eye=1.84,plane=1.035,theta=.425+tilt;
+ const cy=cosine(theta),sy=sine(theta),ch=cosine(heading),sh=sine(heading);
+ const f=Math.min(w*.79,h*1.12)*zoom;
+ const scale=Math.min(w,h)*(detail ? .83 : .187)*zoom;
+ const cx=detail?center[0]:0,cc=detail?center[1]:0;
+ function project(x,y){
+    x-=cx;y-=cc;
+    const u=x*ch+y*sh, v=y*ch-x*sh;
+    if(!sky)return [w*.5+scale*u,h*(.50+tilt)-scale*v];
+    const depth=(v+eye)*cy+plane*sy;
+    if(depth<.09)return null;
+    return [w*.5+u*f/depth,h*.50-f*(plane*cy-(v+eye)*sy)/depth];
+ }
+ function circle(x,y,r,width,opacity,fill=false){
+    if(!sky){
+      const b=project(x,y),q=r*scale;
+      if(b[0]+q<0||b[1]+q<0||b[0]-q>w||b[1]-q>h)return;
+      ctx.beginPath();ctx.arc(b[0],b[1],q,0,tau);
+    }else{
+      const v=y*ch-x*sh;
+      if((v+eye+r)*cy+plane*sy<.09)return;
+      const distance=Math.hypot(x*ch+y*sh,v+eye,plane);
+      opacity*=clamp(2.65/distance,.3,1);
+      const size=r*f/Math.max(.5,distance-r);
+      const steps=size<12?24:size<100?72:size<420?168:320;
+      let pen=false;
+      ctx.beginPath();
+      for(const [a,b] of circleSteps(steps)){
+        const p=project(x+a*r,y+b*r);
+        if(!p){pen=false;continue}
+        if(!pen)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+        pen=true;
+      }
+    }
+    ctx.globalAlpha=Math.min(1,opacity);
+    if(fill){ctx.fillStyle='#ddfffd';ctx.fill();return}
+    ctx.lineWidth=width;ctx.strokeStyle='#c1fffa';ctx.stroke();
+    if(opacity>.45){ctx.lineWidth=width*3.4;ctx.globalAlpha=opacity*.13;ctx.stroke()}
+ }
+ function jewel(x,y,r,a,opacity){
+    const m=rotate(r,0,a),q=rotate(r,0,a+.075);
+    circle(x+m[0],y+m[1],r*.024,1.1,opacity);
+    circle(x+q[0],y+q[1],r*.008,1,opacity,true);
+ }
+ function family(x,y,r,profile,opacity){
+    for(const [ratio,k]of spec.profiles[profile])circle(x,y,r*ratio,k,opacity);
+ }
+ const primary=project(0,0);
+ if(sky&&primary){
+    const axis=ctx.createLinearGradient(0,0,0,h);
+    axis.addColorStop(0,'rgba(170,245,255,.02)');axis.addColorStop(.45,'rgba(210,255,255,.70)');axis.addColorStop(1,'rgba(236,255,255,.08)');
+    ctx.lineWidth=1;ctx.strokeStyle=axis;ctx.beginPath();ctx.moveTo(primary[0],0);ctx.lineTo(primary[0],h);ctx.stroke();
+    const y=primary[1]-f*.146;
+    const glow=ctx.createRadialGradient(primary[0],y,0,primary[0],y,22);
+    glow.addColorStop(0,'#ffecff');glow.addColorStop(.17,'rgba(255,230,252,.44)');glow.addColorStop(1,'rgba(255,237,251,0)');
+    ctx.fillStyle=glow;ctx.fillRect(primary[0]-22,y-22,44,44);
+    ctx.fillStyle='#ffefff';ctx.fillRect(primary[0]-12,y-.45,24,.9);
+ }
+ for(const [i,[count,distanceToAxis,radius,alpha,offset,pivot,variation,kind]] of spec.belts.entries()){
+    for(let n=0;n<count;n++){
+      const sector=offset*Math.PI/180+n*tau/count;
+      const r=radius*(1+variation*sine(2*sector+.42));
+      const [x,y]=rotate(pivot[0]+distanceToAxis*cosine(sector),pivot[1]+distanceToAxis*sine(sector),angle);
+      family(x,y,r,kind,alpha*.50);
+      jewel(x,y,r,sector+i*1.371+.243+spin,alpha*.88);
+    }
+ }
+ for(const [i,[r,k,alpha,pivot]]of spec.paths.entries()){
+    const [x,y]=rotate(...pivot,angle);
+    circle(x,y,r,k,alpha*.54);jewel(x,y,r,i*2.43-.662+spin,alpha*.84);
+ }
+ for(const [i,[pivot,r,alpha,kind]]of spec.near.entries()){
+    const [x,y]=rotate(...pivot,angle);
+    const follow=detail&&i===0;
+    family(x,y,r,kind,follow ? .86 : alpha*.71);
+    jewel(x,y,r,i*2.39996323+.64+spin,follow?1:alpha*.97);
+ }
+ family(0,0,1,'Full',detail ? .45 : .76);
+ for(const [kind,x,y,r,k] of spec.markers){
+    const p=rotate(x,y,spin);
+    circle(p[0],p[1],r,k*1.2,.98,kind==='Dot');
+ }
+ ctx.globalAlpha=1;
+ $('game').textContent=clock(t)+':'+pad((t%1)*60);
+ $('elapsed').textContent=clock(t);
+ $('orbit').textContent=(angle*360/tau).toFixed(2)+'°';
+ $('spin').textContent=(spin*360/tau).toFixed(2)+'°';
+ if(!slider)$('position').value=t;
+ $('position').setAttribute('aria-valuetext',clock(t)+' elapsed, '+Math.floor(t/60)+' game hours');
+}
+function setView(id){
+ view=id;zoom=1;heading=0;tilt=0;dirty=true;
+ for(const n of ['sky','top','detail'])$(n).setAttribute('aria-pressed',String(n===id));
+ $('tip').textContent=id==='detail'?'The first companion stays centered while its markers spin.':'Drag to adjust the view. Scroll to zoom.';
+}
+function updateState(){
+ $('toggle').textContent=playing?'Pause':'Play';
+ $('state').textContent=!playing?'Paused':rate===1?'Normal speed':rate+'× speed';
+}
+function seek(s){t=s;last=performance.now();dirty=true}
+function advance(now){
+ if(playing&&!slider)t=(t+Math.max(0,now-last)*rate*.001)%day;
+ last=Math.max(last,now);
+}
+for(const n of ['sky','top','detail'])$(n).onclick=()=>setView(n);
+$('resetView').onclick=()=>setView(view);
+$('toggle').onclick=()=>{advance(performance.now());playing=!playing;dirty=true;updateState()};
+$('restart').onclick=()=>seek(0);
+$('hour').onclick=()=>seek((t+60)%day);
+$('half').onclick=()=>seek(720);
+$('speed').onchange=e=>{advance(performance.now());rate=Number(e.target.value);updateState()};
+$('position').onpointerdown=()=>{slider=true};
+$('position').oninput=e=>{seek(Number(e.target.value))};
+function releasePointer(){
+ if(slider)last=performance.now();
+ slider=false;drag=null;
+}
+window.addEventListener('pointerup',releasePointer);
+window.addEventListener('pointercancel',releasePointer);
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,heading,tilt]};
+canvas.onpointermove=e=>{if(!drag)return;heading=drag[2]+(e.clientX-drag[0])*3/w;tilt=clamp(drag[3]+(e.clientY-drag[1])/h,-.30,.51);dirty=true};
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-.001*e.deltaY),.17,3.8);dirty=true};
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement===document.body){e.preventDefault();$('toggle').click()}});
+new ResizeObserver(resize).observe(canvas);
+resize();updateState();
+function frame(now){
+ if(dirty||(playing&&!slider&&now-last>1000/45)){
+    advance(now);draw();dirty=false;
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
