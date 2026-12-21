@@ -2,6 +2,8 @@
 
 A local toolkit for agents building Blue Archive-inspired streets. Create low-poly assets, paint their surfaces, place linked copies and check the saved scene.
 
+The optional [solar sky halo](sky-halo/README.md) includes a Blender World generator and a Unity overlay. One real minute advances the field by one game hour.
+
 ## Explore Coral Quay
 
 | Station arcade | Station with a book return |
